@@ -94,8 +94,8 @@
   var ctx = window.BGSound ? BGSound.context() : null;
   /* Silnik gry tylko dla efektów: muzyka silnika wyłączona, bo muzyka ogrodów gra z plików zbudowanych raz (assets/music).
      Silnik tworzy sesję przy pierwszym geście (pointerup/keydown), więc istnieje od wczytania strony. */
-  var eng = window.BGSound ? BGSound.create() : null;
-  if (eng) eng.setMusicEnabled(false);
+  /* Efekty: BGSound.play (assets/showcase-sound.js) — jeden mikser efektów gry bez MusicPlayera i bez limitu efektów naraz; każdy efekt
+     w podanej chwili zegara kontekstu (pomiar wydajności 2026-11-28, tmp/showcase/perf-report.md). */
   /* Muzyka ogrodów: gotowe pliki assets/music/<ogród>.m4a zbudowane raz przez tmp/showcase/build-music.cjs (ten sam silnik muzyki co gra,
      OfflineAudioContext; Tomasz 2026-11-28: „liczenie muzyki powinno być podczas buildu”). Pokaz tylko pobiera i dekoduje pliki, po kolei
      według potrzeby (pierwszy ogród przed startem, reszta w tle), z tym samym limitem czasu co obrazy; gra je w pętli z loopStart i loopEnd
@@ -172,14 +172,15 @@
     for (var i = 0; i < ch.length; i++) { if (ch[i].t <= p) k = ch[i].chord; else break; }
     return k || (ch[0] && ch[0].chord) || null;
   }
-  /* Ten sam interfejs, którego używa reszta pokazu: efekty do silnika gry, scena i poziom także do muzyki z nagrań. */
-  var snd = eng ? {
-    play: function (a, b) { L('snd.play', a); eng.play(a, b); },
-    setScene: function (s) { L('snd.setScene', JSON.stringify(s)); eng.setScene(s); musicTo(s.garden); },
-    levelUp: function (g) { L('snd.levelUp', g); eng.levelUp(g); musicLevelUp(g); },
+  /* Ten sam interfejs, którego używa reszta pokazu: efekt w chwili `when` (zegar kontekstu, domyślnie teraz), scena i poziom do muzyki. */
+  function effectAt(a, b, when) { if (muted || !ctx || !window.BGSound) return; BGSound.play(a, b, when == null ? ctx.currentTime : when, mus.want || 'dawn-meadow', chordNow()); }
+  var snd = ctx ? {
+    play: function (a, b, when) { L('snd.play', a); effectAt(a, b, when); },
+    setScene: function (s) { L('snd.setScene', JSON.stringify(s)); musicTo(s.garden); },
+    levelUp: function (g) { L('snd.levelUp', g); effectAt('level-up'); musicLevelUp(g); },
     nowPlaying: function () { var c = chordNow(); return c ? { chord: c } : null; },
     setMusicEnabled: function (on) { ramp(busObj, 'v', on ? VOL : 0, 0.1); },
-    setEffectsEnabled: function (on) { eng.setEffectsEnabled(on); }
+    setEffectsEnabled: function () {}
   } : null;
   window.__pkAudio = function () { var c = mus.cur; return { state: ctx && ctx.state, garden: c && c.garden, playing: !!(c && !c.rec.el.paused), t: c ? +c.rec.el.currentTime.toFixed(2) : null, bus: +busVol.toFixed(2), ready: Object.keys(REC), chord: chordNow() }; };
   /* Kontekst gra zawsze, gdy karta jest widoczna: wznowienie po geście, po powrocie na kartę i co sekundę, gdy przeglądarka go wstrzymała. */
@@ -218,6 +219,8 @@
 
   /* Dźwięk: muzyka ogrodu z data-garden powierzchni, efekty z kart ruchu (data-sound), położenie klocka (fx-settle), podlewanie (fx-can),
      przyciski, sceny przejścia (levelUp). */
+  /* Dźwięk zdarzenia z DOM gra z pierwszą klatką elementu: rAF ramki, w której element wszedł (wtedy startuje jego animacja CSS). */
+  function atFrame(w, kind, f) { var t0 = performance.now(); w.requestAnimationFrame(function () { L('lat', JSON.stringify({ k: 'frame', ms: Math.round(performance.now() - t0) })); f(); }); }
   function gardenMusic(g) { return MUSIC[g] || LAND_MUSIC[LAND_OF[g]] || 'blossom-wall'; }
   function hook(fr) {
     var w = fr.contentWindow, d = fr.contentDocument; if (!d || d.__pk) return; d.__pk = true;
@@ -227,7 +230,7 @@
     new w.MutationObserver(function (muts) {
       if (!snd || fr !== front) return;
       muts.forEach(function (m) {
-        if (m.type === 'attributes' && m.target.classList && m.target.classList.contains('fx-settle')) { var now = Date.now(); if (now - lastPlace > 250) { lastPlace = now; snd.play('place'); } return; }
+        if (m.type === 'attributes' && m.target.classList && m.target.classList.contains('fx-settle')) { var now = Date.now(); if (now - lastPlace > 250) { lastPlace = now; atFrame(w, 'place', function () { snd.play('place'); }); } return; }
         [].forEach.call(m.removedNodes || [], function (n) {
           if (n.nodeType !== 1) return;
           if (n.matches('.bg-mcard')) L('vis.card-', n.getAttribute('data-step') + '/' + n.getAttribute('data-variant'));
@@ -244,11 +247,11 @@
           var card = n.matches('.bg-mcard') ? n : n.querySelector && n.querySelector('.bg-mcard');
           if (card) { var sn = card.getAttribute('data-sound'), e = EFFECT[sn];
             /* Karta „Nowy poziom”: fanfara awansu z silnika gry (levelUp), muzyka ogrodu wraca po scenie (setScene przy końcu sceny). */
-            if (sn === 'level-up') { var sf2 = d.querySelector('[data-element-id="element.product-work-surface"]'); snd.levelUp(gardenMusic(sf2 && sf2.getAttribute('data-garden'))); }
-            else if (e) snd.play(e[0], { stage: e[1] }); else if (sn) snd.play(sn); }
-          if (n.matches('.fx-can')) snd.play('watering-drop');
+            if (sn === 'level-up') { var sf2 = d.querySelector('[data-element-id="element.product-work-surface"]'); var lg = gardenMusic(sf2 && sf2.getAttribute('data-garden')); atFrame(w, 'level-up', function () { snd.levelUp(lg); }); }
+            else if (e) atFrame(w, e[0], function () { snd.play(e[0], { stage: e[1] }); }); else if (sn) atFrame(w, sn, function () { snd.play(sn); }); }
+          if (n.matches('.fx-can')) atFrame(w, 'watering-drop', function () { snd.play('watering-drop'); });
           /* Rozbłysk kwiatów przy czyszczeniu linii (kafle rozkwitają z płatkami): jasny rozbłysk dzwonków, raz na ruch. */
-          if (n.matches('.fx-tile.fx-bloom')) { clearTimeout(blTimer); blTimer = setTimeout(burstSound, 40); }
+          if (n.matches('.fx-tile.fx-bloom') && !blTimer) { blTimer = 1; atFrame(w, 'burst', function () { blTimer = 0; burstSound(); }); }
 
         });
       });
@@ -359,7 +362,11 @@
   /* Kroki ogrodnika (Tomasz 2026-11-28: „jak ogrodnik chodzi, powinno być słychać kroki”): dopóki w scenie widać klatki chodu
      (sprite .spr ogrodnika), każde postawienie stopy (klatka 0 i 3 z 6) daje cichy krok — szmer żwiru ścieżki z miękkim stuknięciem,
      z lekką zmianą barwy między stopami. Wspólny kontekst Web Audio pokazu; w etapie 2 krok trafi do silnika dźwięku gry jako efekt. */
-  var fxCtx = null, fxOut = null, noise = null, lastFrame = -1, foot = 0;
+  var fxCtx = null, fxOut = null, noise = null, foot = 0, AT = null, DEST = null;
+  /* Chwila efektu sceny: zaplanowana (AT, zegar kontekstu) albo teraz; wyjście: szyna bieżącej sceny (do odwołania) albo wspólne. */
+  function atNow() { return AT != null ? Math.max(AT, fxCtx.currentTime) : fxCtx.currentTime; }
+  function fxDest() { return DEST || fxOut; }
+  function fxAt(when, dest, f) { AT = when; DEST = dest; try { f(); } finally { AT = null; DEST = null; } }
   function initSteps() {
     if (fxCtx) return;
         fxCtx = ctx; if (!fxCtx) return; fxOut = fxCtx.createGain(); fxOut.gain.value = 0.9; fxOut.connect(fxCtx.destination);
@@ -370,26 +377,14 @@
     L('fx.step', '');
     if (!fxCtx || muted) return;
     /* Jeden spójny krok (Tomasz: kroki brzmiały różnie): stała barwa i głośność, lewa i prawa stopa różnią się tylko lekko. */
-    var t0 = fxCtx.currentTime + 0.005, left = (foot++ % 2) === 0, v = 1;
+    var t0 = atNow() + 0.005, left = (foot++ % 2) === 0, v = 1;
     var src = fxCtx.createBufferSource(); src.buffer = noise; src.playbackRate.value = 1;
     var bp = fxCtx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = left ? 1050 : 1000; bp.Q.value = 0.8;
     var g = fxCtx.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.11 * v, t0 + 0.006); g.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.11);
-    src.connect(bp); bp.connect(g); g.connect(fxOut); src.start(t0, 0.02, 0.13);
+    src.connect(bp); bp.connect(g); g.connect(fxDest()); src.start(t0, 0.02, 0.13);
     var o = fxCtx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(left ? 98 : 94, t0); o.frequency.exponentialRampToValueAtTime(55, t0 + 0.06);
     var og = fxCtx.createGain(); og.gain.setValueAtTime(0.0001, t0); og.gain.exponentialRampToValueAtTime(0.05 * v, t0 + 0.004); og.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.07);
-    o.connect(og); og.connect(fxOut); o.start(t0); o.stop(t0 + 0.09);
-  }
-  function walkFrame() {
-    var d = front && front.contentDocument; if (!d) return -1;
-    var frames = [d].concat([].map.call(d.querySelectorAll('.bg-scene iframe'), function (f) { return f.contentDocument; }).filter(Boolean));
-    for (var i = 0; i < frames.length; i++) {
-      var sp = frames[i].querySelectorAll('.bg-gardener .spr, .lt-walker .spr');
-      for (var j = 0; j < sp.length; j++) {
-        var cs = frames[i].defaultView.getComputedStyle(sp[j]);
-        if (parseFloat(cs.opacity) > 0.5) return Math.round(parseFloat(cs.backgroundPositionX) / 20) % 6;
-      }
-    }
-    return -1;
+    o.connect(og); og.connect(fxDest()); o.start(t0); o.stop(t0 + 0.09);
   }
   /* Dźwięki efektów graficznych scen (Tomasz 2026-11-28: „to, co dzieje się na ekranie, ma mieć odbicie w dźwięku”), w akordzie, który
      właśnie brzmi w muzyce ogrodu (snd.nowPlaying().chord): rozwiewanie mgły — powiew i rozbłysk dzwonków po dźwiękach akordu w górę;
@@ -405,72 +400,75 @@
   function bell(f, t0, dur, vol, type) {
     var o = fxCtx.createOscillator(), g = fxCtx.createGain(); o.type = type || 'triangle'; o.frequency.value = f;
     g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0004, t0 + dur);
-    o.connect(g); g.connect(fxOut); o.start(t0); o.stop(t0 + dur + 0.05);
+    o.connect(g); g.connect(fxDest()); o.start(t0); o.stop(t0 + dur + 0.05);
   }
   function fogSound(ms) {
     L('fx.fog', ms);
     if (!fxCtx || muted) return;
-    var t0 = fxCtx.currentTime + 0.01, d = Math.max(0.9, (ms || 1500) / 1000), pcs = chordPcs();
+    var t0 = atNow() + 0.01, d = Math.max(0.9, (ms || 1500) / 1000), pcs = chordPcs();
     var src = fxCtx.createBufferSource(); src.buffer = noise; src.loop = true;
     var lp = fxCtx.createBiquadFilter(); lp.type = 'bandpass'; lp.Q.value = 0.7; lp.frequency.setValueAtTime(350, t0); lp.frequency.exponentialRampToValueAtTime(2600, t0 + d);
     var g = fxCtx.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.26, t0 + d * 0.35); g.gain.exponentialRampToValueAtTime(0.0005, t0 + d + 0.4);
-    src.connect(lp); lp.connect(g); g.connect(fxOut); src.start(t0); src.stop(t0 + d + 0.5);
+    src.connect(lp); lp.connect(g); g.connect(fxDest()); src.start(t0); src.stop(t0 + d + 0.5);
     for (var i = 0; i < 6; i++) bell(freq(pcs[i % 3], 5 + Math.floor(i / 3)), t0 + 0.25 + i * d / 7, 1.6, 0.075, 'sine');
   }
   function titleSound() {
     L('fx.title', '');
     if (!fxCtx || muted) return;
-    var t0 = fxCtx.currentTime + 0.01, pcs = chordPcs();
+    var t0 = atNow() + 0.01, pcs = chordPcs();
     pcs.forEach(function (pc, i) { bell(freq(pc, 5), t0 + i * 0.06, 2.2, 0.09); bell(freq(pc, 6), t0 + i * 0.06 + 0.02, 1.4, 0.035, 'sine'); });
   }
   /* Rozbłysk odsłoniętego miejsca (koniec rozwiewania mgły): szybki, jasny glissando dzwonków po akordzie w górę, dwie oktawy. */
   function burstSound() {
     L('fx.burst', '');
     if (!fxCtx || muted) return;
-    var t0 = fxCtx.currentTime + 0.01, pcs = chordPcs();
+    var t0 = atNow() + 0.01, pcs = chordPcs();
     for (var i = 0; i < 8; i++) bell(freq(pcs[i % 3], 5 + Math.floor(i / 3)), t0 + i * 0.045, 1.0, 0.16, 'triangle');
   }
   var bloomIdx = 0, lastBloom = 0;
   function bloomSound() {
     L('fx.bloom', '');
     if (!fxCtx || muted) return;
-    var now = fxCtx.currentTime; if (now - lastBloom < 0.07) return; lastBloom = now;
+    var now = atNow(); if (now - lastBloom < 0.07) return; lastBloom = now;
     var pcs = chordPcs(), i = bloomIdx++ % 6;
     bell(freq(pcs[i % 3], 6), now + 0.005, 0.5, 0.16, 'triangle'); bell(freq(pcs[(i + 1) % 3], 7), now + 0.03, 0.35, 0.06, 'sine');
   }
-  var sceneWin = null, sceneT = 0, trailPeaks = null;
-  function sceneEvents() {
-    var d = front && front.contentDocument, fr = d && d.querySelector('.bg-scene iframe'), w = fr && fr.contentWindow;
-    if (!w || !w.__ogT || !w.__ogC) { sceneWin = null; return; }
-    var t = w.__ogT(); if (t == null) return;
-    if (w !== sceneWin) { sceneWin = w; sceneT = t; trailPeaks = null; var c0 = w.__ogC(); L('scene.keys', 't0=' + Math.round(t) + ' ' + Object.keys(c0).filter(function (k) { return /LIFT$|TITLE$|GONE$/.test(k); }).map(function (k) { return k + '=' + Math.round(c0[k]); }).join(',') + ' trails=' + fr.contentDocument.querySelectorAll('.lt-trail').length); return; }
-    /* Przeskok czasu sceny (wejście od końcówki, show(t0)) to nie odtwarzanie: zdarzeń z pominiętego odcinka nie gramy
-       (inaczej dźwięk mgły grał przy powrocie do poziomu, gdy mgły już nie ma). */
-    if (t < sceneT || t - sceneT > 400) { sceneT = t; return; }
+  /* Dźwięki sceny planowane z wyprzedzeniem (pomiar wydajności 2026-11-28): gdy w ramce gry pojawia się scena (ogrod.html), pokaz raz
+     odczytuje jej plan — czasy zdarzeń (__ogC: mgła, napisy, rozbłyski) oraz rozkwity kwiatków ścieżki i kroki ogrodnika (__ogSnd,
+     zapisane przez scenę przy tworzeniu tych animacji) — i planuje każdy dźwięk na zegarze AudioContext: chwila sceny v → teraz + (v − t), minus opóźnienie
+     wyjścia. Bez odpytywania stylów co 25–60 ms. Przeskok czasu sceny (wejście od końca) albo jej zniknięcie odwołuje plan (szyna sceny). */
+  var SCN = null;
+  function sceneCancel() { if (!SCN) return; var b = SCN.bus, t = fxCtx.currentTime; b.gain.setValueAtTime(b.gain.value, t); b.gain.linearRampToValueAtTime(0, t + 0.06); setTimeout(function () { b.disconnect(); }, 200); SCN = null; }
+  function sceneSchedule(w, doc) {
+    var t = w.__ogT(), a0 = fxCtx.currentTime, lat = fxCtx.outputLatency || fxCtx.baseLatency || 0, plan = [];
+    var bus = fxCtx.createGain(); bus.connect(fxOut);
     var c = w.__ogC();
-    Object.keys(c).forEach(function (k) {
-      var v = c[k]; if (typeof v !== 'number' || !(v > sceneT && v <= t)) return;
-      L('scene.key', k + '@' + v);
-      if (/LIFT$/.test(k)) fogSound(c[k + '_MS'] || c.LIFT_MS);
-      else if (/TITLE$/.test(k)) titleSound();
-      else if (/GONE$/.test(k)) burstSound();
-    });
-    var prevT = sceneT; sceneT = t;
-    /* Rozkwit kwiatka na ścieżce: chwila szczytu jego animacji (opóźnienie + 60% z 520 ms) przypada między poprzednim a bieżącym odczytem. */
-    /* Czasy szczytu rozkwitu kwiatków liczone raz na scenę (wcześniej co 40 ms dla kilkuset elementów — obciążało wątek i muzyka trzeszczała). */
-    if (!trailPeaks) { trailPeaks = []; [].forEach.call(fr.contentDocument.querySelectorAll('.lt-trail'), function (el) {
-      var an = el.getAnimations ? el.getAnimations()[0] : null; if (!an || !an.effect) return;
-      var tm = an.effect.getTiming(); if (tm.delay > 0) trailPeaks.push((tm.delay || 0) + 0.6 * (tm.duration || 520)); }); trailPeaks.sort(function (a, b) { return a - b; }); }
-    for (var q = 0; q < trailPeaks.length; q++) { var pk = trailPeaks[q]; if (pk > t) break; if (pk > prevT) bloomSound(); }
+    SCN = { win: w, bus: bus, t: t, a: a0, lastT: t, lastA: a0, paused: false };
+    Object.keys(c).forEach(function (k) { var v = c[k]; if (typeof v !== 'number' || !(v > t) || k === 'DUR') return;
+      if (/LIFT$/.test(k)) plan.push([v - t, 'fog', c[k + '_MS'] || c.LIFT_MS]); else if (/TITLE$/.test(k)) plan.push([v - t, 'title']); else if (/GONE$/.test(k)) plan.push([v - t, 'burst']); });
+    /* Rozkwity kwiatków ścieżki i kroki ogrodnika: plan, który scena zapisuje tam, gdzie tworzy te animacje (__ogSnd, czas sceny w ms). */
+    (w.__ogSnd ? w.__ogSnd() : []).forEach(function (e) { if (e[0] > t) plan.push([e[0] - t, e[1]]); });
+    plan.sort(function (x, y) { return x[0] - y[0]; });
+    plan.forEach(function (p) { var when = a0 + p[0] / 1000 - lat; L('lat', JSON.stringify({ k: 'scene-' + p[1], ms: Math.round(Math.max(0, lat * 1000 - p[0])) })); fxAt(when, bus, function () { if (p[1] === 'fog') fogSound(p[2]); else if (p[1] === 'title') titleSound(); else if (p[1] === 'burst') burstSound(); else if (p[1] === 'bloom') bloomSound(); else step(); }); });
+    L('scene.plan', plan.length + ' t=' + Math.round(t) + ' lat=' + Math.round(lat * 1000));
   }
-  setInterval(function () { if (fxCtx) sceneEvents(); }, 60);
-
+  /* Lekki nadzór sceny co 200 ms (bez stylów): nowa scena → plan. Czas sceny porównany z zegarem dźwięku od ostatniego odczytu:
+     scena stoi (pauza, czekanie na gest, koniec) → plan odwołany; rusza dalej albo przeskoczyła (wejście od końca) → nowy plan od bieżącej chwili. */
   setInterval(function () {
     if (!fxCtx) return;
-    var f = walkFrame();
-    if (f >= 0 && f !== lastFrame && (f === 0 || f === 3)) step();
-    lastFrame = f;
-  }, 25);
+    var d = front && front.contentDocument, fr = d && d.querySelector('.bg-scene iframe'), w = fr && fr.contentWindow;
+    var ok = w && w.__ogT && w.__ogC && w.__ogT() != null && fr.contentDocument && fr.contentDocument.querySelector('.lt-trail, .spr > i, .lt-title');
+    if (!ok) { if (SCN && (!w || SCN.win !== w)) { sceneCancel(); } return; }
+    var cur = w.__ogT(), now = fxCtx.currentTime;
+    if (SCN && SCN.win === w) {
+      var ds = cur - SCN.lastT, da = (now - SCN.lastA) * 1000; SCN.lastT = cur; SCN.lastA = now;
+      if (SCN.paused) { if (ds > 20) { L('scene.resume', Math.round(cur)); sceneCancel(); sceneSchedule(w, fr.contentDocument); } return; }
+      if (Math.abs(ds - da) < 120) return;
+      if (ds < 5) { L('scene.pause', Math.round(cur)); var b = SCN.bus, t = now; b.gain.setValueAtTime(b.gain.value, t); b.gain.linearRampToValueAtTime(0, t + 0.06); SCN.paused = true; return; }
+      L('scene.seek', Math.round(ds - da));
+    }
+    sceneCancel(); sceneSchedule(w, fr.contentDocument);
+  }, 200);
 
   /* Etap z menu gra sam: najpierw jego stan startowy (solo albo s), potem tylko jego kroki; całość to wszystkie etapy po kolei. */
   async function playRange(from, to) {
@@ -534,7 +532,14 @@
     if (ready0() && pendingStart !== null) { var w = pendingStart; pendingStart = null; begin(w); }
   }
   /* Start, gdy obrazy są pobrane i jest nagranie pierwszego ogrodu; reszta ogrodów liczy się dalej (zdąży przed swoim etapem). */
-  function ready0() { return imgsDone && ['dawn-meadow'].every(function (g) { return REC[g] || MISS[g]; }); }
+  function ready0() { return imgsDone && warmDone && ['dawn-meadow'].every(function (g) { return REC[g] || MISS[g]; }); }
+  /* Struny harfy efektów (akordy wszystkich ogrodów z music.json) liczone raz przy wczytaniu, zadaniami po kilka ms. */
+  var warmDone = false;
+  manifest.then(function (m) {
+    var tasks = []; if (m && window.BGSound && BGSound.warm) Object.keys(m.gardens).forEach(function (g) { tasks = tasks.concat(BGSound.warm(g, m.gardens[g].chords.map(function (c) { return c.chord; }))); });
+    var n = tasks.length, t = performance.now();
+    (function next() { var t1 = performance.now(); while (tasks.length && performance.now() - t1 < 8) tasks.shift()(); if (tasks.length) setTimeout(next, 0); else { warmDone = true; L('warm', n + ' strun ' + Math.round(performance.now() - t) + ' ms'); progress(); } })();
+  });
   onReady.push(progress);
   function prefetch(list) {
     total = list.length; progress();

@@ -44,18 +44,17 @@ body.lt-body{margin:0;background:#E4E2DA;font-family:var(--font);color:var(--ink
 .lt-map{position:absolute;inset:0;overflow:hidden}
 .lt-cam{position:absolute;left:0;top:0;width:1376px;height:768px;transform-origin:0 0;will-change:transform}
 .lt-cam > img.map{position:absolute;left:0;top:0;width:1376px;height:768px}
-.lt-dim{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 50%,rgba(22,16,8,.42),rgba(22,16,8,.62));backdrop-filter:blur(1.5px);-webkit-backdrop-filter:blur(1.5px)}
+.lt-dim{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 50%,rgba(22,16,8,.42),rgba(22,16,8,.62));}
 .lt-occ{position:absolute;left:0;top:0;width:1376px;height:768px;background:0 0 / 1376px 768px no-repeat;pointer-events:none} /* obraz: mapa bieżącego ogrodu (inline) */ /* fragment mapy nad ogrodnikiem (daszek studni) */
 .lt-glow{position:absolute;width:300px;height:220px;margin:-110px 0 0 -150px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,246,200,.85),rgba(255,226,140,.35) 55%,rgba(255,226,140,0));mix-blend-mode:screen;opacity:0}
 .lt-trail{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px}
 .lt-trail svg,.lt-spark svg{display:block;width:100%;height:100%}
-.lt-trail svg{filter:drop-shadow(0 1px 1px rgba(40,30,0,.35))}
 .lt-vign{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 55%,rgba(30,20,0,.3) 100%)}
 /* Zakończenie ogrodu (przeróbka 3): mapa ogrodu w polu mapy krainy, mgła krainy jak w A2, mgiełka i obłoki wzlotu, etykieta z trzema tekstami */
 .lt-gwrap{position:absolute;left:0;top:0;width:1376px;height:768px;transform-origin:0 0;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent) center / 150% 150% no-repeat,linear-gradient(180deg,transparent,#000 11%,#000 89%,transparent) center / 150% 150% no-repeat;-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent) center / 150% 150% no-repeat,linear-gradient(180deg,transparent,#000 11%,#000 89%,transparent) center / 150% 150% no-repeat;mask-composite:intersect}
 .lt-gwrap > img.map{position:absolute;left:0;top:0;width:1376px;height:768px}
 .lt-veil{background:radial-gradient(ellipse 80% 75% at 50% 45%,rgba(255,252,238,.95),rgba(255,244,214,.75) 55%,rgba(250,236,200,.5) 100%)}
-.lt-cloud{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,252,.95),rgba(255,252,244,.7) 45%,rgba(255,250,240,0) 100%);filter:blur(6px);will-change:transform,opacity}
+.lt-cloud{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,252,.95),rgba(255,252,244,.7) 45%,rgba(255,250,240,0) 100%);will-change:transform,opacity}
 /* zmiana krainy: mapa następnej krainy obok, z miękkim lewym brzegiem (granica pór roku); osadzenie w podroz.html; podpowiedź powtórki */
 .lt-landb{position:absolute;left:0;top:0;width:1376px;height:768px}
 .lt-landb-img{position:absolute;left:0;top:0;width:1376px;height:768px;-webkit-mask:linear-gradient(90deg,transparent 0,#000 140px);mask:linear-gradient(90deg,transparent 0,#000 140px)}
@@ -64,7 +63,7 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
 .lt-hint{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:rgba(20,14,6,.6);color:#fff;font:700 13px var(--font);z-index:40;pointer-events:none}
 .lt-pill-g{display:grid}.lt-pill-g > span{grid-area:1/1;text-align:center}
 .lt-phone .lt-title.lt-title-end .t1{font-size:18px;padding:9px 14px 11px} /* etap 3: „Nowa kraina · Szronowy Ogród” mieści się w 393 px */
-.lt-conf{position:absolute;will-change:transform,opacity;filter:drop-shadow(0 2px 2px rgba(80,40,0,.25))}
+.lt-conf{position:absolute;will-change:transform,opacity}
 .lt-spark{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px}
 /* Napis — u dołu kadru */
 .lt-title{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);text-align:center;white-space:nowrap;z-index:20}
@@ -183,12 +182,21 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
   /* Plan marszu: zakręty, gdzie ścieżka zawraca w poziomie o co najmniej 20 px; obrót przez klatkę „przodem”; stała prędkość wzdłuż łuku (jak w A2) */
   /* Przeróbka 3 (Tomasz: „dłuższe marsze”): spokojny krok — 75 px mapy na sekundę (było 220), po samej ścieżce między dawnymi postojami marsz trwałby 2,0–2,5 s; z zejściem na trawę (reguła postoju) 3,0–6,7 s;
      klatki chodu nadal z przebytej drogi: pełny cykl 6 klatek co 80 px (było 125 px), czyli ok. 1,1 s na cykl, bez ślizgania stóp. */
+  /* Punkt na ścieżce z tablicy liczonej raz na ścieżkę (co 8 px, interpolacja liniowa) zamiast SVG getPointAtLength przy każdej klatce
+     kluczowej i każdym kwiatku — pomiar wydajności 2026-11-28: budowa sceny ~1,5 s na telefonie, z tego większość w getPointAtLength. */
+  function pathPt(pe, L) {
+    var lut = pe.__lut;
+    if (!lut) { var len = pe.getTotalLength(), n = Math.max(2, Math.ceil(len / 8) + 1); lut = pe.__lut = { len: len, step: len / (n - 1), xy: new Float64Array(n * 2) };
+      for (var i = 0; i < n; i++) { var p = pe.getPointAtLength(i * lut.step); lut.xy[i * 2] = p.x; lut.xy[i * 2 + 1] = p.y; } }
+    var u = Math.max(0, Math.min(lut.len, L)) / lut.step, k = Math.min(Math.floor(u), lut.xy.length / 2 - 2), f = u - k, a = k * 2;
+    return { x: lut.xy[a] + (lut.xy[a + 2] - lut.xy[a]) * f, y: lut.xy[a + 1] + (lut.xy[a + 3] - lut.xy[a + 1]) * f };
+  }
   var TURN = [[110, 1, 0], [120, 0, 0], [180, 2, 0], [120, 0, 1], [110, 1, 1]], TURN_MS = 640, V = 0.075, RAMP = 300, W0 = 1600, CYC = 80;
   /* Ogród 2: trasa dłuższa niż ok. 500 px idzie trochę szybciej (marsz najwyżej ok. 7 s), krok dłuższy (√ prędkości), żeby rytm nóg został spokojny; Łąka bez zmian (trasy ≤ 477 px). */
   function walkPlan(pe, LEN, w0, maxMs) {
     var W0 = w0 || 1600, V = 0.075, cyc = CYC;
-    var HYST = 20, cuts = [], face0 = 0, dir = 0, x0 = pe.getPointAtLength(0).x, ext = x0, extL = 0;
-    for (var L = 0; L <= LEN; L += 2) { var x = pe.getPointAtLength(L).x;
+    var HYST = 20, cuts = [], face0 = 0, dir = 0, x0 = pathPt(pe, 0).x, ext = x0, extL = 0;
+    for (var L = 0; L <= LEN; L += 2) { var x = pathPt(pe, L).x;
       if (!dir) { if (Math.abs(x - x0) > HYST) { dir = face0 = x > x0 ? 1 : -1; ext = x; extL = L; } continue; }
       if ((x - ext) * dir > 0) { ext = x; extL = L; } else if ((ext - x) * dir > HYST) { cuts.push(extL); dir = -dir; ext = x; extL = L; } }
     V = Math.max(0.075, LEN / ((maxMs || 7000) - (cuts.length + 1) * RAMP - cuts.length * TURN_MS)); cyc = CYC * Math.sqrt(V / 0.075); /* cały marsz z obrotami najwyżej ok. 7 s */
@@ -234,7 +242,7 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
   function trailFor(cam, upToK, curK) { /* ślad kwiatów na drodze przebytej przed tym przejściem */
     var L = h('div', { 'class': 'lt-layer' }), anim = [];
     KEYS.forEach(function (k, i) { if (i + 1 > curK) return; var pe = SEG[k].el, len = SEG[k].len;
-      for (var d = 14; d < len - 6; d += 16) { if (!blooms(GM.walk[k], d, len)) continue; var a = pe.getPointAtLength(d), b2 = pe.getPointAtLength(Math.min(len, d + 1)), nx = -(b2.y - a.y), ny = b2.x - a.x, nl = Math.hypot(nx, ny) || 1, side = (d / 16 | 0) % 2 ? 1 : -1;
+      for (var d = 14; d < len - 6; d += 16) { if (!blooms(GM.walk[k], d, len)) continue; var a = pathPt(pe, d), b2 = pathPt(pe, Math.min(len, d + 1)), nx = -(b2.y - a.y), ny = b2.x - a.x, nl = Math.hypot(nx, ny) || 1, side = (d / 16 | 0) % 2 ? 1 : -1;
         var fl = h('div', { 'class': 'lt-trail', style: 'left:' + (a.x + nx / nl * 6 * side).toFixed(1) + 'px;top:' + (a.y + ny / nl * 6 * side).toFixed(1) + 'px', html: blossom(FCOL[(d / 16 | 0) % 5]) }); L.append(fl); if (i + 1 === curK && curK > upToK) anim.push({ el: fl, d: d }); } });
     cam.append(L); return anim; }
 
@@ -245,9 +253,12 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
   var EMBED = new URLSearchParams(location.search).get('embed') === '1'; if (EMBED) document.body.classList.add('lt-embed');
   function fitScale(W, H, phone) { if (EMBED) return Math.min(innerWidth / W, innerHeight / H); var avail = Math.min(frame.parentNode.clientWidth - 28, phone ? 420 : 1440), maxH = innerHeight - 120; return Math.min(avail / W, phone ? Math.min(1, maxH / H) : 1); }
   var view = 'wide', anims = [], master = null;
+  /* Plan dźwięków sceny (pokaz.html, __ogSnd): zapisywany tam, gdzie scena tworzy animację — rozkwit kwiatka ścieżki (szczyt 60% animacji)
+     i krok ogrodnika (klatka 0 albo 3 chodu) — w czasie sceny (ms). Pokaz planuje z niego dźwięki na zegarze AudioContext. */
+  var SNDPLAN = [];
   var frame = document.getElementById('frame'), scrub = document.getElementById('scrub'), tOut = document.getElementById('t-out');
   function build() {
-    anims.forEach(function (a) { a.cancel(); }); anims = [];
+    anims.forEach(function (a) { a.cancel(); }); anims = []; SNDPLAN = [];
     var phone = view === 'phone', W = phone ? 393 : 1440, H = phone ? 852 : 900, c = C;
     var scale = fitScale(W, H, phone);
     frame.style.width = W * scale + 'px'; frame.style.height = H * scale + 'px';
@@ -275,7 +286,7 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
     frame.replaceChildren(screen);
     return { occ: occ, screen: screen, mapL: mapL, cam: cam, glow: glow, exitGlow: exitGlow, fog: fog, walker: walker, dim: dim, game: game, light: light, burst: burst, conf: conf, sparks: sparks, pill: pill, title: title, next: next, trailAnim: trailAnim, W: W, H: H, phone: phone };
   }
-  var A = function (el, kf, start, dur, ease, extra) { ease = ease || EASE.out; if (kf.length > 2 && ease !== 'linear' && ease.indexOf('steps') < 0) { kf = kf.map(function (k) { return k.easing ? k : Object.assign({ easing: ease }, k); }); ease = 'linear'; } var o = { duration: dur, delay: start, fill: 'both', easing: ease }; if (extra) Object.keys(extra).forEach(function (k) { o[k] = extra[k]; }); var a = el.animate(kf, o); anims.push(a); return a; };
+  var A = function (el, kf, start, dur, ease, extra) { ease = ease || EASE.out; if (kf.length > 2 && ease !== 'linear' && ease.indexOf('steps') < 0) { kf = kf.map(function (k) { return k.easing ? k : Object.assign({ easing: ease }, k); }); ease = 'linear'; } var o = { duration: dur, delay: start, fill: 'both', easing: ease }; if (extra) Object.keys(extra).forEach(function (k) { o[k] = extra[k]; }); var a = el.animate(kf, o); anims.push(a); if (start > 0 && el.classList && el.classList.contains('lt-trail')) SNDPLAN.push([start + 0.6 * dur, 'bloom']); return a; };
   function pose(c, t, plan) {
     var p = plan || c.plan;
     if (t < p.w0) { if (c.preFront) { if (t < p.w0 - 260) return { walk: false, f: 2, face: p.face0 }; if (t < p.w0 - 130) return { walk: false, f: 1, face: p.face0 }; } return { walk: false, f: 0, face: p.face0 }; }
@@ -292,12 +303,12 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
     var c = C, phone = s.phone, W = s.W, H = s.H, plan = c.plan;
     master = s.screen.animate([{ opacity: 1 }, { opacity: 1 }], { duration: DUR, fill: 'both' }); anims.push(master);
     /* plansza odpływa, z kafli wylatują płatki */
-    A(s.game, [{ opacity: 1, transform: 'none', filter: 'none' }, { opacity: 0, transform: 'scale(.9) translateY(3%)', filter: 'blur(6px)' }], 0, 900, EASE.soft);
-    if (!c.last) A(s.game, [{ opacity: 0, transform: 'scale(.96) translateY(2%)', filter: 'blur(4px)' }, { opacity: 1, transform: 'none', filter: 'none' }], c.BACK, 800, EASE.out, { fill: 'forwards' });
+    A(s.game, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.9) translateY(3%)' }], 0, 900, EASE.soft);
+    if (!c.last) A(s.game, [{ opacity: 0, transform: 'scale(.96) translateY(2%)' }, { opacity: 1, transform: 'none' }], c.BACK, 800, EASE.out, { fill: 'forwards' });
     else A(s.game, [{ opacity: 0 }, { opacity: 0 }], 900, 100, 'linear', { fill: 'forwards' });
     var sr = s.screen.getBoundingClientRect(), k0 = sr.width / W, bc = s.game.querySelector('.bg-board').getBoundingClientRect(), bcx = (bc.left + bc.width / 2 - sr.left) / k0, bcy = (bc.top + bc.height / 2 - sr.top) / k0;
     [].forEach.call(s.game.querySelectorAll('.bg-board .bg-cell[data-variant=filled]'), function (cell, i) { var r = cell.getBoundingClientRect(), x = (r.left + r.width / 2 - sr.left) / k0, y = (r.top + r.height / 2 - sr.top) / k0, dx = x - bcx, dy = y - bcy, d = Math.hypot(dx, dy) || 1, sz = r.width / k0 * .8;
-      var p = s.burst.appendChild(h('img', { src: 'assets/img/petal-' + (cell.getAttribute('data-color') || 'berry') + '.webp', alt: '', style: 'position:absolute;left:' + (x - sz / 2) + 'px;top:' + (y - sz / 2) + 'px;width:' + sz + 'px;height:' + sz + 'px;opacity:0;filter:drop-shadow(0 4px 6px rgba(80,40,0,.3))' }));
+      var p = s.burst.appendChild(h('img', { src: 'assets/img/petal-' + (cell.getAttribute('data-color') || 'berry') + '.webp', alt: '', style: 'position:absolute;left:' + (x - sz / 2) + 'px;top:' + (y - sz / 2) + 'px;width:' + sz + 'px;height:' + sz + 'px;opacity:0' }));
       var fly = (phone ? 120 : 220) + (i % 5) * (phone ? 18 : 34), rot = (i % 2 ? 1 : -1) * (180 + i * 23);
       A(p, [{ opacity: 0, transform: 'scale(.4) rotate(0)' }, { opacity: 1, transform: 'scale(1.15) rotate(' + rot * .2 + 'deg)', offset: .18 }, { opacity: 0, transform: 'translate(' + (dx / d * fly).toFixed(1) + 'px,' + (dy / d * fly - 30).toFixed(1) + 'px) scale(.7) rotate(' + rot + 'deg)' }], 40 + d * (phone ? 1.2 : .9), 1300, EASE.out); });
     A(s.light, [{ opacity: 0 }, { opacity: .8, offset: .3 }, { opacity: 0 }], 150, 1600, EASE.soft);
@@ -313,11 +324,11 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
     if (lastK && !phone) F = [(stop[0] + at[0] + GM.exit[0]) / 3, (stop[1] - 45 + at[1] + GM.exit[1] + 60) / 3]; /* kadr końca (wide): ogrodnik, ostatnie miejsce i brama wyjścia */
     /* phone (etap 3, Lider): ogrodnik przy obrocie, ręce i mgle cały w kadrze — środek kadru najwyżej 100 px pola w bok i 150 px w pionie od postoju; brama wyjścia dopiero w marszu do niej */
     if (phone) F = [Math.max(stop[0] - 100, Math.min(stop[0] + 100, F[0])), Math.max(stop[1] - 45 - 150, Math.min(stop[1] - 45 + 150, F[1]))];
-    var STEP = 40, T0 = 0, T1 = DUR, camKF = [], wKF = [], faceKF = [], sprKF = [], poseKF = [], p0 = c.pe.getPointAtLength(0), cx = (W / 2 - f0.X) / f0.sc, cy = (H / 2 - f0.Y) / f0.sc, sc = f0.sc;
+    var STEP = 40, T0 = 0, T1 = DUR, camKF = [], wKF = [], faceKF = [], sprKF = [], poseKF = [], sprStrip = [], poseStrip = [], p0 = pathPt(c.pe, 0), cx = (W / 2 - f0.X) / f0.sc, cy = (H / 2 - f0.Y) / f0.sc, sc = f0.sc;
     for (var t = T0; t <= T1; t += STEP) {
-      var dd = plan.dist(t), w = c.pe.getPointAtLength(dd), tx, ty, ts, ay = H / 2, kk = 1 - Math.exp(-STEP / 260), X, Y;
+      var dd = plan.dist(t), w = pathPt(c.pe, dd), tx, ty, ts, ay = H / 2, kk = 1 - Math.exp(-STEP / 260), X, Y;
       if (t < 700) { tx = cx; ty = cy; ts = sc; }
-      else if (t < c.CAM) { var ah = c.pe.getPointAtLength(plan.dist(t + 450)); tx = (w.x + ah.x) / 2; ty = (w.y + ah.y) / 2 - 30; ts = sWalk; kk = (1 - Math.exp(-STEP / (t < 1600 ? 200 : 300))) * smooth((t - 700) / 900); /* przeróbka 3: kamera rusza łagodnie, bez skoku w 0,7 s */ }
+      else if (t < c.CAM) { var ah = pathPt(c.pe, plan.dist(t + 450)); tx = (w.x + ah.x) / 2; ty = (w.y + ah.y) / 2 - 30; ts = sWalk; kk = (1 - Math.exp(-STEP / (t < 1600 ? 200 : 300))) * smooth((t - 700) / 900); /* przeróbka 3: kamera rusza łagodnie, bez skoku w 0,7 s */ }
       else if (t < c.FADE) { var q = smooth((t - c.CAM) / 1300); tx = lerp(w.x, F[0], q); ty = lerp(w.y - 30, F[1], q); ts = sWalk * (1 + (lastK ? -.08 : .12) * q); ay = H / 2 - H * .08 * q; }
       else { var fe = c.last ? fAll : f1, q2 = smooth((t - c.FADE) / 1100); tx = lerp(F[0], (W / 2 - fe.X) / fe.sc, q2); ty = lerp(F[1], (H / 2 - fe.Y) / fe.sc, q2); ts = lerp(sWalk * 1.12, fe.sc, q2); ay = lerp(H / 2 - H * .08, H / 2, q2); kk = 1 - Math.exp(-STEP / 140); }
       cx += (tx - cx) * kk; cy += (ty - cy) * kk; sc += (ts - sc) * kk;
@@ -326,14 +337,14 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
       camKF.push({ offset: off, transform: 'translate(' + X.toFixed(2) + 'px,' + Y.toFixed(2) + 'px) scale(' + sc.toFixed(4) + ')' });
       wKF.push({ offset: off, transform: 'translate(' + (w.x - 19).toFixed(2) + 'px,' + (w.y - 88).toFixed(2) + 'px)' });
       faceKF.push({ offset: off, easing: 'steps(1, end)', transform: 'scaleX(' + ps.face + ')' });
-      sprKF.push({ offset: off, easing: 'steps(1, end)', opacity: ps.walk ? 1 : 0, backgroundPosition: (Math.floor(ph * 6) % 6) * 20 + '% 0', transform: 'rotate(' + (ps.walk ? 1.2 * Math.sin(ph * Math.PI) : 0).toFixed(2) + 'deg)' });
-      poseKF.push({ offset: off, easing: 'steps(1, end)', opacity: ps.walk ? 0 : 1, backgroundPosition: (ps.f * 100 / 3).toFixed(3) + '% 0' });
+      sprKF.push({ offset: off, easing: 'steps(1, end)', opacity: ps.walk ? 1 : 0, transform: 'rotate(' + (ps.walk ? 1.2 * Math.sin(ph * Math.PI) : 0).toFixed(2) + 'deg)' });
+      poseKF.push({ offset: off, easing: 'steps(1, end)', opacity: ps.walk ? 0 : 1 }); var fi = Math.floor(ph * 6) % 6; if (ps.walk && fi !== sprStrip.fi && (fi === 0 || fi === 3)) SNDPLAN.push([t, 'step']); sprStrip.fi = ps.walk ? fi : -1; kfStep(sprStrip, off, -fi * 100 / 6, T1); kfStep(poseStrip, off, -ps.f * 25, T1);
     }
     A(s.cam, camKF, 0, T1, 'linear');
-    occAnim(s.occ, function (t) { return c.pe.getPointAtLength(plan.dist(t)); }, T1, STEP);
+    occAnim(s.occ, function (t) { return pathPt(c.pe, plan.dist(t)); }, T1, STEP);
     A(s.walker, wKF, 0, T1, 'linear');
     var body = s.walker.querySelector('.body');
-    A(body, faceKF, 0, T1, 'linear'); A(body.querySelector('.spr'), sprKF, 0, T1, 'linear'); A(body.querySelector('.pose'), poseKF, 0, T1, 'linear');
+    A(body, faceKF, 0, T1, 'linear'); A(body.querySelector('.spr'), sprKF, 0, T1, 'linear'); A(body.querySelector('.pose'), poseKF, 0, T1, 'linear'); A(body.querySelector('.spr > i'), kfEnd(sprStrip), 0, T1, 'linear'); A(body.querySelector('.pose > i'), kfEnd(poseStrip), 0, T1, 'linear');
     A(body.querySelector('.pose'), [{ transform: 'scale(1,1)' }, { transform: 'scale(1.006,1.014)' }, { transform: 'scale(1,1)' }], 0, 1600, 'ease-in-out', { iterations: T1 / 1600, composite: 'replace' });
     A(s.walker, [{ opacity: 0 }, { opacity: 1 }], 700, 400, EASE.soft);
     /* ślad kwiatów na bieżącym odcinku */
@@ -348,7 +359,7 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
     A(s.pill.querySelector('.new'), [{ opacity: 0 }, { opacity: 1 }], c.PILL, 500, EASE.soft);
     A(s.pill, [{ transform: 'translateX(-50%) scale(1)' }, { transform: 'translateX(-50%) scale(1.12)', offset: .45 }, { transform: 'translateX(-50%) scale(1)' }], c.PILL, 600, EASE.out);
     var t1r = s.title.querySelector('.t1').getBoundingClientRect(), scr = s.screen.getBoundingClientRect(), k1 = scr.width / W, tcx = (t1r.left + t1r.width / 2 - scr.left) / k1, tcy = (t1r.top + t1r.height / 2 - scr.top) / k1, trx = t1r.width / k1 / 2 + (phone ? 8 : 24), try_ = t1r.height / k1 / 2 + (phone ? 10 : 18);
-    A(s.title, [{ opacity: 0, transform: 'translate(-50%,18%) scale(.9)', filter: 'blur(6px)' }, { opacity: 1, transform: 'translate(-50%,0) scale(1.02)', filter: 'blur(0)', offset: .2 }, { opacity: 1, transform: 'translate(-50%,0) scale(1)', offset: .32 }, { opacity: 1, filter: 'blur(0)', offset: .86 }, { opacity: 0, transform: 'translate(-50%,6%) scale(.98)', filter: 'blur(3px)' }], c.TITLE, 2000, EASE.out);
+    A(s.title, [{ opacity: 0, transform: 'translate(-50%,18%) scale(.9)' }, { opacity: 1, transform: 'translate(-50%,0) scale(1.02)', offset: .2 }, { opacity: 1, transform: 'translate(-50%,0) scale(1)', offset: .32 }, { opacity: 1, offset: .86 }, { opacity: 0, transform: 'translate(-50%,6%) scale(.98)' }], c.TITLE, 2000, EASE.out);
     A(s.title.querySelector('.t2'), [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], c.TITLE + 450, 500, EASE.out);
     [].forEach.call(s.sparks.children, function (sp, i) { sp.style.left = (tcx + Math.cos(i / 10 * 6.283) * trx).toFixed(1) + 'px'; sp.style.top = (tcy + Math.sin(i / 10 * 6.283) * try_).toFixed(1) + 'px';
       A(sp, [{ opacity: 0, transform: 'scale(0) rotate(0)' }, { opacity: 1, transform: 'scale(1.3) rotate(45deg)', offset: .4 }, { opacity: 0, transform: 'scale(.4) rotate(90deg)' }], c.TITLE + 150 + i * 90, 900, EASE.out); });
@@ -393,7 +404,7 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
   /* ślad kwiatów na odcinkach mapy krainy przebytych w poprzednich ogrodach (tu: 1-2 przed Kwietną ścianą) — już rozkwitły */
   function prevLandTrail(cam) { CFG.prevTrail.forEach(function (pts) { prevTrailOne(cam, pts); }); }
   function prevTrailOne(cam, pts) { var L = h('div', { 'class': 'lt-layer' }), pg = mkPath(pts);
-    for (var d = 14; d < pg.len - 6; d += 16) { var a = pg.el.getPointAtLength(d), b2 = pg.el.getPointAtLength(Math.min(pg.len, d + 1)), nx = -(b2.y - a.y), ny = b2.x - a.x, nl = Math.hypot(nx, ny) || 1, side = (d / 16 | 0) % 2 ? 1 : -1;
+    for (var d = 14; d < pg.len - 6; d += 16) { var a = pathPt(pg.el, d), b2 = pathPt(pg.el, Math.min(pg.len, d + 1)), nx = -(b2.y - a.y), ny = b2.x - a.x, nl = Math.hypot(nx, ny) || 1, side = (d / 16 | 0) % 2 ? 1 : -1;
       L.append(h('div', { 'class': 'lt-trail', style: 'left:' + (a.x + nx / nl * 6 * side).toFixed(1) + 'px;top:' + (a.y + ny / nl * 6 * side).toFixed(1) + 'px', html: blossom(FCOL[(d / 16 | 0) % 5]) })); } cam.append(L); }
   function setupEnd() {
     var c = { k: N + 1, end: true, el: EL[N - 1], last: true };
@@ -407,7 +418,7 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
     C = c; DUR = c.DUR; document.getElementById('scrub').max = DUR;
   }
   function buildEnd() {
-    anims.forEach(function (a) { a.cancel(); }); anims = [];
+    anims.forEach(function (a) { a.cancel(); }); anims = []; SNDPLAN = [];
     var phone = view === 'phone', W = phone ? 393 : 1440, H = phone ? 852 : 900, c = C;
     var scale = fitScale(W, H, phone);
     frame.style.width = W * scale + 'px'; frame.style.height = H * scale + 'px';
@@ -421,13 +432,13 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
     trailFor(gw, N, N);
     var exitGlow = h('div', { 'class': 'lt-glow', style: 'left:' + GM.exit[0] + 'px;top:' + (GM.exit[1] + 10) + 'px;width:220px;height:200px;margin:-100px 0 0 -110px' }); gw.append(exitGlow);
     var etrail = h('div', { 'class': 'lt-layer' }), eAnim = []; gw.append(etrail);
-    for (var d = 14; d < EXIT.len - 40; d += 16) { if (!blooms(GM.exitWalk, d, EXIT0.len)) continue; var a = EXIT.el.getPointAtLength(d), b2 = EXIT.el.getPointAtLength(Math.min(EXIT.len, d + 1)), nx = -(b2.y - a.y), ny = b2.x - a.x, nl = Math.hypot(nx, ny) || 1, side = (d / 16 | 0) % 2 ? 1 : -1;
+    for (var d = 14; d < EXIT.len - 40; d += 16) { if (!blooms(GM.exitWalk, d, EXIT0.len)) continue; var a = pathPt(EXIT.el, d), b2 = pathPt(EXIT.el, Math.min(EXIT.len, d + 1)), nx = -(b2.y - a.y), ny = b2.x - a.x, nl = Math.hypot(nx, ny) || 1, side = (d / 16 | 0) % 2 ? 1 : -1;
       var fl = h('div', { 'class': 'lt-trail', style: 'left:' + (a.x + nx / nl * 6 * side).toFixed(1) + 'px;top:' + (a.y + ny / nl * 6 * side).toFixed(1) + 'px', html: blossom(FCOL[(d / 16 | 0) % 5]) }); etrail.append(fl); eAnim.push({ el: fl, d: d }); }
     var gWalker = walkerEl(); gw.append(gWalker); var gocc = occluders(gw);
     cam.append(gw, glow1); prevLandTrail(cam);
     /* mapa krainy: ślad kwiatów na drodze 1-2, mgła nad ogrodami 2–6, poświata Kwietnej ściany, ogrodnik */
     var ltrail = h('div', { 'class': 'lt-layer' }), lAnim = []; cam.append(ltrail);
-    for (d = 14; d < LANDW.len - 6; d += 16) { a = LANDW.el.getPointAtLength(d); b2 = LANDW.el.getPointAtLength(Math.min(LANDW.len, d + 1)); nx = -(b2.y - a.y); ny = b2.x - a.x; nl = Math.hypot(nx, ny) || 1; side = (d / 16 | 0) % 2 ? 1 : -1;
+    for (d = 14; d < LANDW.len - 6; d += 16) { a = pathPt(LANDW.el, d); b2 = pathPt(LANDW.el, Math.min(LANDW.len, d + 1)); nx = -(b2.y - a.y); ny = b2.x - a.x; nl = Math.hypot(nx, ny) || 1; side = (d / 16 | 0) % 2 ? 1 : -1;
       fl = h('div', { 'class': 'lt-trail', style: 'left:' + (a.x + nx / nl * 6 * side).toFixed(1) + 'px;top:' + (a.y + ny / nl * 6 * side).toFixed(1) + 'px;opacity:0', html: blossom(FCOL[(d / 16 | 0) % 5]) }); ltrail.append(fl); lAnim.push({ el: fl, d: d }); }
     var fogL = h('div', { 'class': 'lt-layer' }), fogs = [];
     FOGL.forEach(function (F) { var n = F.n; if (+n < P2.n) return; var g = F; F.blobs.forEach(function (b, k) { var el = BG.fog(b, 'land'); fogL.append(el); fogs.push({ el: el, n: +n, k: k, dx: (b[0] - g.at[0]) || -1, dy: (b[1] - g.at[1]) || -1 }); }); });
@@ -449,25 +460,28 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
     frame.replaceChildren(screen);
     return { gocc: gocc, screen: screen, mapL: mapL, cam: cam, land: land, gw: gw, glow1: glow1, glow2: glow2, exitGlow: exitGlow, eAnim: eAnim, lAnim: lAnim, fogs: fogs, gWalker: gWalker, lWalker: lWalker, dim: dim, game: game, light: light, burst: burst, conf: conf, veil: veil, clouds: clouds, sparks: sparks, pill: pill, title: title, W: W, H: H, phone: phone };
   }
+  /* Klatka paska ogrodnika (transform, compositor): klatka kluczowa tylko przy zmianie klatki; easing steps trzyma wartość do następnej. */
+  function kfEnd(arr) { var l = arr[arr.length - 1]; return l.offset < 1 ? arr.concat([{ offset: 1, transform: l.transform }]) : arr; }
+  function kfStep(arr, off, pct, T1) { var tr = 'translateX(' + pct.toFixed(3) + '%)'; if (!arr.length || arr[arr.length - 1].transform !== tr || off >= 1) arr.push({ offset: Math.min(1, off), easing: 'steps(1, end)', transform: tr }); }
   function walkerKF(s, el, pe, plan, pc, T1, STEP) { /* pozycja, kierunek, klatki chodu i pozy ogrodnika na jednej ścieżce */
-    var wKF = [], faceKF = [], sprKF = [], poseKF = [];
-    for (var t = 0; t <= T1; t += STEP) { var dd = plan.dist(t), w = pe.getPointAtLength(dd), off = t / T1, ps = pose(pc, t, plan), ph = dd / plan.cyc;
+    var wKF = [], faceKF = [], sprKF = [], poseKF = [], sprStrip = [], poseStrip = [];
+    for (var t = 0; t <= T1; t += STEP) { var dd = plan.dist(t), w = pathPt(pe, dd), off = t / T1, ps = pose(pc, t, plan), ph = dd / plan.cyc;
       wKF.push({ offset: off, transform: 'translate(' + (w.x - 19).toFixed(2) + 'px,' + (w.y - 88).toFixed(2) + 'px)' });
       faceKF.push({ offset: off, easing: 'steps(1, end)', transform: 'scaleX(' + ps.face + ')' });
-      sprKF.push({ offset: off, easing: 'steps(1, end)', opacity: ps.walk ? 1 : 0, backgroundPosition: (Math.floor(ph * 6) % 6) * 20 + '% 0', transform: 'rotate(' + (ps.walk ? 1.2 * Math.sin(ph * Math.PI) : 0).toFixed(2) + 'deg)' });
-      poseKF.push({ offset: off, easing: 'steps(1, end)', opacity: ps.walk ? 0 : 1, backgroundPosition: (ps.f * 100 / 3).toFixed(3) + '% 0' }); }
+      sprKF.push({ offset: off, easing: 'steps(1, end)', opacity: ps.walk ? 1 : 0, transform: 'rotate(' + (ps.walk ? 1.2 * Math.sin(ph * Math.PI) : 0).toFixed(2) + 'deg)' });
+      poseKF.push({ offset: off, easing: 'steps(1, end)', opacity: ps.walk ? 0 : 1 }); var fi = Math.floor(ph * 6) % 6; if (ps.walk && fi !== sprStrip.fi && (fi === 0 || fi === 3)) SNDPLAN.push([t, 'step']); sprStrip.fi = ps.walk ? fi : -1; kfStep(sprStrip, off, -fi * 100 / 6, T1); kfStep(poseStrip, off, -ps.f * 25, T1); }
     A(el, wKF, 0, T1, 'linear'); var body = el.querySelector('.body');
-    A(body, faceKF, 0, T1, 'linear'); A(body.querySelector('.spr'), sprKF, 0, T1, 'linear'); A(body.querySelector('.pose'), poseKF, 0, T1, 'linear');
+    A(body, faceKF, 0, T1, 'linear'); A(body.querySelector('.spr'), sprKF, 0, T1, 'linear'); A(body.querySelector('.pose'), poseKF, 0, T1, 'linear'); A(body.querySelector('.spr > i'), kfEnd(sprStrip), 0, T1, 'linear'); A(body.querySelector('.pose > i'), kfEnd(poseStrip), 0, T1, 'linear');
     A(body.querySelector('.pose'), [{ transform: 'scale(1,1)' }, { transform: 'scale(1.006,1.014)' }, { transform: 'scale(1,1)' }], 0, 1600, 'ease-in-out', { iterations: T1 / 1600, composite: 'replace' });
   }
   function scheduleEnd(s) {
     var c = C, phone = s.phone, W = s.W, H = s.H;
     master = s.screen.animate([{ opacity: 1 }, { opacity: 1 }], { duration: DUR, fill: 'both' }); anims.push(master);
     /* plansza odpływa w płatki i nie wraca (koniec ogrodu) */
-    A(s.game, [{ opacity: 1, transform: 'none', filter: 'none' }, { opacity: 0, transform: 'scale(.9) translateY(3%)', filter: 'blur(6px)' }], 0, 900, EASE.soft);
+    A(s.game, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.9) translateY(3%)' }], 0, 900, EASE.soft);
     var sr = s.screen.getBoundingClientRect(), k0 = sr.width / W, bc = s.game.querySelector('.bg-board').getBoundingClientRect(), bcx = (bc.left + bc.width / 2 - sr.left) / k0, bcy = (bc.top + bc.height / 2 - sr.top) / k0;
     [].forEach.call(s.game.querySelectorAll('.bg-board .bg-cell[data-variant=filled]'), function (cell, i) { var r = cell.getBoundingClientRect(), x = (r.left + r.width / 2 - sr.left) / k0, y = (r.top + r.height / 2 - sr.top) / k0, dx = x - bcx, dy = y - bcy, d = Math.hypot(dx, dy) || 1, sz = r.width / k0 * .8;
-      var p = s.burst.appendChild(h('img', { src: 'assets/img/petal-' + (cell.getAttribute('data-color') || 'berry') + '.webp', alt: '', style: 'position:absolute;left:' + (x - sz / 2) + 'px;top:' + (y - sz / 2) + 'px;width:' + sz + 'px;height:' + sz + 'px;opacity:0;filter:drop-shadow(0 4px 6px rgba(80,40,0,.3))' }));
+      var p = s.burst.appendChild(h('img', { src: 'assets/img/petal-' + (cell.getAttribute('data-color') || 'berry') + '.webp', alt: '', style: 'position:absolute;left:' + (x - sz / 2) + 'px;top:' + (y - sz / 2) + 'px;width:' + sz + 'px;height:' + sz + 'px;opacity:0' }));
       var fly = (phone ? 120 : 220) + (i % 5) * (phone ? 18 : 34), rot = (i % 2 ? 1 : -1) * (180 + i * 23);
       A(p, [{ opacity: 0, transform: 'scale(.4) rotate(0)' }, { opacity: 1, transform: 'scale(1.15) rotate(' + rot * .2 + 'deg)', offset: .18 }, { opacity: 0, transform: 'translate(' + (dx / d * fly).toFixed(1) + 'px,' + (dy / d * fly - 30).toFixed(1) + 'px) scale(.7) rotate(' + rot + 'deg)' }], 40 + d * (phone ? 1.2 : .9), 1300, EASE.out); });
     A(s.light, [{ opacity: 0 }, { opacity: .8, offset: .3 }, { opacity: 0 }], 150, 1600, EASE.soft);
@@ -478,7 +492,7 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
     var STEP = 40, T1 = DUR, cover = Math.max(W / 1376, H / 768), sWalk = cover * (phone ? 1.3 : 1.55);
     var f0 = bgFrame(N, W, H), gcx = (W / 2 - f0.X) / f0.sc, gcy = (H / 2 - f0.Y) / f0.sc, gsc = f0.sc;
     var sLand = phone ? Math.max(cover, 1.5) : Math.max(cover, 1.55), sE = sLand * 1.15, sMin = sE * .78, s1 = sLand * (phone ? 1.12 : 1.28);
-    var lw0 = LANDW.el.getPointAtLength(0), lw1 = LANDW.el.getPointAtLength(LANDW.len), E = [lw0.x + (phone ? 20 : 60), lw0.y - 40];
+    var lw0 = pathPt(LANDW.el, 0), lw1 = pathPt(LANDW.el, LANDW.len), E = [lw0.x + (phone ? 20 : 60), lw0.y - 40];
     var F = [phone ? lw1.x * .7 + P2.at[0] * .3 : lw1.x * .55 + P2.at[0] * .45, (lw1.y - 45) * .5 + P2.at[1] * .5];
     var clampA = function (X, sc, lo0, hi0, Wd) { var lo = Wd - hi0 * sc, hi = -lo0 * sc; return lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, X)); };
     var R0 = { cx: gcx * LS + LG[0], cy: gcy * LS + LG[1], sc: gsc / LS }, lcx = E[0], lcy = E[1], lsc = sE, camKF = [];
@@ -487,9 +501,9 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
     for (var t = 0; t <= T1; t += STEP) {
       var X, Y, SC, tx, ty, ts, kk, w, ah, q;
       if (t < c.RISE) {
-        w = EXIT.el.getPointAtLength(c.gplan.dist(t)); kk = 1 - Math.exp(-STEP / 260);
+        w = pathPt(EXIT.el, c.gplan.dist(t)); kk = 1 - Math.exp(-STEP / 260);
         if (t < 700) { tx = gcx; ty = gcy; ts = gsc; }
-        else { ah = EXIT.el.getPointAtLength(c.gplan.dist(t + 450)); tx = (w.x + ah.x) / 2; ty = (w.y + ah.y) / 2 - 30; ts = sWalk; kk = (1 - Math.exp(-STEP / (t < 1600 ? 200 : 300))) * smooth((t - 700) / 900); /* przeróbka 3: kamera rusza łagodnie, bez skoku w 0,7 s */ }
+        else { ah = pathPt(EXIT.el, c.gplan.dist(t + 450)); tx = (w.x + ah.x) / 2; ty = (w.y + ah.y) / 2 - 30; ts = sWalk; kk = (1 - Math.exp(-STEP / (t < 1600 ? 200 : 300))) * smooth((t - 700) / 900); /* przeróbka 3: kamera rusza łagodnie, bez skoku w 0,7 s */ }
         gcx += (tx - gcx) * kk; gcy += (ty - gcy) * kk; gsc += (ts - gsc) * kk;
         var Xg = clampA(W / 2 - gcx * gsc, gsc, 0, 1376, W), Yg = clampA(H / 2 - gcy * gsc, gsc, 0, 768, H);
         SC = gsc / LS; X = Xg - SC * LG[0]; Y = Yg - SC * LG[1]; R0 = { cx: (W / 2 - X) / SC, cy: (H / 2 - Y) / SC, sc: SC };
@@ -502,9 +516,9 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
         X = clampA(W / 2 - lerp(cxG, cxF, q) * SC, SC, 0, 1376, W); Y = clampA(H / 2 - lerp(cyG, cyF, q) * SC, SC, 0, 768, H);
         lcx = (W / 2 - X) / SC; lcy = (H / 2 - Y) / SC; lsc = SC;
       } else {
-        var ay = H / 2; w = LANDW.el.getPointAtLength(c.lplan.dist(t));
+        var ay = H / 2; w = pathPt(LANDW.el, c.lplan.dist(t));
         if (t < c.L_W0) { tx = E[0]; ty = E[1]; ts = sE; kk = 1 - Math.exp(-STEP / 300); }
-        else if (t < c.CAM) { ah = LANDW.el.getPointAtLength(c.lplan.dist(t + 450)); tx = (w.x + ah.x) / 2; ty = (w.y + ah.y) / 2 - 30; ts = sLand * (1 + .04 * smooth((t - c.L_W0) / 4000)); kk = 1 - Math.exp(-STEP / (phone ? 160 : 300)); }
+        else if (t < c.CAM) { ah = pathPt(LANDW.el, c.lplan.dist(t + 450)); tx = (w.x + ah.x) / 2; ty = (w.y + ah.y) / 2 - 30; ts = sLand * (1 + .04 * smooth((t - c.L_W0) / 4000)); kk = 1 - Math.exp(-STEP / (phone ? 160 : 300)); }
         else { q = smooth((t - c.CAM) / 1300); tx = lerp(w.x, F[0], q); ty = lerp(w.y - 30, F[1], q); ts = lerp(sLand * 1.04, s1, q) + s1 * .03 * smooth((t - c.CAM - 1300) / 3400); ay = H / 2 - H * .08 * q; kk = 1 - Math.exp(-STEP / 260); }
         lcx += (tx - lcx) * kk; lcy += (ty - lcy) * kk; lsc += (ts - lsc) * kk; SC = lsc;
         X = clampA(W / 2 - lcx * SC, SC, 0, 1376, W); Y = clampA(ay - lcy * SC, SC, 0, 768, H);
@@ -514,7 +528,7 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
     A(s.cam, camKF, 0, T1, 'linear');
     /* ogrodnik w ogrodzie: od wiśni do bramy, znika pod łukiem */
     walkerKF(s, s.gWalker, EXIT.el, c.gplan, NOPOSE, T1, STEP);
-    occAnim(s.gocc, function (t) { return EXIT.el.getPointAtLength(c.gplan.dist(t)); }, T1, STEP);
+    occAnim(s.gocc, function (t) { return pathPt(EXIT.el, c.gplan.dist(t)); }, T1, STEP);
     A(s.gWalker, [{ opacity: 0 }, { opacity: 1 }], 700, 400, EASE.soft);
     A(s.gWalker, [{ opacity: 1 }, { opacity: 0 }], c.GATE, c.G_ARR - c.GATE, 'ease-in', { fill: 'forwards' });
     s.eAnim.forEach(function (o) { A(o.el, [{ opacity: 0, transform: 'scale(0) rotate(-60deg)' }, { opacity: 1, transform: 'scale(1.25) rotate(8deg)', offset: .6 }, { opacity: 1, transform: 'scale(1) rotate(0)' }], c.gplan.timeAt(o.d) + 140, 520, EASE.out); });
@@ -525,7 +539,7 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
     /* brzegi ogrodu miękną (maska rośnie z 150% do 100%), zanim kamera wyjdzie poza ogród; ogród gaśnie, kraina się wyostrza */
     A(s.gw, [{ maskSize: '150% 150%', webkitMaskSize: '150% 150%' }, { maskSize: '100% 100%', webkitMaskSize: '100% 100%' }], R + RM * (UF - .18), RM * .3, EASE.soft);
     A(s.gw, [{ opacity: 1 }, { opacity: .85, offset: .35 }, { opacity: 0 }], R + RM * UF, RM * .48, EASE.soft);
-    A(s.land, [{ filter: 'blur(6px) brightness(1.12)' }, { filter: 'blur(0) brightness(1)' }], R + RM * (UF - .1), RM * .5, EASE.soft);
+    A(s.land, [{ opacity: .55 }, { opacity: 1 }], R + RM * (UF - .1), RM * .5, EASE.soft);
     A(s.glow1, [{ opacity: 0, transform: 'scale(.7)' }, { opacity: 1, transform: 'scale(1.1)', offset: .4 }, { opacity: 0, transform: 'scale(1.2)' }], R + RM * (UF + .1), 2600, EASE.soft);
     A(s.veil, [{ opacity: 0 }, { opacity: .5, offset: .5 }, { opacity: 0 }], R + RM * Math.max(0, UF - .22), RM * .6, EASE.soft);
     [].forEach.call(s.clouds.children, function (cl, i) { var dx = ((cl.style.left.replace('%', '') - 50) / 50) * W * .5;
@@ -546,7 +560,7 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
     A(s.pill, [{ transform: 'translateX(-50%) scale(1)' }, { transform: 'translateX(-50%) scale(1.12)', offset: .45 }, { transform: 'translateX(-50%) scale(1)' }], c.PILL, 600, EASE.out, { fill: 'forwards' });
     /* napis zostaje na końcu sceny */
     var t1r = s.title.querySelector('.t1').getBoundingClientRect(), scr = s.screen.getBoundingClientRect(), k1 = scr.width / W, tcx = (t1r.left + t1r.width / 2 - scr.left) / k1, tcy = (t1r.top + t1r.height / 2 - scr.top) / k1, trx = t1r.width / k1 / 2 + (phone ? 8 : 24), try_ = t1r.height / k1 / 2 + (phone ? 10 : 18);
-    A(s.title, [{ opacity: 0, transform: 'translate(-50%,18%) scale(.9)', filter: 'blur(6px)' }, { opacity: 1, transform: 'translate(-50%,0) scale(1.02)', filter: 'blur(0)', offset: .5 }, { opacity: 1, transform: 'translate(-50%,0) scale(1)', filter: 'blur(0)' }], c.TITLE, 800, EASE.out);
+    A(s.title, [{ opacity: 0, transform: 'translate(-50%,18%) scale(.9)' }, { opacity: 1, transform: 'translate(-50%,0) scale(1.02)', offset: .5 }, { opacity: 1, transform: 'translate(-50%,0) scale(1)' }], c.TITLE, 800, EASE.out);
     A(s.title.querySelector('.t2'), [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], c.TITLE + 450, 500, EASE.out);
     [].forEach.call(s.sparks.children, function (sp2, i) { sp2.style.left = (tcx + Math.cos(i / 10 * 6.283) * trx).toFixed(1) + 'px'; sp2.style.top = (tcy + Math.sin(i / 10 * 6.283) * try_).toFixed(1) + 'px';
       A(sp2, [{ opacity: 0, transform: 'scale(0) rotate(0)' }, { opacity: 1, transform: 'scale(1.3) rotate(45deg)', offset: .4 }, { opacity: 0, transform: 'scale(.4) rotate(90deg)' }], c.TITLE + 150 + i * 90, 900, EASE.out); });
@@ -592,7 +606,7 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
     C = c; DUR = c.DUR; document.getElementById('scrub').max = DUR;
   }
   function buildEntry() {
-    anims.forEach(function (a) { a.cancel(); }); anims = [];
+    anims.forEach(function (a) { a.cancel(); }); anims = []; SNDPLAN = [];
     var phone = view === 'phone', W = phone ? 393 : 1440, H = phone ? 852 : 900, c = C;
     var scale = fitScale(W, H, phone);
     frame.style.width = W * scale + 'px'; frame.style.height = H * scale + 'px';
@@ -650,9 +664,9 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
         var cxF = lerp(D0[0], GE[0], e), cyF = lerp(D0[1], GE[1], e), qg = smooth((u - .5) / .45);
         var cxG = (W / 2 - clampA(W / 2 - cxF * SC, SC, LG[0], LG[0] + 1376 * LS, W)) / SC, cyG = (H / 2 - clampA(H / 2 - cyF * SC, SC, LG[1], LG[1] + 768 * LS, H)) / SC;
         X = clampA(W / 2 - lerp(cxF, cxG, qg) * SC, SC, 0, 1376, W); Y = clampA(H / 2 - lerp(cyF, cyG, qg) * SC, SC, 0, 768, H); }
-      else { var w = c.pe.getPointAtLength(plan.dist(t)), tx, ty, ts, kk = 1 - Math.exp(-STEP / 260), ay2 = H / 2;
+      else { var w = pathPt(c.pe, plan.dist(t)), tx, ty, ts, kk = 1 - Math.exp(-STEP / 260), ay2 = H / 2;
         if (t < c.G_W0 + 300) { tx = gtx; ty = gty; ts = sWalk; }
-        else if (t < c.CAM) { var ah = c.pe.getPointAtLength(plan.dist(t + 450)); tx = (w.x + ah.x) / 2; ty = (w.y + ah.y) / 2 - 30; ts = sWalk; kk = (1 - Math.exp(-STEP / 300)) * smooth((t - c.G_W0 - 300) / 900); }
+        else if (t < c.CAM) { var ah = pathPt(c.pe, plan.dist(t + 450)); tx = (w.x + ah.x) / 2; ty = (w.y + ah.y) / 2 - 30; ts = sWalk; kk = (1 - Math.exp(-STEP / 300)) * smooth((t - c.G_W0 - 300) / 900); }
         else if (t < c.FADE) { var q3 = smooth((t - c.CAM) / 1300); tx = lerp(w.x, F[0], q3); ty = lerp(w.y - 30, F[1], q3); ts = sWalk * (1 + .12 * q3); ay2 = H / 2 - H * .08 * q3; }
         else { var q2 = smooth((t - c.FADE) / 1100); tx = lerp(F[0], (W / 2 - f1.X) / f1.sc, q2); ty = lerp(F[1], (H / 2 - f1.Y) / f1.sc, q2); ts = lerp(sWalk * 1.12, f1.sc, q2); ay2 = lerp(H / 2 - H * .08, H / 2, q2); kk = 1 - Math.exp(-STEP / 140); }
         gcx += (tx - gcx) * kk; gcy += (ty - gcy) * kk; gsc += (ts - gsc) * kk;
@@ -662,7 +676,7 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
     }
     A(s.cam, camKF, 0, T1, 'linear');
     /* napis poprzedniego ogrodu gaśnie */
-    A(s.oldTitle, [{ opacity: 1, transform: 'translate(-50%,0) scale(1)', filter: 'blur(0)' }, { opacity: 0, transform: 'translate(-50%,6%) scale(.98)', filter: 'blur(3px)' }], 200, 700, EASE.soft);
+    A(s.oldTitle, [{ opacity: 1, transform: 'translate(-50%,0) scale(1)' }, { opacity: 0, transform: 'translate(-50%,6%) scale(.98)' }], 200, 700, EASE.soft);
     /* ogrodnik na mapie krainy: przodem, obraca się, idzie do drzwi w murze i znika w nich */
     walkerKF(s, s.lWalker, ENTRYP.el, c.lplan, { TURN_AT: 1e9, HAND_UP: 1e9, HAND_DOWN: 1e9, preFront: true }, T1, STEP);
     A(s.lWalker, [{ opacity: 1 }, { opacity: 0 }], c.DOOR_FADE, c.L_ARR - c.DOOR_FADE, 'ease-in', { fill: 'forwards' });
@@ -672,14 +686,14 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
     var D = c.DESC, DM = c.DESC_MS;
     A(s.gw, [{ opacity: 0 }, { opacity: 1 }], D + DM * .22, DM * .45, EASE.soft);
     A(s.gw, [{ maskSize: '100% 100%', webkitMaskSize: '100% 100%' }, { maskSize: '150% 150%', webkitMaskSize: '150% 150%' }], D + DM * .55, DM * .4, EASE.soft);
-    A(s.land, [{ filter: 'blur(0) brightness(1)' }, { filter: 'blur(6px) brightness(1.12)' }], D + DM * .4, DM * .45, EASE.soft);
+    A(s.land, [{ opacity: 1 }, { opacity: .55 }], D + DM * .4, DM * .45, EASE.soft);
     A(s.veil, [{ opacity: 0 }, { opacity: .5, offset: .5 }, { opacity: 0 }], D + DM * .12, DM * .62, EASE.soft);
     [].forEach.call(s.clouds.children, function (cl, i) { var dx = ((cl.style.left.replace('%', '') - 50) / 50) * W * .5;
       A(cl, [{ opacity: 0, transform: 'translate(-50%,-50%) translate(' + dx.toFixed(0) + 'px,' + (H * .45).toFixed(0) + 'px) scale(1.5)' }, { opacity: .85, offset: .55 }, { opacity: 0, transform: 'translate(-50%,-50%) translateY(' + (-H * .25) + 'px) scale(.7)' }], D + DM * (.05 + i * .05), DM * .65, 'cubic-bezier(.3,.1,.5,1)'); });
     /* ogrodnik w ogrodzie: staje w progu drzwi, idzie do pierwszego miejsca */
     walkerKF(s, s.gWalker, c.pe, plan, c, T1, STEP);
     A(s.gWalker, [{ opacity: 0 }, { opacity: 1 }], c.G_IN, 600, EASE.soft);
-    occAnim(s.gocc, function (t) { return c.pe.getPointAtLength(plan.dist(t)); }, T1, STEP);
+    occAnim(s.gocc, function (t) { return pathPt(c.pe, plan.dist(t)); }, T1, STEP);
     s.trailAnim.forEach(function (o) { A(o.el, [{ opacity: 0, transform: 'scale(0) rotate(-60deg)' }, { opacity: 1, transform: 'scale(1.25) rotate(8deg)', offset: .6 }, { opacity: 1, transform: 'scale(1) rotate(0)' }], plan.timeAt(o.d) + 140, 520, EASE.out); });
     s.fog.list.forEach(function (f, j) { var dir = Math.atan2(f.dy || -1, f.dx || -1);
       if (f.n === 1) A(f.el, [{ opacity: 1, transform: 'translate(0,0) scale(1)' }, { opacity: 0, transform: 'translate(' + (Math.cos(dir) * 60).toFixed(1) + 'px,' + (Math.sin(dir) * 40 - 20).toFixed(1) + 'px) scale(1.4)' }], c.LIFT + f.i * 80, c.LIFT_MS - f.i * 80, EASE.soft, { fill: 'forwards' });
@@ -690,13 +704,13 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
     A(sp[0], [{ opacity: 1 }, { opacity: 0 }], c.PILL, 500, EASE.soft); A(sp[1], [{ opacity: 0 }, { opacity: 1 }], c.PILL, 500, EASE.soft);
     A(s.pill, [{ transform: 'translateX(-50%) scale(1)' }, { transform: 'translateX(-50%) scale(1.12)', offset: .45 }, { transform: 'translateX(-50%) scale(1)' }], c.PILL, 600, EASE.out);
     var t1r = s.title.querySelector('.t1').getBoundingClientRect(), scr = s.screen.getBoundingClientRect(), k1 = scr.width / W, tcx = (t1r.left + t1r.width / 2 - scr.left) / k1, tcy = (t1r.top + t1r.height / 2 - scr.top) / k1, trx = t1r.width / k1 / 2 + (phone ? 8 : 24), try_ = t1r.height / k1 / 2 + (phone ? 10 : 18);
-    A(s.title, [{ opacity: 0, transform: 'translate(-50%,18%) scale(.9)', filter: 'blur(6px)' }, { opacity: 1, transform: 'translate(-50%,0) scale(1.02)', filter: 'blur(0)', offset: .2 }, { opacity: 1, transform: 'translate(-50%,0) scale(1)', offset: .32 }, { opacity: 1, filter: 'blur(0)', offset: .86 }, { opacity: 0, transform: 'translate(-50%,6%) scale(.98)', filter: 'blur(3px)' }], c.TITLE, 2000, EASE.out);
+    A(s.title, [{ opacity: 0, transform: 'translate(-50%,18%) scale(.9)' }, { opacity: 1, transform: 'translate(-50%,0) scale(1.02)', offset: .2 }, { opacity: 1, transform: 'translate(-50%,0) scale(1)', offset: .32 }, { opacity: 1, offset: .86 }, { opacity: 0, transform: 'translate(-50%,6%) scale(.98)' }], c.TITLE, 2000, EASE.out);
     A(s.title.querySelector('.t2'), [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], c.TITLE + 450, 500, EASE.out);
     [].forEach.call(s.sparks.children, function (sp2, i) { sp2.style.left = (tcx + Math.cos(i / 10 * 6.283) * trx).toFixed(1) + 'px'; sp2.style.top = (tcy + Math.sin(i / 10 * 6.283) * try_).toFixed(1) + 'px';
       A(sp2, [{ opacity: 0, transform: 'scale(0) rotate(0)' }, { opacity: 1, transform: 'scale(1.3) rotate(45deg)', offset: .4 }, { opacity: 0, transform: 'scale(.4) rotate(90deg)' }], c.TITLE + 150 + i * 90, 900, EASE.out); });
     A(s.light, [{ opacity: 0 }, { opacity: .35, offset: .3 }, { opacity: 0 }], c.TITLE, 1800, EASE.soft);
     A(s.dim, [{ opacity: 0 }, { opacity: 1 }], c.FADE, 900, EASE.soft);
-    A(s.game, [{ opacity: 0, transform: 'scale(.96) translateY(2%)', filter: 'blur(4px)' }, { opacity: 1, transform: 'none', filter: 'none' }], c.BACK, 800, EASE.out);
+    A(s.game, [{ opacity: 0, transform: 'scale(.96) translateY(2%)' }, { opacity: 1, transform: 'none' }], c.BACK, 800, EASE.out);
   }
   function layersEntry(c) {
     var walk = c.plan.segs.map(function (g) { return [g.t0, g.t1, g.turn ? 'obrót' : 'marsz']; });
@@ -747,11 +761,11 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
     c.PILL0 = 1300; c.PILL_K = c.A_ARR; c.PILL_B = c.PAN_END - 300; c.PILL = c.GONE + 200; c.TITLE = c.GONE + 400; c.DUR = c.TITLE + 2800;
     C = c; DUR = c.DUR; document.getElementById('scrub').max = DUR;
   }
-  function trailOn(layer, pe, len, hidden) { var out = []; for (var d = 14; d < len - 6; d += 16) { var a = pe.getPointAtLength(d), b2 = pe.getPointAtLength(Math.min(len, d + 1)), nx = -(b2.y - a.y), ny = b2.x - a.x, nl = Math.hypot(nx, ny) || 1, side = (d / 16 | 0) % 2 ? 1 : -1;
+  function trailOn(layer, pe, len, hidden) { var out = []; for (var d = 14; d < len - 6; d += 16) { var a = pathPt(pe, d), b2 = pathPt(pe, Math.min(len, d + 1)), nx = -(b2.y - a.y), ny = b2.x - a.x, nl = Math.hypot(nx, ny) || 1, side = (d / 16 | 0) % 2 ? 1 : -1;
     var fl = h('div', { 'class': 'lt-trail', style: 'left:' + (a.x + nx / nl * 6 * side).toFixed(1) + 'px;top:' + (a.y + ny / nl * 6 * side).toFixed(1) + 'px' + (hidden ? ';opacity:0' : ''), html: blossom(FCOL[(d / 16 | 0) % 5]) }); layer.append(fl); out.push({ el: fl, d: d }); } return out; }
   function fogBlobs(layer, list, shiftX) { var out = []; list.forEach(function (F) { F.blobs.forEach(function (b, k) { var el = BG.fog(b, 'land'); layer.append(el); out.push({ el: el, n: F.n, k: k, dx: (b[0] - F.at[0]) || -1, dy: (b[1] - F.at[1]) || -1 }); }); }); return out; }
   function buildCross() {
-    anims.forEach(function (a) { a.cancel(); }); anims = [];
+    anims.forEach(function (a) { a.cancel(); }); anims = []; SNDPLAN = [];
     var phone = view === 'phone', W = phone ? 393 : 1440, H = phone ? 852 : 900, c = C, scale = fitScale(W, H, phone);
     frame.style.width = W * scale + 'px'; frame.style.height = H * scale + 'px';
     var screen = h('div', { 'class': 'lt-screen ' + (phone ? 'lt-phone bg-phone' : 'lt-wide bg-wide'), style: 'width:' + W + 'px;height:' + H + 'px;transform:scale(' + scale + ')' });
@@ -762,7 +776,7 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
     gw.append(h('img', { 'class': 'map', src: CFG.img, alt: '' })); trailFor(gw, N, N);
     var exitGlow = h('div', { 'class': 'lt-glow', style: 'left:' + GM.exit[0] + 'px;top:' + (GM.exit[1] + 10) + 'px;width:220px;height:200px;margin:-100px 0 0 -110px' }); gw.append(exitGlow);
     var etrail = h('div', { 'class': 'lt-layer' }), eAnim = []; gw.append(etrail);
-    for (var d = 14; d < EXIT.len - 40; d += 16) { if (!blooms(GM.exitWalk, d, EXIT0.len)) continue; var a = EXIT.el.getPointAtLength(d), b2 = EXIT.el.getPointAtLength(Math.min(EXIT.len, d + 1)), nx = -(b2.y - a.y), ny = b2.x - a.x, nl = Math.hypot(nx, ny) || 1, side = (d / 16 | 0) % 2 ? 1 : -1;
+    for (var d = 14; d < EXIT.len - 40; d += 16) { if (!blooms(GM.exitWalk, d, EXIT0.len)) continue; var a = pathPt(EXIT.el, d), b2 = pathPt(EXIT.el, Math.min(EXIT.len, d + 1)), nx = -(b2.y - a.y), ny = b2.x - a.x, nl = Math.hypot(nx, ny) || 1, side = (d / 16 | 0) % 2 ? 1 : -1;
       var fl = h('div', { 'class': 'lt-trail', style: 'left:' + (a.x + nx / nl * 6 * side).toFixed(1) + 'px;top:' + (a.y + ny / nl * 6 * side).toFixed(1) + 'px', html: blossom(FCOL[(d / 16 | 0) % 5]) }); etrail.append(fl); eAnim.push({ el: fl, d: d }); }
     var gWalker = walkerEl(); gw.append(gWalker); var gocc = occluders(gw);
     cam.append(gw, glow1); prevLandTrail(cam);
@@ -796,10 +810,10 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
   function scheduleCross(s) {
     var c = C, phone = s.phone, W = s.W, H = s.H;
     master = s.screen.animate([{ opacity: 1 }, { opacity: 1 }], { duration: DUR, fill: 'both' }); anims.push(master);
-    A(s.game, [{ opacity: 1, transform: 'none', filter: 'none' }, { opacity: 0, transform: 'scale(.9) translateY(3%)', filter: 'blur(6px)' }], 0, 900, EASE.soft);
+    A(s.game, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.9) translateY(3%)' }], 0, 900, EASE.soft);
     var sr = s.screen.getBoundingClientRect(), k0 = sr.width / W, bc = s.game.querySelector('.bg-board').getBoundingClientRect(), bcx = (bc.left + bc.width / 2 - sr.left) / k0, bcy = (bc.top + bc.height / 2 - sr.top) / k0;
     [].forEach.call(s.game.querySelectorAll('.bg-board .bg-cell[data-variant=filled]'), function (cell, i) { var r = cell.getBoundingClientRect(), x = (r.left + r.width / 2 - sr.left) / k0, y = (r.top + r.height / 2 - sr.top) / k0, dx = x - bcx, dy = y - bcy, d = Math.hypot(dx, dy) || 1, sz = r.width / k0 * .8;
-      var p = s.burst.appendChild(h('img', { src: 'assets/img/petal-' + (cell.getAttribute('data-color') || 'berry') + '.webp', alt: '', style: 'position:absolute;left:' + (x - sz / 2) + 'px;top:' + (y - sz / 2) + 'px;width:' + sz + 'px;height:' + sz + 'px;opacity:0;filter:drop-shadow(0 4px 6px rgba(80,40,0,.3))' }));
+      var p = s.burst.appendChild(h('img', { src: 'assets/img/petal-' + (cell.getAttribute('data-color') || 'berry') + '.webp', alt: '', style: 'position:absolute;left:' + (x - sz / 2) + 'px;top:' + (y - sz / 2) + 'px;width:' + sz + 'px;height:' + sz + 'px;opacity:0' }));
       var fly = (phone ? 120 : 220) + (i % 5) * (phone ? 18 : 34), rot = (i % 2 ? 1 : -1) * (180 + i * 23);
       A(p, [{ opacity: 0, transform: 'scale(.4) rotate(0)' }, { opacity: 1, transform: 'scale(1.15) rotate(' + rot * .2 + 'deg)', offset: .18 }, { opacity: 0, transform: 'translate(' + (dx / d * fly).toFixed(1) + 'px,' + (dy / d * fly - 30).toFixed(1) + 'px) scale(.7) rotate(' + rot + 'deg)' }], 40 + d * (phone ? 1.2 : .9), 1300, EASE.out); });
     A(s.light, [{ opacity: 0 }, { opacity: .8, offset: .3 }, { opacity: 0 }], 150, 1600, EASE.soft);
@@ -810,9 +824,9 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
     var STEP = 40, T1 = DUR, cover = Math.max(W / 1376, H / 768), sWalk = cover * (phone ? 1.3 : 1.55), UW = OX + 1376;
     var f0 = bgFrame(N, W, H), gcx = (W / 2 - f0.X) / f0.sc, gcy = (H / 2 - f0.Y) / f0.sc, gsc = f0.sc;
     var sLand = phone ? Math.max(cover, 1.5) : Math.max(cover, 1.55), sE = sLand * 1.15, sMin = sE * .78, s1 = sLand * (phone ? 1.12 : 1.28);
-    var lw0 = LANDW.el.getPointAtLength(0), lwE = LANDW.el.getPointAtLength(LANDW.len), E = [lw0.x + (phone ? 20 : 60), lw0.y - 40];
+    var lw0 = pathPt(LANDW.el, 0), lwE = pathPt(LANDW.el, LANDW.len), E = [lw0.x + (phone ? 20 : 60), lw0.y - 40];
     var AC = phone ? [lwE.x, lwE.y + 120] : [688, 384], sAll = cover * (phone ? 1.02 : 1.0);
-    var BE = [OX + BSTART[0] + (phone ? 30 : 110), BSTART[1] - 60], sB = sLand * 1.1, bw1 = BPATH.el.getPointAtLength(BPATH.len);
+    var BE = [OX + BSTART[0] + (phone ? 30 : 110), BSTART[1] - 60], sB = sLand * 1.1, bw1 = pathPt(BPATH.el, BPATH.len);
     var F = [OX + (phone ? bw1.x * .7 + NEXT.at[0] * .3 : bw1.x * .55 + NEXT.at[0] * .45), (bw1.y - 45) * .5 + NEXT.at[1] * .5];
     var clampA = function (X, sc, lo0, hi0, Wd) { var lo = Wd - hi0 * sc, hi = -lo0 * sc; return lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, X)); };
     var R0 = { cx: gcx * LS + LG[0], cy: gcy * LS + LG[1], sc: gsc / LS }, lcx = E[0], lcy = E[1], lsc = sE, camKF = [], S0 = null;
@@ -820,9 +834,9 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
     for (var t = 0; t <= T1; t += STEP) {
       var X, Y, SC, tx, ty, ts, kk, w, ah, q;
       if (t < c.RISE) {
-        w = EXIT.el.getPointAtLength(c.gplan.dist(t)); kk = 1 - Math.exp(-STEP / 260);
+        w = pathPt(EXIT.el, c.gplan.dist(t)); kk = 1 - Math.exp(-STEP / 260);
         if (t < 700) { tx = gcx; ty = gcy; ts = gsc; }
-        else { ah = EXIT.el.getPointAtLength(c.gplan.dist(t + 450)); tx = (w.x + ah.x) / 2; ty = (w.y + ah.y) / 2 - 30; ts = sWalk; kk = (1 - Math.exp(-STEP / (t < 1600 ? 200 : 300))) * smooth((t - 700) / 900); }
+        else { ah = pathPt(EXIT.el, c.gplan.dist(t + 450)); tx = (w.x + ah.x) / 2; ty = (w.y + ah.y) / 2 - 30; ts = sWalk; kk = (1 - Math.exp(-STEP / (t < 1600 ? 200 : 300))) * smooth((t - 700) / 900); }
         gcx += (tx - gcx) * kk; gcy += (ty - gcy) * kk; gsc += (ts - gsc) * kk;
         var Xg = clampA(W / 2 - gcx * gsc, gsc, 0, 1376, W), Yg = clampA(H / 2 - gcy * gsc, gsc, 0, 768, H);
         SC = gsc / LS; X = Xg - SC * LG[0]; Y = Yg - SC * LG[1]; R0 = { cx: (W / 2 - X) / SC, cy: (H / 2 - Y) / SC, sc: SC };
@@ -834,9 +848,9 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
         X = clampA(W / 2 - lerp(cxG, cxF, q) * SC, SC, 0, 1376, W); Y = clampA(H / 2 - lerp(cyG, cyF, q) * SC, SC, 0, 768, H);
         lcx = (W / 2 - X) / SC; lcy = (H / 2 - Y) / SC; lsc = SC;
       } else if (t < c.OUT) {
-        w = LANDW.el.getPointAtLength(c.aplan.dist(t));
+        w = pathPt(LANDW.el, c.aplan.dist(t));
         if (t < c.L_W0) { tx = E[0]; ty = E[1]; ts = sE; kk = 1 - Math.exp(-STEP / 300); }
-        else { ah = LANDW.el.getPointAtLength(c.aplan.dist(t + 450)); tx = (w.x + ah.x) / 2; ty = (w.y + ah.y) / 2 - 30; ts = sLand; kk = 1 - Math.exp(-STEP / (phone ? 160 : 260)); }
+        else { ah = pathPt(LANDW.el, c.aplan.dist(t + 450)); tx = (w.x + ah.x) / 2; ty = (w.y + ah.y) / 2 - 30; ts = sLand; kk = 1 - Math.exp(-STEP / (phone ? 160 : 260)); }
         lcx += (tx - lcx) * kk; lcy += (ty - lcy) * kk; lsc += (ts - lsc) * kk; SC = lsc;
         X = clampA(W / 2 - lcx * SC, SC, 0, 1376, W); Y = clampA(H / 2 - lcy * SC, SC, 0, 768, H); lcx = (W / 2 - X) / SC; lcy = (H / 2 - Y) / SC;
       } else if (t < c.PAN_END) {
@@ -846,9 +860,9 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
         lcx = lerp(cxA, BE[0], u2); lcy = lerp(cyA, BE[1], u2); lsc = Math.exp(lerp(Math.log(scA), Math.log(sB), u2)) * (1 - .1 * Math.sin(Math.PI * u2)); SC = lsc;
         X = clampA(W / 2 - lcx * SC, SC, 0, UW, W); Y = clampA(H / 2 - lcy * SC, SC, 0, 768, H);
       } else {
-        var ay = H / 2; w = BPATH.el.getPointAtLength(c.bplan.dist(t));
+        var ay = H / 2; w = pathPt(BPATH.el, c.bplan.dist(t));
         if (t < c.B_W0 + 200) { tx = BE[0]; ty = BE[1]; ts = sB; kk = 1 - Math.exp(-STEP / 300); }
-        else if (t < c.CAM) { ah = BPATH.el.getPointAtLength(c.bplan.dist(t + 450)); tx = OX + (w.x + ah.x) / 2; ty = (w.y + ah.y) / 2 - 30; ts = sLand; kk = 1 - Math.exp(-STEP / (phone ? 160 : 300)); }
+        else if (t < c.CAM) { ah = pathPt(BPATH.el, c.bplan.dist(t + 450)); tx = OX + (w.x + ah.x) / 2; ty = (w.y + ah.y) / 2 - 30; ts = sLand; kk = 1 - Math.exp(-STEP / (phone ? 160 : 300)); }
         else { q = smooth((t - c.CAM) / 1300); tx = lerp(OX + w.x, F[0], q); ty = lerp(w.y - 30, F[1], q); ts = lerp(sLand * 1.04, s1, q) + s1 * .03 * smooth((t - c.CAM - 1300) / 3400); ay = H / 2 - H * .08 * q; kk = 1 - Math.exp(-STEP / 260); }
         lcx += (tx - lcx) * kk; lcy += (ty - lcy) * kk; lsc += (ts - lsc) * kk; SC = lsc;
         X = clampA(W / 2 - lcx * SC, SC, OX * smooth((t - c.PAN_END) / 2500), UW, W); Y = clampA(ay - lcy * SC, SC, 0, 768, H);
@@ -858,7 +872,7 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
     A(s.cam, camKF, 0, T1, 'linear');
     /* ogrodnik w ogrodzie: od ostatniego miejsca do bramy, znika w bramie */
     walkerKF(s, s.gWalker, EXIT.el, c.gplan, NOPOSE, T1, STEP);
-    occAnim(s.gocc, function (t) { return EXIT.el.getPointAtLength(c.gplan.dist(t)); }, T1, STEP);
+    occAnim(s.gocc, function (t) { return pathPt(EXIT.el, c.gplan.dist(t)); }, T1, STEP);
     A(s.gWalker, [{ opacity: 0 }, { opacity: 1 }], 700, 400, EASE.soft);
     A(s.gWalker, [{ opacity: 1 }, { opacity: 0 }], c.GATE, c.G_ARR - c.GATE, 'ease-in', { fill: 'forwards' });
     s.eAnim.forEach(function (o) { A(o.el, [{ opacity: 0, transform: 'scale(0) rotate(-60deg)' }, { opacity: 1, transform: 'scale(1.25) rotate(8deg)', offset: .6 }, { opacity: 1, transform: 'scale(1) rotate(0)' }], c.gplan.timeAt(o.d) + 140, 520, EASE.out); });
@@ -868,7 +882,7 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
     var R = c.RISE, RM = c.RISE_MS, UF = uFit;
     A(s.gw, [{ maskSize: '150% 150%', webkitMaskSize: '150% 150%' }, { maskSize: '100% 100%', webkitMaskSize: '100% 100%' }], R + RM * (UF - .18), RM * .3, EASE.soft);
     A(s.gw, [{ opacity: 1 }, { opacity: .85, offset: .35 }, { opacity: 0 }], R + RM * UF, RM * .48, EASE.soft);
-    A(s.land, [{ filter: 'blur(6px) brightness(1.12)' }, { filter: 'blur(0) brightness(1)' }], R + RM * (UF - .1), RM * .5, EASE.soft);
+    A(s.land, [{ opacity: .55 }, { opacity: 1 }], R + RM * (UF - .1), RM * .5, EASE.soft);
     A(s.glow1, [{ opacity: 0, transform: 'scale(.7)' }, { opacity: 1, transform: 'scale(1.1)', offset: .4 }, { opacity: 0, transform: 'scale(1.2)' }], R + RM * (UF + .1), 2600, EASE.soft);
     A(s.veil, [{ opacity: 0 }, { opacity: .5, offset: .5 }, { opacity: 0 }], R + RM * Math.max(0, UF - .22), RM * .6, EASE.soft);
     [].forEach.call(s.clouds.children, function (cl, i) { var dx = ((cl.style.left.replace('%', '') - 50) / 50) * W * .5;
@@ -880,7 +894,7 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
     s.aAnim.forEach(function (o) { A(o.el, [{ opacity: 0, transform: 'scale(0) rotate(-60deg)' }, { opacity: 1, transform: 'scale(1.25) rotate(8deg)', offset: .6 }, { opacity: 1, transform: 'scale(1) rotate(0)' }], c.aplan.timeAt(o.d) + 140, 520, EASE.out); });
     s.afogs.forEach(function (f) { A(f.el, [{ transform: 'translate(0,0)' }, { transform: 'translate(' + (Math.cos(f.k) * 14).toFixed(1) + 'px,' + (Math.sin(f.k) * 8).toFixed(1) + 'px)' }], 0, DUR, EASE.soft); });
     /* napis „Kraina ukończona” podczas odjazdu i początku przejścia granicy */
-    A(s.kTitle, [{ opacity: 0, transform: 'translate(-50%,18%) scale(.9)', filter: 'blur(6px)' }, { opacity: 1, transform: 'translate(-50%,0) scale(1.02)', filter: 'blur(0)', offset: .14 }, { opacity: 1, transform: 'translate(-50%,0) scale(1)', offset: .25 }, { opacity: 1, filter: 'blur(0)', offset: .84 }, { opacity: 0, transform: 'translate(-50%,6%) scale(.98)', filter: 'blur(3px)' }], c.KTITLE, c.PAN + 1500 - c.KTITLE, EASE.out);
+    A(s.kTitle, [{ opacity: 0, transform: 'translate(-50%,18%) scale(.9)' }, { opacity: 1, transform: 'translate(-50%,0) scale(1.02)', offset: .14 }, { opacity: 1, transform: 'translate(-50%,0) scale(1)', offset: .25 }, { opacity: 1, offset: .84 }, { opacity: 0, transform: 'translate(-50%,6%) scale(.98)' }], c.KTITLE, c.PAN + 1500 - c.KTITLE, EASE.out);
     A(s.light, [{ opacity: 0 }, { opacity: .3, offset: .3 }, { opacity: 0 }], c.KTITLE, 1800, EASE.soft, { fill: 'forwards' });
     /* nowa kraina: ogrodnik wchodzi jej wejściem, idzie do pierwszego ogrodu, przodem, ręka, mgła się rozwiewa */
     walkerKF(s, s.bWalker, BPATH.el, c.bplan, c, T1, STEP);
@@ -899,7 +913,7 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
     PT.slice(1, 5).forEach(function (tt) { A(s.pill, [{ transform: 'translateX(-50%) scale(1)' }, { transform: 'translateX(-50%) scale(1.12)', offset: .45 }, { transform: 'translateX(-50%) scale(1)' }], tt, 600, EASE.out, { fill: 'none' }); });
     /* napis końcowy zostaje */
     var t1r = s.title.querySelector('.t1').getBoundingClientRect(), scr = s.screen.getBoundingClientRect(), k1 = scr.width / W, tcx = (t1r.left + t1r.width / 2 - scr.left) / k1, tcy = (t1r.top + t1r.height / 2 - scr.top) / k1, trx = t1r.width / k1 / 2 + (phone ? 8 : 24), try_ = t1r.height / k1 / 2 + (phone ? 10 : 18);
-    A(s.title, [{ opacity: 0, transform: 'translate(-50%,18%) scale(.9)', filter: 'blur(6px)' }, { opacity: 1, transform: 'translate(-50%,0) scale(1.02)', filter: 'blur(0)', offset: .5 }, { opacity: 1, transform: 'translate(-50%,0) scale(1)', filter: 'blur(0)' }], c.TITLE, 800, EASE.out);
+    A(s.title, [{ opacity: 0, transform: 'translate(-50%,18%) scale(.9)' }, { opacity: 1, transform: 'translate(-50%,0) scale(1.02)', offset: .5 }, { opacity: 1, transform: 'translate(-50%,0) scale(1)' }], c.TITLE, 800, EASE.out);
     A(s.title.querySelector('.t2'), [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], c.TITLE + 450, 500, EASE.out);
     [].forEach.call(s.sparks.children, function (sp2, i) { sp2.style.left = (tcx + Math.cos(i / 10 * 6.283) * trx).toFixed(1) + 'px'; sp2.style.top = (tcy + Math.sin(i / 10 * 6.283) * try_).toFixed(1) + 'px';
       A(sp2, [{ opacity: 0, transform: 'scale(0) rotate(0)' }, { opacity: 1, transform: 'scale(1.3) rotate(45deg)', offset: .4 }, { opacity: 0, transform: 'scale(.4) rotate(90deg)' }], c.TITLE + 150 + i * 90, 900, EASE.out); });
@@ -1044,10 +1058,11 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
     return t;
   };
   /* Pokaz całości (pokaz.html): bieżący czas sceny (ms) — dźwięki zdarzeń sceny (mgła, napis) liczone z czasów __ogC(). */
+  window.__ogSnd = function () { return SNDPLAN.slice(); };
   window.__ogT = function () { return master ? (master.currentTime || 0) : null; };
   window.__ogSteps = N + 1;
   window.__ogC = function () { var o = {}; Object.keys(C).forEach(function (k) { if (typeof C[k] === 'number' || typeof C[k] === 'boolean') o[k] = C[k]; }); o.DUR = DUR; return o; }; /* czasy bieżącej sceny (sprawdzenia) */
-  window.__ogFeet = function (t) { var p = C.pe.getPointAtLength(C.plan.dist(t)); return [+p.x.toFixed(1), +(p.y + 4).toFixed(1)]; };
+  window.__ogFeet = function (t) { var p = pathPt(C.pe, C.plan.dist(t)); return [+p.x.toFixed(1), +(p.y + 4).toFixed(1)]; };
   document.documentElement.setAttribute('data-prototype-ready', 'true');
 })();
 </script>

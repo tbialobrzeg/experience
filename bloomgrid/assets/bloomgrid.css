@@ -957,3 +957,47 @@ body.bg-capture{margin:0;background:#fff;overflow:hidden}
 /* r8.2: wyższa roślina Podlewania w samouczku nie zachodzi na podpis — miejsce nad pigułką. */
 .bg-tut-pillrow{padding-top:64px}
 .bg-wide .bg-tut-pillrow{padding-top:76px}
+
+/* ——— Wydajność (pomiar 2026-11-28, tmp/showcase/perf-report.md): animacje tylko na transform i opacity; filtry, cienie i poświaty
+   statyczne, a pulsuje ich warstwa przez opacity. Klatki ogrodnika: pasek klatek przesuwany transformem (nie background-position). ——— */
+.bg-gardener .spr,.bg-gardener .pose{background:none;filter:none;overflow:hidden}
+.bg-gardener .spr>i,.bg-gardener .pose>i{position:absolute;left:0;top:0;height:100%;background:0 0 / 100% 100% no-repeat;will-change:transform}
+.bg-gardener .spr>i{width:600%;background-image:url(lands/gardener-walk.webp)}
+.bg-gardener .pose>i{width:400%;background-image:url(lands/gardener-turn.webp)}
+.bg-gardener-shadow{filter:none;background:radial-gradient(closest-side,rgba(30,40,10,.4),rgba(30,40,10,0))}
+/* Błysk wzrostu kwiatka: poświata za kwiatkiem (warstwa) zamiast animowanego drop-shadow. */
+.fx-grow{animation:none}
+.bg-plant::before{content:"";position:absolute;left:-30%;right:-30%;top:-40%;bottom:-10%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,220,90,.9),rgba(255,220,90,0));opacity:0;pointer-events:none}
+.fx-grow .bg-plant::before{animation:pf-glow .3s ease-out}
+@keyframes pf-glow{40%{opacity:1}}
+@keyframes plantGrow{0%{transform:translateX(-50%) scale(.72)}100%{transform:translateX(-50%) scale(1)}}
+.fx-grow .bg-plant .bg-plant-grow{animation:plantGrow .7s cubic-bezier(.3,1.5,.5,1)}
+/* Pełne podlanie: kwiatek rośnie transformem, poświata kwiatka i pigułki przez opacity. */
+@keyframes fw-plant{0%{transform:scale(1)}30%{transform:scale(var(--fw-s))}80%{transform:scale(var(--fw-s))}100%{transform:scale(1)}}
+.bg-combo.is-fw-anim .bg-plant::before{animation:pf-fw-glow 3s ease-out both}
+@keyframes pf-fw-glow{0%{opacity:0}30%{opacity:1}45%{opacity:.55}60%{opacity:1}80%{opacity:.85}100%{opacity:0}}
+.bg-combo.is-fw-still .bg-plant,.bg-combo.is-fw-reduced .bg-plant{filter:none}
+.bg-combo.is-fw-still .bg-plant::before,.bg-combo.is-fw-reduced .bg-plant::before{opacity:1}
+.bg-combo.is-fw{animation:none}
+.bg-combo::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 22px 8px rgba(255,214,90,.9);opacity:0;pointer-events:none}
+.bg-combo.is-fw::after{animation:pf-pill 3s ease-out}
+@keyframes pf-pill{30%{opacity:1}100%{opacity:0}}
+.bg-tut-pillrow .bg-combo{transition:none}
+/* Smuga linii jednego koloru: pasek blasku przesuwany transformem w przyciętej warstwie. */
+.fx-sweep{background:none!important;overflow:hidden;animation-name:pf-sweep-op}
+.fx-sweep.is-col{animation-name:pf-sweep-op}
+@keyframes pf-sweep-op{0%{opacity:0}15%{opacity:1}85%{opacity:1}100%{opacity:0}}
+.fx-sweep::before{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(90deg,rgba(255,214,90,0) 0%,rgba(255,226,120,.9) 45%,rgba(255,250,215,.95) 50%,rgba(255,226,120,.9) 55%,rgba(255,214,90,0) 100%);animation:pf-sweep-x ease-in-out forwards;animation-duration:inherit}
+.fx-sweep.is-col::before{top:0;left:0;right:0;bottom:auto;width:auto;height:40%;background:linear-gradient(180deg,rgba(255,214,90,0) 0%,rgba(255,226,120,.9) 45%,rgba(255,250,215,.95) 50%,rgba(255,226,120,.9) 55%,rgba(255,214,90,0) 100%);animation-name:pf-sweep-y}
+@keyframes pf-sweep-x{from{transform:translateX(-90%)}to{transform:translateX(240%)}}
+@keyframes pf-sweep-y{from{transform:translateY(-90%)}to{transform:translateY(240%)}}
+/* Karta pochwały: błysk przez kartę transformem (dawniej left). */
+.bg-mcard[data-art="1"].is-play .mcx-sweep,.bg-mcard[data-art="3"].is-play .mcx-sweep{animation-name:pf-mcx-sweep}
+@keyframes pf-mcx-sweep{from{transform:translateX(-400%) skewX(-18deg)}to{transform:translateX(0) skewX(-18deg)}}
+/* Karta nowego poziomu: nowe miejsce wjeżdża i pojawia się (dawniej odsłanianie clip-path). */
+.bg-mcard[data-art="8"].is-play .mcx-scene.new{animation-name:pf-reveal}
+@keyframes pf-reveal{from{opacity:0;transform:translateY(12%)}to{opacity:1;transform:none}}
+/* Celowanie Konewką: pulsuje jasna obwódka (warstwa z opacity), obwódka planszy stała. */
+.bg-board.is-watering,.bg-tut-board.is-watering{animation:none}
+.bg-board.is-watering::after,.bg-tut-board.is-watering::after{content:"";position:absolute;inset:-6px;border-radius:inherit;border:3px solid #E6F6FF;pointer-events:none;animation:pf-aim 1.4s ease-in-out infinite}
+@keyframes pf-aim{0%,100%{opacity:0;transform:scale(.99)}50%{opacity:1;transform:none}}
