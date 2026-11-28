@@ -69,6 +69,8 @@
   var snd = null, muted = false, run = 0;
   /* Dziennik pokazu (sprawdzanie przejść): czas od startu, rodzaj i szczegół — rozdziały, dźwięki, karty, samouczek, sceny. */
   var T0 = 0; window.__pkLog = [];
+  /* Zacięcia głównego wątku (≥ 50 ms) — przy nich muzyka planowana co 20 ms może trzeszczeć. */
+  try { new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { if (T0) L('perf.longtask', Math.round(e.duration)); }); }).observe({ type: 'longtask', buffered: false }); } catch (e) {}
   function L(type, detail) { window.__pkLog.push({ t: Math.round(performance.now() - T0), type: type, d: detail == null ? '' : String(detail) }); }
   function wrapSnd(s) {
     ['play', 'levelUp', 'setScene'].forEach(function (k) { var f = s[k].bind(s); s[k] = function (a, b) { L('snd.' + k, typeof a === 'object' ? JSON.stringify(a) : a); return f(a, b); }; });
@@ -272,7 +274,7 @@
   function initSteps() {
     if (fxCtx) return;
     var C = window.AudioContext || window.webkitAudioContext; if (!C) return;
-    fxCtx = new C(); fxOut = fxCtx.createGain(); fxOut.gain.value = 0.9; fxOut.connect(fxCtx.destination);
+    try { fxCtx = new C({ latencyHint: 'playback' }); } catch (e) { fxCtx = new C(); } fxOut = fxCtx.createGain(); fxOut.gain.value = 0.9; fxOut.connect(fxCtx.destination);
     var n = fxCtx.sampleRate * 0.25; noise = fxCtx.createBuffer(1, n, fxCtx.sampleRate); var ch = noise.getChannelData(0);
     for (var i = 0; i < n; i++) ch[i] = Math.random() * 2 - 1;
   }
@@ -348,12 +350,12 @@
     var pcs = chordPcs(), i = bloomIdx++ % 6;
     bell(freq(pcs[i % 3], 6), now + 0.005, 0.5, 0.16, 'triangle'); bell(freq(pcs[(i + 1) % 3], 7), now + 0.03, 0.35, 0.06, 'sine');
   }
-  var sceneWin = null, sceneT = 0, trailSeen = null;
+  var sceneWin = null, sceneT = 0, trailPeaks = null;
   function sceneEvents() {
     var d = front && front.contentDocument, fr = d && d.querySelector('.bg-scene iframe'), w = fr && fr.contentWindow;
     if (!w || !w.__ogT || !w.__ogC) { sceneWin = null; return; }
     var t = w.__ogT(); if (t == null) return;
-    if (w !== sceneWin) { sceneWin = w; sceneT = t; var c0 = w.__ogC(); L('scene.keys', 't0=' + Math.round(t) + ' ' + Object.keys(c0).filter(function (k) { return /LIFT$|TITLE$|GONE$/.test(k); }).map(function (k) { return k + '=' + Math.round(c0[k]); }).join(',') + ' trails=' + fr.contentDocument.querySelectorAll('.lt-trail').length); return; }
+    if (w !== sceneWin) { sceneWin = w; sceneT = t; trailPeaks = null; var c0 = w.__ogC(); L('scene.keys', 't0=' + Math.round(t) + ' ' + Object.keys(c0).filter(function (k) { return /LIFT$|TITLE$|GONE$/.test(k); }).map(function (k) { return k + '=' + Math.round(c0[k]); }).join(',') + ' trails=' + fr.contentDocument.querySelectorAll('.lt-trail').length); return; }
     /* Przeskok czasu sceny (wejście od końcówki, show(t0)) to nie odtwarzanie: zdarzeń z pominiętego odcinka nie gramy
        (inaczej dźwięk mgły grał przy powrocie do poziomu, gdy mgły już nie ma). */
     if (t < sceneT || t - sceneT > 400) { sceneT = t; return; }
@@ -367,13 +369,13 @@
     });
     var prevT = sceneT; sceneT = t;
     /* Rozkwit kwiatka na ścieżce: chwila szczytu jego animacji (opóźnienie + 60% z 520 ms) przypada między poprzednim a bieżącym odczytem. */
-    [].forEach.call(fr.contentDocument.querySelectorAll('.lt-trail'), function (el) {
+    /* Czasy szczytu rozkwitu kwiatków liczone raz na scenę (wcześniej co 40 ms dla kilkuset elementów — obciążało wątek i muzyka trzeszczała). */
+    if (!trailPeaks) { trailPeaks = []; [].forEach.call(fr.contentDocument.querySelectorAll('.lt-trail'), function (el) {
       var an = el.getAnimations ? el.getAnimations()[0] : null; if (!an || !an.effect) return;
-      var tm = an.effect.getTiming(), peak = (tm.delay || 0) + 0.6 * (tm.duration || 520);
-      if (peak > prevT && peak <= t) bloomSound();
-    });
+      var tm = an.effect.getTiming(); if (tm.delay > 0) trailPeaks.push((tm.delay || 0) + 0.6 * (tm.duration || 520)); }); trailPeaks.sort(function (a, b) { return a - b; }); }
+    for (var q = 0; q < trailPeaks.length; q++) { var pk = trailPeaks[q]; if (pk > t) break; if (pk > prevT) bloomSound(); }
   }
-  setInterval(function () { if (fxCtx) sceneEvents(); }, 40);
+  setInterval(function () { if (fxCtx) sceneEvents(); }, 60);
 
   setInterval(function () {
     if (!fxCtx) return;

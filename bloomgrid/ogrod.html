@@ -313,7 +313,7 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
     if (lastK && !phone) F = [(stop[0] + at[0] + GM.exit[0]) / 3, (stop[1] - 45 + at[1] + GM.exit[1] + 60) / 3]; /* kadr końca (wide): ogrodnik, ostatnie miejsce i brama wyjścia */
     /* phone (etap 3, Lider): ogrodnik przy obrocie, ręce i mgle cały w kadrze — środek kadru najwyżej 100 px pola w bok i 150 px w pionie od postoju; brama wyjścia dopiero w marszu do niej */
     if (phone) F = [Math.max(stop[0] - 100, Math.min(stop[0] + 100, F[0])), Math.max(stop[1] - 45 - 150, Math.min(stop[1] - 45 + 150, F[1]))];
-    var STEP = 20, T0 = 0, T1 = DUR, camKF = [], wKF = [], faceKF = [], sprKF = [], poseKF = [], p0 = c.pe.getPointAtLength(0), cx = (W / 2 - f0.X) / f0.sc, cy = (H / 2 - f0.Y) / f0.sc, sc = f0.sc;
+    var STEP = 40, T0 = 0, T1 = DUR, camKF = [], wKF = [], faceKF = [], sprKF = [], poseKF = [], p0 = c.pe.getPointAtLength(0), cx = (W / 2 - f0.X) / f0.sc, cy = (H / 2 - f0.Y) / f0.sc, sc = f0.sc;
     for (var t = T0; t <= T1; t += STEP) {
       var dd = plan.dist(t), w = c.pe.getPointAtLength(dd), tx, ty, ts, ay = H / 2, kk = 1 - Math.exp(-STEP / 260), X, Y;
       if (t < 700) { tx = cx; ty = cy; ts = sc; }
@@ -475,7 +475,7 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
       A(p, [{ opacity: 0, transform: 'translate(0,0) rotate(0)' }, { opacity: 1, offset: .12 }, { transform: 'translate(' + sway + 'px,' + fall * .45 + 'px) rotate(' + (i * 50) + 'deg)', offset: .45 }, { opacity: 0, transform: 'translate(' + (-sway * .4) + 'px,' + fall + 'px) rotate(' + (i * 110) + 'deg)' }], 300 + (i * 53) % 700, 2200, 'cubic-bezier(.3,.1,.5,1)'); });
     A(s.dim, [{ opacity: 1 }, { opacity: 0 }], 200, 900, EASE.soft);
     /* kamera: jedna oś w polu mapy krainy; w ogrodzie liczona w polu ogrodu i przeliczana (skala / LS) */
-    var STEP = 20, T1 = DUR, cover = Math.max(W / 1376, H / 768), sWalk = cover * (phone ? 1.3 : 1.55);
+    var STEP = 40, T1 = DUR, cover = Math.max(W / 1376, H / 768), sWalk = cover * (phone ? 1.3 : 1.55);
     var f0 = bgFrame(N, W, H), gcx = (W / 2 - f0.X) / f0.sc, gcy = (H / 2 - f0.Y) / f0.sc, gsc = f0.sc;
     var sLand = phone ? Math.max(cover, 1.5) : Math.max(cover, 1.55), sE = sLand * 1.15, sMin = sE * .78, s1 = sLand * (phone ? 1.12 : 1.28);
     var lw0 = LANDW.el.getPointAtLength(0), lw1 = LANDW.el.getPointAtLength(LANDW.len), E = [lw0.x + (phone ? 20 : 60), lw0.y - 40];
@@ -631,7 +631,7 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
   function scheduleEntry(s) {
     var c = C, phone = s.phone, W = s.W, H = s.H, plan = c.plan;
     master = s.screen.animate([{ opacity: 1 }, { opacity: 1 }], { duration: DUR, fill: 'both' }); anims.push(master);
-    var STEP = 20, T1 = DUR, cover = Math.max(W / 1376, H / 768), sWalk = cover * (phone ? 1.3 : 1.55), sLand = phone ? Math.max(cover, 1.5) : Math.max(cover, 1.55);
+    var STEP = 40, T1 = DUR, cover = Math.max(W / 1376, H / 768), sWalk = cover * (phone ? 1.3 : 1.55), sLand = phone ? Math.max(cover, 1.5) : Math.max(cover, 1.55);
     var clampA = function (X, sc, lo0, hi0, Wd) { var lo = Wd - hi0 * sc, hi = -lo0 * sc; return lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, X)); };
     /* kadr startu = kadr końca poprzedniego ogrodu (ogrodnik przed murem i ogród, lekko z góry) */
     var st = CFG.entry.door[0], dr = CFG.entry.door[CFG.entry.door.length - 1], s1p = sLand * (phone ? 1.12 : 1.28) * 1.03;
@@ -807,7 +807,7 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
       A(p, [{ opacity: 0, transform: 'translate(0,0) rotate(0)' }, { opacity: 1, offset: .12 }, { transform: 'translate(' + sway + 'px,' + fall * .45 + 'px) rotate(' + (i * 50) + 'deg)', offset: .45 }, { opacity: 0, transform: 'translate(' + (-sway * .4) + 'px,' + fall + 'px) rotate(' + (i * 110) + 'deg)' }], 300 + (i * 53) % 700, 2200, 'cubic-bezier(.3,.1,.5,1)'); });
     A(s.dim, [{ opacity: 1 }, { opacity: 0 }], 200, 900, EASE.soft);
     /* kamera: oś świata (mapa A 0…1376, mapa B od OX); w ogrodzie liczona w polu ogrodu i przeliczana (skala / LS) */
-    var STEP = 20, T1 = DUR, cover = Math.max(W / 1376, H / 768), sWalk = cover * (phone ? 1.3 : 1.55), UW = OX + 1376;
+    var STEP = 40, T1 = DUR, cover = Math.max(W / 1376, H / 768), sWalk = cover * (phone ? 1.3 : 1.55), UW = OX + 1376;
     var f0 = bgFrame(N, W, H), gcx = (W / 2 - f0.X) / f0.sc, gcy = (H / 2 - f0.Y) / f0.sc, gsc = f0.sc;
     var sLand = phone ? Math.max(cover, 1.5) : Math.max(cover, 1.55), sE = sLand * 1.15, sMin = sE * .78, s1 = sLand * (phone ? 1.12 : 1.28);
     var lw0 = LANDW.el.getPointAtLength(0), lwE = LANDW.el.getPointAtLength(LANDW.len), E = [lw0.x + (phone ? 20 : 60), lw0.y - 40];
@@ -951,9 +951,12 @@ body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;p
     return [].slice.call(frame.querySelectorAll('.lt-title .t1, .lt-title .t2, .lt-pill')).map(function (el) { return { text: el.textContent.slice(0, 60), w: Math.max(el.offsetWidth, el.scrollWidth), max: maxW, fs: getComputedStyle(el).fontSize }; }); };
   function bs() { if (C.cross) { cur = buildCross(); fitTexts(); scheduleCross(cur); } else if (C.end) { cur = buildEnd(); fitTexts(); scheduleEnd(cur); } else if (C.entry) { cur = buildEntry(); fitTexts(); scheduleEntry(cur); } else { cur = build(); fitTexts(); schedule(cur); } }
   /* rate: prędkość odtwarzania (podroz.html ×3); replay: stuknięcie w scenę przyspiesza ją ×3 do końca (nie pomija) */
-  function play(rate, replay) { bs(); if (rate && rate !== 1) anims.forEach(function (a) { a.playbackRate = rate; }); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
+  /* Scena zbudowana przez select → show(0) i jeszcze nieodtwarzana nie jest budowana drugi raz przy starcie (pomiar 2026-11-28: podwójna
+     budowa i próbkowanie co 20 ms zatrzymywały wątek na 0,3–1,7 s, a muzyka gry trzeszczała); klatki kluczowe co 40 ms. */
+  var fresh = false;
+  function play(rate, replay) { if (!fresh || !master) bs(); else anims.forEach(function (a) { a.currentTime = 0; a.play(); }); fresh = false; if (rate && rate !== 1) anims.forEach(function (a) { a.playbackRate = rate; }); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
     if (replay) { var hint = h('div', { 'class': 'lt-hint' }, 'Stuknij, aby przyspieszyć ×3'); frame.append(hint); frame.onpointerdown = function () { anims.forEach(function (a) { a.playbackRate = 3; }); hint.textContent = 'Przyspieszone ×3'; }; } else frame.onpointerdown = null; }
-  function show(t) { if (!cur || !master) bs(); anims.forEach(function (a) { a.pause(); a.currentTime = t; }); tick(); }
+  function show(t) { var built = false; if (!cur || !master) { bs(); built = true; } fresh = built && t === 0; anims.forEach(function (a) { a.pause(); a.currentTime = t; }); tick(); }
   function renderTimeline() {
     var marks = []; for (var sx = 0; sx * 1000 <= DUR; sx++) marks.push(sx);
     tl.replaceChildren(h('div', { 'class': 'lt-scale' }, h('span'), h('div', { style: 'position:relative;height:14px;display:block', html: marks.map(function (s) { return '<span style="position:absolute;left:' + (s * 1000 / DUR * 100) + '%;transform:translateX(' + (s ? '-50%' : '0') + ')">' + s + ' s</span>'; }).join('') })));
