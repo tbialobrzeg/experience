@@ -2,59 +2,74 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
 <title>Bloomgrid — pokaz całości (r8.1)</title>
-<script src="assets/showcase-sound.js?v=p1"></script>
+<script src="assets/showcase-sound.js?v=p2"></script>
 <style>
-  /* Pokaz całości (Tomasz 2026-11-28): jedna ciągła prezentacja drogi gracza — obraz z prototypu r8.1 i dźwięk z silnika gry
-     (assets/showcase-sound.js, ten sam WebAudioSoundOutput co w grze). Dwie ramki prototypu przenikają się bez czarnych przerw. */
-  html,body{margin:0;height:100%;background:#1b140c;color:#f6ecd6;font:600 15px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
-  .pk{display:flex;height:100%;gap:18px;padding:14px;box-sizing:border-box}
-  .pk-stage{position:relative;flex:1;min-width:0;display:flex;align-items:center;justify-content:center}
-  .pk-frame{position:relative;overflow:hidden;border-radius:26px;box-shadow:0 0 0 3px #6b4a22,0 18px 40px rgba(0,0,0,.6);background:#000}
+  /* Pokaz całości (Tomasz 2026-11-28): droga gracza — obraz z prototypu r8.1 i dźwięk z silnika gry. Poprawka 2026-11-28 (p2):
+     na telefonie od razu widok telefonu; menu etapów nad prezentacją (każdy etap osobno albo całość); muzyka ogrodów liczona raz
+     przy wczytaniu (OfflineAudioContext) i grana z gotowych nagrań na jednym AudioContext, obrazy pobrane z góry. */
+  html,body{margin:0;height:100%;background:#1b140c;color:#f6ecd6;font:600 15px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+  *{box-sizing:border-box}
+  .pk{display:flex;flex-direction:column;height:100%;height:100dvh;padding:10px max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));gap:10px}
+  /* Nad prezentacją tylko jedna wąska linia: ikona menu i tytuł bieżącego etapu (Tomasz 2026-11-28); menu to nakładka nad pokazem. */
+  .pk-bar{flex:none;display:flex;align-items:center;gap:10px;position:relative;z-index:20;height:40px}
+  .pk-menu-btn{flex:none;width:40px;height:40px;border:0;border-radius:12px;font:900 20px system-ui;cursor:pointer;background:#3a2c1a;color:#f2d27a;box-shadow:inset 0 0 0 1.5px #8a6a3a}
+  .pk-menu-btn[aria-expanded=true]{background:#f2d27a;color:#3a2405;box-shadow:none}
+  .pk-title{flex:1;min-width:0;font:800 15px system-ui;color:#f6ecd6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pk-menu{position:absolute;left:0;top:calc(100% + 6px);width:min(440px,100%);max-height:calc(100dvh - 80px);overflow:auto;background:#2a1f12;border-radius:18px;padding:10px;box-shadow:0 0 0 2px #8a6a3a,0 18px 40px rgba(0,0,0,.6);display:none;flex-direction:column;gap:6px}
+  .pk-menu.open{display:flex}
+  .pk-menu button{border:0;cursor:pointer;color:#f6ecd6;font:700 15px system-ui;width:100%;text-align:left;border-radius:14px;min-height:48px;padding:10px 14px;background:#3a2c1a}
+  .pk-menu button.all{background:#f2d27a;color:#3a2405;font-weight:900}
+  .pk-menu button.now{box-shadow:inset 4px 0 0 #f2d27a;background:#4a3820}
+  .pk-menu button small{display:block;font:600 12.5px system-ui;color:#bfae8c;margin-top:2px}
+  .pk-menu p{margin:6px 4px 2px;font:500 12.5px/1.4 system-ui;color:#a8977a}
+  .pk-menu p a{color:#f2d27a}
+  .pk-tools{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-bottom:6px;border-bottom:1px solid #4a3820;margin-bottom:2px}
+  .pk-tools button{width:auto;text-align:center;min-height:44px;white-space:nowrap}
+  .pk-tools button[aria-pressed=true]{background:#f2d27a;color:#3a2405}
+  .pk-stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+  .pk-frame{position:relative;overflow:hidden;border-radius:22px;box-shadow:0 0 0 3px #6b4a22,0 18px 40px rgba(0,0,0,.6);background:#000}
   .pk-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .6s ease}
   .pk-frame iframe.on{opacity:1}
-  .pk-side{width:300px;flex:none;display:flex;flex-direction:column;gap:10px;overflow:auto}
-  .pk-side h1{font-size:20px;margin:4px 0 0}
-  .pk-side p{margin:0;color:#d9c7a4;font-weight:500;font-size:14px}
-  .pk-btns{display:flex;flex-wrap:wrap;gap:8px}
-  .pk-btns button{border:0;border-radius:999px;padding:9px 14px;font:800 14px system-ui;cursor:pointer;background:#f2d27a;color:#3a2405}
-  .pk-btns button.sec{background:#3a2c1a;color:#f6ecd6;box-shadow:inset 0 0 0 1.5px #8a6a3a}
-  .pk-btns button.sec[aria-pressed=true]{background:#f2d27a;color:#3a2405;box-shadow:none}
-  .pk-ch{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
-  .pk-ch li{padding:6px 10px;border-radius:10px;color:#bfae8c;font-weight:600;font-size:14px}
-  .pk-ch li.now{background:#3a2c1a;color:#fff;box-shadow:inset 3px 0 0 #f2d27a}
-  .pk-ch li.done{color:#8c7d61}
-  .pk-start{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(20,14,6,.82);text-align:center;padding:20px}
-  .pk-start button{border:0;border-radius:999px;padding:16px 28px;font:900 20px system-ui;cursor:pointer;background:linear-gradient(#ffd86a,#f2b92e);color:#3a2405;box-shadow:0 0 0 3px #9a6a12,0 10px 24px rgba(0,0,0,.5)}
+  .pk-start,.pk-end{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(20,14,6,.86);text-align:center;padding:20px}
+  .pk-end{display:none;background:rgba(20,14,6,.72)}
+  .pk-end.on{display:flex}
+  .pk-start button,.pk-end button{border:0;border-radius:999px;min-height:52px;padding:14px 26px;font:900 19px system-ui;cursor:pointer;background:linear-gradient(#ffd86a,#f2b92e);color:#3a2405;box-shadow:0 0 0 3px #9a6a12,0 10px 24px rgba(0,0,0,.5)}
+  .pk-start button:disabled{filter:grayscale(.7) brightness(.8);cursor:wait}
+  .pk-end button.sec{background:#3a2c1a;color:#f6ecd6;box-shadow:inset 0 0 0 1.5px #8a6a3a}
+  .pk-prog{width:min(320px,80%);height:10px;border-radius:99px;background:#3a2c1a;overflow:hidden;box-shadow:inset 0 0 0 1px #8a6a3a}
+  .pk-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f2b92e,#ffd86a);transition:width .3s ease}
+  .pk-load{font:600 14px system-ui;color:#d9c7a4;min-height:1.4em}
   .pk-cap{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .7s ease;background:radial-gradient(closest-side,rgba(20,14,6,.55),rgba(20,14,6,0))}
   .pk-cap.on{opacity:1}
-  .pk-cap span{padding:14px 28px;border-radius:999px;background:rgba(255,248,230,.95);color:#3a2405;font:900 26px system-ui;box-shadow:0 0 0 2px #c99a3e,0 10px 26px rgba(0,0,0,.45)}
-  .pk-note{font-size:12.5px;color:#a8977a;font-weight:500}
-  @media (max-width:760px){.pk{flex-direction:column}.pk-side{width:auto}}
+  .pk-cap span{padding:12px 24px;border-radius:999px;background:rgba(255,248,230,.95);color:#3a2405;font:900 24px system-ui;box-shadow:0 0 0 2px #c99a3e,0 10px 26px rgba(0,0,0,.45)}
+  @media (max-width:600px){.pk-title{font-size:14px}.pk-cap span{font-size:20px}}
 </style>
 </head>
 <body>
 <div class="pk">
-  <div class="pk-stage" id="stage">
-    <div class="pk-frame" id="frame"><iframe id="fa" title="pokaz — ekran gry"></iframe><iframe id="fb" title="pokaz — następny ekran gry"></iframe><div class="pk-cap" id="cap"><span></span></div>
-      <div class="pk-start" id="start"><div style="font:900 24px system-ui">Bloomgrid — pokaz całości</div><div>Obraz i dźwięk tak, jak gracz przeżyje grę. Około 3–4 minuty.</div><button type="button" id="go">▶ Rozpocznij pokaz z dźwiękiem</button></div>
+  <div class="pk-bar">
+    <button type="button" class="pk-menu-btn" id="b-menu" aria-expanded="false" aria-controls="menu" aria-label="Etapy pokazu">☰</button>
+    <div class="pk-title" id="cur">Bloomgrid — pokaz całości</div>
+    <div class="pk-menu" id="menu" role="menu">
+      <div class="pk-tools">
+        <button type="button" data-view="mac-wide" aria-pressed="true">Komputer</button>
+        <button type="button" data-view="iphone-standard" aria-pressed="false">Telefon</button>
+        <button type="button" id="b-mute" aria-pressed="false" aria-label="Dźwięk">🔊 Dźwięk</button>
+        <button type="button" id="b-restart">↺ Od nowa</button>
+      </div>
     </div>
   </div>
-  <div class="pk-side">
-    <h1>Pokaz całości</h1>
-    <p>Droga gracza od ekranu startowego przez ogrody i krainy. Dźwięk z silnika gry.</p>
-    <div class="pk-btns">
-      <button type="button" class="sec" data-view="mac-wide" aria-pressed="true">Komputer</button>
-      <button type="button" class="sec" data-view="iphone-standard" aria-pressed="false">Telefon</button>
-      <button type="button" class="sec" id="b-mute">Dźwięk: włączony</button>
-      <button type="button" class="sec" id="b-restart">Od nowa</button>
+  <div class="pk-stage" id="stage">
+    <div class="pk-frame" id="frame"><iframe id="fa" title="pokaz — ekran gry"></iframe><iframe id="fb" title="pokaz — następny ekran gry"></iframe><div class="pk-cap" id="cap"><span></span></div>
+      <div class="pk-start" id="start"><div style="font:900 22px system-ui">Bloomgrid — pokaz całości</div><div>Obraz i dźwięk tak, jak gracz przeżyje grę. Całość około 4 minut, każdy etap można obejrzeć osobno z menu nad pokazem.</div>
+        <div class="pk-prog"><i id="prog"></i></div><div class="pk-load" id="load">Przygotowuję dźwięk i obrazy…</div>
+        <button type="button" id="go" disabled>▶ Rozpocznij pokaz z dźwiękiem</button></div>
+      <div class="pk-end" id="end"><div style="font:900 22px system-ui" id="end-t">Etap zakończony</div><button type="button" id="b-next">▶ Następny etap</button><button type="button" class="sec" id="b-menu2">☰ Wybierz etap</button></div>
     </div>
-    <ol class="pk-ch" id="chapters"></ol>
-    <p class="pk-note">Etap 1 pokazu: muzyka i efekty, które gra ma dziś (utwory wiosny). Lato, jesień i zima grają na razie zastępczo utworami Żywopłotu, Ogrodu o zmroku i Nocnych świetlików; nowe efekty (Konewka, kroki, mgła, drzwi, fanfara ogrodu, akord krainy) dojdą w etapie 2, muzyka krain w etapie 3.</p>
-    <p class="pk-note"><a href="index.html" style="color:#f2d27a">Prototyp</a> · <a href="podroz.html" style="color:#f2d27a">Podróż (sceny)</a></p>
   </div>
 </div>
 <script>
@@ -65,48 +80,123 @@
   var LAND_MUSIC = { summer: 'hedge', autumn: 'garden-dusk', winter: 'firefly-night' };
   var LAND_OF = {}; // ogród → pora roku
   var EFFECT = { 'watering-grow': ['full-watering', 5] };
-  var view = 'mac-wide', TG = { 'iphone-standard': [393, 852], 'mac-wide': [1440, 900] };
-  var snd = null, muted = false, run = 0;
+  var TG = { 'iphone-standard': [393, 852], 'mac-wide': [1440, 900] };
+  /* Telefon (wąski ekran albo dotyk na małym ekranie) od razu w widoku telefonu; komputer w widoku Mac. */
+  var PHONE = window.matchMedia('(max-width: 820px)').matches || (window.matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820);
+  var view = PHONE ? 'iphone-standard' : 'mac-wide';
+  var muted = false, run = 0, started = false;
   /* Dziennik pokazu (sprawdzanie przejść): czas od startu, rodzaj i szczegół — rozdziały, dźwięki, karty, samouczek, sceny. */
-  var T0 = 0; window.__pkLog = [];
-  /* Zacięcia głównego wątku (≥ 50 ms) — przy nich muzyka planowana co 20 ms może trzeszczeć. */
-  try { new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { if (T0) L('perf.longtask', Math.round(e.duration)); }); }).observe({ type: 'longtask', buffered: false }); } catch (e) {}
+  var T0 = performance.now(); window.__pkLog = [];
+  try { new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { if (started) L('perf.longtask', Math.round(e.duration)); }); }).observe({ type: 'longtask', buffered: false }); } catch (e) {}
   function L(type, detail) { window.__pkLog.push({ t: Math.round(performance.now() - T0), type: type, d: detail == null ? '' : String(detail) }); }
-  function wrapSnd(s) {
-    ['play', 'levelUp', 'setScene'].forEach(function (k) { var f = s[k].bind(s); s[k] = function (a, b) { L('snd.' + k, typeof a === 'object' ? JSON.stringify(a) : a); return f(a, b); }; });
-    return s;
-  }
 
-  /* Rozdziały pokazu: stan prototypu, co pokazuje, jak długo i co zrobić. wait: 'scene' = do końca sceny w ramce (+ dwell). */
-  /* Rozdziały (po uwagach Tomasza 2026-11-28: bez powtórzeń, ciągłość): jedna gra prowadzona jak przez gracza (autoplay) — kropelki,
-     Konewka z samouczkiem raz, przejścia poziomów i koniec ogrodu wynikają z punktów; przeskok w czasie ma napis (caption). */
+  /* ——— Dźwięk: jeden AudioContext pokazu (BGSound.context), wspólny dla silnika efektów gry, kroków i dźwięków scen. ——— */
+  var ctx = window.BGSound ? BGSound.context() : null;
+  /* Silnik gry tylko dla efektów: muzyka silnika wyłączona, bo muzyka ogrodów gra z nagrań policzonych przy wczytaniu.
+     Silnik tworzy sesję przy pierwszym geście (pointerup/keydown), więc istnieje od wczytania strony. */
+  var eng = window.BGSound ? BGSound.create() : null;
+  if (eng) eng.setMusicEnabled(false);
+  /* Muzyka ogrodów: nagranie LOOP_S s (plus BLEND_S s na zszycie pętli) w OfflineAudioContext, raz przy wczytaniu, po kolei według
+     potrzeby pokazu; grana w pętli z AudioBufferSourceNode — główny wątek nie planuje nut, więc jego zacięcia nie rwą muzyki. */
+  var LOOP_S = 48, BLEND_S = 3, RATE = 24000, XFADE_S = 2;
+  var REC = {}, queue = [], rendering = false, onReady = [];
+  var mus = { bus: null, cur: null, want: null };
+  function seamless(buf) {
+    var n = Math.round(LOOP_S * buf.sampleRate), b = Math.round(BLEND_S * buf.sampleRate);
+    var out = ctx.createBuffer(buf.numberOfChannels, n, buf.sampleRate);
+    for (var c = 0; c < buf.numberOfChannels; c++) {
+      var src = buf.getChannelData(c), dst = out.getChannelData(c);
+      dst.set(src.subarray(0, n));
+      for (var i = 0; i < b; i++) { var x = i / b; dst[i] = src[i] * Math.sin(x * Math.PI / 2) + src[n + i] * Math.cos(x * Math.PI / 2); }
+    }
+    return out;
+  }
+  function need(gardens, front) {
+    gardens.forEach(function (g) { if (REC[g] || queue.indexOf(g) >= 0) { if (front && queue.indexOf(g) > 0) { queue.splice(queue.indexOf(g), 1); queue.unshift(g); } return; } if (front) queue.unshift(g); else queue.push(g); });
+    pump();
+  }
+  function pump() {
+    if (rendering || !queue.length || !ctx) return;
+    var g = queue.shift(); rendering = true; var t = performance.now();
+    BGSound.renderMusic(g, LOOP_S + BLEND_S, RATE).then(function (r) {
+      REC[g] = { buffer: seamless(r.buffer), chords: r.chords };
+      L('music.ready', g + ' ' + Math.round(performance.now() - t) + 'ms');
+      rendering = false; onReady.forEach(function (f) { f(g); }); pump();
+      if (mus.want === g) musicTo(g);
+    }, function (e) { console.warn('[pokaz] muzyka', g, e); rendering = false; pump(); });
+  }
+  function musicBus() {
+    if (!mus.bus) { mus.bus = ctx.createGain(); mus.bus.gain.value = 0.85; mus.bus.connect(ctx.destination); }
+    return mus.bus;
+  }
+  function musicTo(g, fade) {
+    mus.want = g;
+    if (!ctx || (mus.cur && mus.cur.garden === g)) return;
+    var rec = REC[g]; if (!rec) { L('music.wait', g); need([g], true); return; }
+    var now = ctx.currentTime + 0.03, f = fade == null ? XFADE_S : fade, old = mus.cur;
+    var src = ctx.createBufferSource(); src.buffer = rec.buffer; src.loop = true;
+    var gn = ctx.createGain(); gn.gain.setValueAtTime(0.0001, now); gn.gain.exponentialRampToValueAtTime(1, now + Math.max(0.05, f));
+    src.connect(gn); gn.connect(musicBus()); src.start(now);
+    mus.cur = { garden: g, src: src, gain: gn, at: now, chords: rec.chords };
+    if (old) { old.gain.gain.cancelScheduledValues(now); old.gain.gain.setValueAtTime(old.gain.gain.value || 1, now); old.gain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.05, f)); old.src.stop(now + f + 0.1); }
+    L('music.start', g);
+  }
+  var lvTimer = 0;
+  function musicLevelUp(g) {
+    if (!ctx) return; var b = musicBus().gain, now = ctx.currentTime;
+    /* Jak w silniku gry (R-6.8): z kartą poziomu muzyka do 25% w 0,12 s, po 2,2 s przenikanie do ogrodu nowego poziomu i powrót głośności w 2 s. */
+    b.cancelScheduledValues(now); b.setValueAtTime(b.value, now); b.linearRampToValueAtTime(0.85 * 0.25, now + 0.12);
+    clearTimeout(lvTimer); lvTimer = setTimeout(function () { musicTo(g); var t = ctx.currentTime; b.cancelScheduledValues(t); b.setValueAtTime(b.value, t); b.linearRampToValueAtTime(0.85, t + 2); }, 2200);
+  }
+  function chordNow() {
+    var c = mus.cur; if (!c || !ctx) return null;
+    var p = (ctx.currentTime - c.at) % LOOP_S, ch = c.chords, k = null;
+    for (var i = 0; i < ch.length; i++) { if (ch[i].t <= p) k = ch[i].chord; else break; }
+    return k || (ch[0] && ch[0].chord) || null;
+  }
+  /* Ten sam interfejs, którego używa reszta pokazu: efekty do silnika gry, scena i poziom także do muzyki z nagrań. */
+  var snd = eng ? {
+    play: function (a, b) { L('snd.play', a); eng.play(a, b); },
+    setScene: function (s) { L('snd.setScene', JSON.stringify(s)); eng.setScene(s); musicTo(s.garden); },
+    levelUp: function (g) { L('snd.levelUp', g); eng.levelUp(g); musicLevelUp(g); },
+    nowPlaying: function () { var c = chordNow(); return c ? { chord: c } : null; },
+    setMusicEnabled: function (on) { if (mus.bus) { var t = ctx.currentTime; mus.bus.gain.cancelScheduledValues(t); mus.bus.gain.setValueAtTime(mus.bus.gain.value, t); mus.bus.gain.linearRampToValueAtTime(on ? 0.85 : 0, t + 0.1); } },
+    setEffectsEnabled: function (on) { eng.setEffectsEnabled(on); }
+  } : null;
+  window.__pkAudio = function () { return { state: ctx && ctx.state, garden: mus.cur && mus.cur.garden, bus: mus.bus ? +mus.bus.gain.value.toFixed(2) : null, ready: Object.keys(REC), chord: chordNow() }; };
+  /* Kontekst gra zawsze, gdy karta jest widoczna: wznowienie po geście, po powrocie na kartę i co sekundę, gdy przeglądarka go wstrzymała. */
+  function wake() { if (ctx && !document.hidden && ctx.state !== 'running' && ctx.state !== 'closed') { var s = ctx.state; ctx.resume().then(function () { L('audio.resume', s); }, function () {}); } }
+  document.addEventListener('visibilitychange', function () { if (!ctx) return; if (document.hidden) { ctx.suspend(); L('audio.suspend', ''); } else wake(); });
+  window.addEventListener('pointerup', wake, true); window.addEventListener('keydown', wake, true);
+  setInterval(function () { if (started) wake(); }, 1000);
+
+  /* Rozdziały pokazu (po uwagach Tomasza 2026-11-28: bez powtórzeń, ciągłość). solo: stan startowy, gdy etap gra się osobno z menu
+     (w całości zaczyna się od stanu, który zostawił poprzedni etap). music: ogrody muzyki etapu (policzone, zanim etap ruszy). */
   var CH = [
-    { t: 'Pierwsze uruchomienie: mapa podróży', s: 'home.first-run', dwell: 4000, act: 'tapMap', wait: 'game', after: 1200 },
-    { t: 'Pierwsze ruchy w Łące o świcie', autoplay: { moves: 6 } },
-    { t: 'Powrót do gry: Kwietna ściana', caption: 'Kilka dni później', s: 'home.journey-level-7', dwell: 3500, act: 'continue', wait: 'game', after: 800 },
-    { t: 'Gra: linie, pochwały, kropelki, Konewka i przejście poziomu', autoplay: { until: 'level', max: 240000 } },
-    { t: 'Koniec ogrodu: droga do Stawu z liliami', caption: 'Kilka poziomów później', s: 'game.garden-end', wait: 'scene', after: 2000 },
-    { t: 'Zmiana krainy: z wiosny w lato', caption: 'Kilka ogrodów później', s: 'game.land-change', wait: 'scene', after: 2500 },
-    { t: 'Lato', caption: 'Lato', s: 'game.journey-level-24', autoplay: { moves: 3 } },
-    { t: 'Jesień', caption: 'Jesień', s: 'game.journey-level-48', autoplay: { moves: 2 } },
-    { t: 'Zima', caption: 'Zima', s: 'game.journey-level-68', autoplay: { moves: 2 } },
-    { t: 'Pauza', act: 'pause' },
-    { t: 'Mapa całej przebytej drogi', caption: 'Pod koniec podróży', s: 'home.journey-level-68', dwell: 7000 }
+    { t: 'Pierwsze uruchomienie: mapa podróży', s: 'home.first-run', dwell: 4000, act: 'tapMap', wait: 'game', after: 1200, music: ['dawn-meadow'] },
+    { t: 'Pierwsze ruchy w Łące o świcie', solo: 'game.classic-start', autoplay: { moves: 6 }, music: ['dawn-meadow'] },
+    { t: 'Powrót do gry: Kwietna ściana', caption: 'Kilka dni później', s: 'home.journey-level-7', dwell: 3500, act: 'continue', wait: 'game', after: 800, music: ['blossom-wall'] },
+    { t: 'Gra: linie, pochwały, kropelki, Konewka i przejście poziomu', solo: 'game.journey-level-7', autoplay: { until: 'level', max: 240000 }, music: ['blossom-wall'] },
+    { t: 'Koniec ogrodu: droga do Stawu z liliami', caption: 'Kilka poziomów później', s: 'game.garden-end', wait: 'scene', after: 2000, music: ['blossom-wall', 'lily-pond'] },
+    { t: 'Zmiana krainy: z wiosny w lato', caption: 'Kilka ogrodów później', s: 'game.land-change', wait: 'scene', after: 2500, music: ['garden-dusk', 'hedge'] },
+    { t: 'Lato', caption: 'Lato', s: 'game.journey-level-24', autoplay: { moves: 3 }, music: ['hedge'] },
+    { t: 'Jesień', caption: 'Jesień', s: 'game.journey-level-48', autoplay: { moves: 2 }, music: ['garden-dusk'] },
+    { t: 'Zima', caption: 'Zima', s: 'game.journey-level-68', autoplay: { moves: 2 }, music: ['firefly-night'] },
+    { t: 'Pauza', solo: 'game.journey-level-68', act: 'pause', music: ['firefly-night'] },
+    { t: 'Mapa całej przebytej drogi', caption: 'Pod koniec podróży', s: 'home.journey-level-68', dwell: 7000, music: ['firefly-night'] }
   ];
+  var ALL_MUSIC = ['dawn-meadow', 'blossom-wall', 'lily-pond', 'garden-dusk', 'hedge', 'firefly-night'];
 
   var frameEl = document.getElementById('frame'), fa = document.getElementById('fa'), fb = document.getElementById('fb'), front = fa, back = fb;
-  var chEl = document.getElementById('chapters');
-  CH.forEach(function (c) { var li = document.createElement('li'); li.textContent = c.t; chEl.append(li); });
-  function mark(i) { [].forEach.call(chEl.children, function (li, k) { li.className = k < i ? 'done' : k === i ? 'now' : ''; }); }
+  var menuEl = document.getElementById('menu'), curEl = document.getElementById('cur'), sel = -1, nowCh = -1;
   function url(s) { return 'index.html?mode=user_preview&state=' + encodeURIComponent(s) + '&target=' + view; }
   function sleep(ms, id) { return new Promise(function (r, j) { setTimeout(function () { id !== run ? j('stop') : r(); }, ms); }); }
-
   function fit() {
     var t = TG[view], st = document.getElementById('stage').getBoundingClientRect();
     var k = Math.min(1, (st.width - 8) / t[0], (st.height - 8) / t[1]);
     frameEl.style.width = Math.round(t[0] * k) + 'px'; frameEl.style.height = Math.round(t[1] * k) + 'px';
   }
-  window.addEventListener('resize', fit); fit();
+  window.addEventListener('resize', fit);
 
   /* Dźwięk: muzyka ogrodu z data-garden powierzchni, efekty z kart ruchu (data-sound), położenie klocka (fx-settle), podlewanie (fx-can),
      przyciski, sceny przejścia (levelUp). */
@@ -147,7 +237,7 @@
     }).observe(d.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
     d.addEventListener('click', function (e) { if (snd && e.target.closest && e.target.closest('button')) snd.play('button'); }, true);
     var surf = d.querySelector('[data-element-id="element.product-work-surface"]');
-    if (surf && snd) { var g = surf.getAttribute('data-garden'), screen = surf.getAttribute('data-screen-id') === 'screen.home' ? 'home' : 'game'; snd.setScene({ garden: g ? gardenMusic(g) : 'blossom-wall', screen: screen }); }
+    if (surf && snd) { var g = surf.getAttribute('data-garden'), screen = surf.getAttribute('data-screen-id') === 'screen.home' ? 'home' : 'game'; snd.setScene({ garden: g ? gardenMusic(g) : (nowCh >= 0 ? CH[nowCh].music[0] : 'dawn-meadow'), screen: screen }); }
   }
   [fa, fb].forEach(function (fr) { fr.addEventListener('load', function () { var tries = 0; (function poll() { var d = fr.contentDocument; var s = d && d.querySelector('[data-prototype-ready=true]'); if (s) hook(fr); else if (++tries < 80) setTimeout(poll, 100); })(); }); });
 
@@ -248,33 +338,13 @@
       w.__bgGame.play(m); moves++;
     }
   }
-  async function play() {
-    var id = ++run;
-    try {
-      for (var i = 0; i < CH.length; i++) {
-        var c = CH[i]; mark(i); L('chapter', i + ' ' + c.t);
-        if (c.caption) await caption(c.caption, id);
-        if (c.s) await show(c.s, id);
-        if (c.caption) uncaption();
-        if (c.autoplay) await autoplay(c.autoplay, id);
-        if (c.dwell) await sleep(c.dwell, id);
-        if (c.act) await act(c, id);
-        if (c.wait === 'scene') await waitScene(id);
-        if (c.wait === 'game') await waitGame(id);
-        if (c.after) await sleep(c.after, id);
-      }
-      mark(CH.length); L('end', '');
-    } catch (e) { if (e !== 'stop') console.warn(e); }
-  }
-
   /* Kroki ogrodnika (Tomasz 2026-11-28: „jak ogrodnik chodzi, powinno być słychać kroki”): dopóki w scenie widać klatki chodu
      (sprite .spr ogrodnika), każde postawienie stopy (klatka 0 i 3 z 6) daje cichy krok — szmer żwiru ścieżki z miękkim stuknięciem,
-     z lekką zmianą barwy między stopami. Własny kontekst Web Audio pokazu; w etapie 2 krok trafi do silnika dźwięku gry jako efekt. */
+     z lekką zmianą barwy między stopami. Wspólny kontekst Web Audio pokazu; w etapie 2 krok trafi do silnika dźwięku gry jako efekt. */
   var fxCtx = null, fxOut = null, noise = null, lastFrame = -1, foot = 0;
   function initSteps() {
     if (fxCtx) return;
-    var C = window.AudioContext || window.webkitAudioContext; if (!C) return;
-    try { fxCtx = new C({ latencyHint: 'playback' }); } catch (e) { fxCtx = new C(); } fxOut = fxCtx.createGain(); fxOut.gain.value = 0.9; fxOut.connect(fxCtx.destination);
+        fxCtx = ctx; if (!fxCtx) return; fxOut = fxCtx.createGain(); fxOut.gain.value = 0.9; fxOut.connect(fxCtx.destination);
     var n = fxCtx.sampleRate * 0.25; noise = fxCtx.createBuffer(1, n, fxCtx.sampleRate); var ch = noise.getChannelData(0);
     for (var i = 0; i < n; i++) ch[i] = Math.random() * 2 - 1;
   }
@@ -384,30 +454,106 @@
     lastFrame = f;
   }, 25);
 
+  /* Etap z menu gra sam: najpierw jego stan startowy (solo albo s), potem tylko jego kroki; całość to wszystkie etapy po kolei. */
+  async function playRange(from, to) {
+    var id = ++run; document.getElementById('end').classList.remove('on');
+    try {
+      if (from === to) {
+        var need0 = CH[from].music.filter(function (g) { return !REC[g]; });
+        if (need0.length) { setLoad('Przygotowuję muzykę etapu…'); need(CH[from].music, true); while (CH[from].music.some(function (g) { return !REC[g]; })) await sleep(200, id); }
+      }
+      for (var i = from; i <= to; i++) {
+        var c = CH[i]; nowCh = i; markMenu(); L('chapter', i + ' ' + c.t);
+        if (i + 1 < CH.length) need(CH[i + 1].music, false);
+        if (c.caption) await caption(c.caption, id);
+        if (c.s) await show(c.s, id); else if (i === from && c.solo) await show(c.solo, id);
+        if (c.caption) uncaption();
+        if (c.autoplay) await autoplay(c.autoplay, id);
+        if (c.dwell) await sleep(c.dwell, id);
+        if (c.act) await act(c, id);
+        if (c.wait === 'scene') await waitScene(id);
+        if (c.wait === 'game') await waitGame(id);
+        if (c.after) await sleep(c.after, id);
+      }
+      L('end', from === to ? 'solo ' + from : '');
+      var e = document.getElementById('end'); document.getElementById('end-t').textContent = from === to ? 'Etap ' + (from + 1) + ' zakończony' : 'Koniec pokazu';
+      document.getElementById('b-next').style.display = to + 1 < CH.length ? '' : 'none'; e.classList.add('on');
+    } catch (err) { if (err !== 'stop') console.warn(err); }
+  }
+  function markMenu() {
+    curEl.textContent = nowCh < 0 ? 'Bloomgrid — pokaz całości' : (nowCh + 1) + '/' + CH.length + ' · ' + CH[nowCh].t;
+    [].forEach.call(menuEl.querySelectorAll('button[data-ch]'), function (b) { b.classList.toggle('now', +b.getAttribute('data-ch') === nowCh); });
+  }
+  function openMenu(on) { menuEl.classList.toggle('open', on); document.getElementById('b-menu').setAttribute('aria-expanded', on ? 'true' : 'false'); }
+  function begin(which) {
+    openMenu(false);
+    if (!ready0()) { pendingStart = which; setLoad('Jeszcze chwila — przygotowuję dźwięk…'); return; }
+    var st = document.getElementById('start'); if (st) st.remove();
+    if (!started) { started = true; T0 = performance.now(); L('start', which); }
+    wake(); sel = which;
+    if (which < 0) playRange(0, CH.length - 1); else playRange(which, which);
+  }
+  var pendingStart = null;
+  (function buildMenu() {
+    var all = document.createElement('button'); all.type = 'button'; all.className = 'all'; all.textContent = '▶ Całość (wszystkie etapy po kolei)'; all.onclick = function () { begin(-1); }; menuEl.append(all);
+    CH.forEach(function (c, i) { var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-ch', i); b.innerHTML = (i + 1) + '. ' + c.t + (c.caption ? '<small>' + c.caption + '</small>' : ''); b.onclick = function () { begin(i); }; menuEl.append(b); });
+    var p = document.createElement('p'); p.innerHTML = 'Muzyka i efekty, które gra ma dziś (utwory wiosny); lato, jesień i zima grają zastępczo utworami Żywopłotu, Ogrodu o zmroku i Nocnych świetlików. · <a href="index.html">Prototyp</a> · <a href="podroz.html">Podróż (sceny)</a>'; menuEl.append(p);
+  })();
+  document.getElementById('b-menu').onclick = function () { openMenu(!menuEl.classList.contains('open')); };
+  document.getElementById('b-menu2').onclick = function () { openMenu(true); };
+  document.getElementById('b-next').onclick = function () { begin(sel < 0 ? -1 : Math.min(CH.length - 1, nowCh + 1)); };
+  document.addEventListener('pointerdown', function (e) { if (menuEl.classList.contains('open') && !e.target.closest('.pk-bar')) openMenu(false); }, true);
+
+  /* ——— Wczytanie raz na początku: obrazy i dane prototypu do pamięci podręcznej przeglądarki, muzyka ogrodów w kolejności pokazu. ——— */
+  var ASSETS = ['index.html', 'ogrod.html', 'assets/bloomgrid.css', 'assets/bloomgrid-ui.js', 'assets/bloomgrid-rules.js', 'assets/fixtures.json', 'assets/img/derived.json', 'assets/lands/derived.json', 'assets/lands/world.json'];
+  var loaded = 0, total = 0, imgsDone = false;
+  function setLoad(t) { var el = document.getElementById('load'); if (el) el.textContent = t; }
+  function progress() {
+    var m = ALL_MUSIC.filter(function (g) { return REC[g]; }).length, p = (loaded + m * 6) / Math.max(1, total + ALL_MUSIC.length * 6);
+    var bar = document.getElementById('prog'); if (bar) bar.style.width = Math.round(p * 100) + '%';
+    if (!started) setLoad(!imgsDone ? 'Pobieram obrazy: ' + loaded + ' z ' + total : ready0() ? 'Gotowe. Muzykę kolejnych ogrodów liczę w tle (' + m + ' z ' + ALL_MUSIC.length + ').' : 'Liczę muzykę pierwszego ogrodu…');
+    var go = document.getElementById('go'); if (go) go.disabled = !ready0();
+    if (ready0() && pendingStart !== null) { var w = pendingStart; pendingStart = null; begin(w); }
+  }
+  /* Start, gdy obrazy są pobrane i jest nagranie pierwszego ogrodu; reszta ogrodów liczy się dalej (zdąży przed swoim etapem). */
+  function ready0() { return imgsDone && ['dawn-meadow'].every(function (g) { return REC[g]; }); }
+  onReady.push(progress);
+  function prefetch(list) {
+    total = list.length; progress();
+    var i = 0, act = 0;
+    return new Promise(function (done) {
+      function next() {
+        if (i >= list.length && act === 0) return done();
+        while (act < 6 && i < list.length) { act++; fetch(list[i++], { cache: 'force-cache' }).then(function (r) { return r.blob(); }).catch(function () {}).then(function () { act--; loaded++; progress(); next(); }); }
+      }
+      next();
+    });
+  }
   fetch('assets/lands/world.json').then(function (r) { return r.json(); }).then(function (w) {
-    var seasons = ['spring', 'summer', 'autumn', 'winter'];
-    w.lands.forEach(function (l, i) { l.gardens.forEach(function (g) { LAND_OF[g.id] = seasons[i]; }); });
-  });
-  /* Silnik tworzy kontekst dźwięku przy geście (pointerup) — adapter musi istnieć przed puszczeniem przycisku. */
-  document.getElementById('go').onpointerdown = function () { if (!snd && window.BGSound) snd = BGSound.create(); initSteps(); };
-  document.getElementById('go').onclick = function () {
-    if (!snd && window.BGSound) { snd = BGSound.create(); }
-    if (snd && !snd.__w) { wrapSnd(snd); snd.__w = 1; }
-    T0 = performance.now();
-    document.getElementById('start').remove();
-    play();
-  };
-  document.getElementById('b-restart').onclick = function () { if (document.getElementById('start')) return; play(); };
-  document.getElementById('b-mute').onclick = function (e) { muted = !muted; if (snd) { snd.setMusicEnabled(!muted); snd.setEffectsEnabled(!muted); } e.target.textContent = 'Dźwięk: ' + (muted ? 'wyłączony' : 'włączony'); };
-  /* Widok wprost przyciskami Komputer / Telefon (domyślnie komputer); zmiana w trakcie zaczyna pokaz od nowa w nowym widoku. */
+    var seasons = ['spring', 'summer', 'autumn', 'winter'], imgs = [];
+    w.lands.forEach(function (l, i) { l.gardens.forEach(function (g) { LAND_OF[g.id] = seasons[i]; imgs.push('assets/lands/garden-' + g.id + '.webp', 'assets/lands/garden-' + g.id + '.json'); }); });
+    return fetch('assets/img/derived.json').then(function (r) { return r.json(); }).catch(function () { return null; }).then(function () { return imgs; });
+  }).catch(function () { return []; }).then(function (gardens) {
+    var phone = view === 'iphone-standard', img = [];
+    ['badge-coin', 'badge-combo', 'board-frame', 'btn-danger', 'btn-primary', 'btn-secondary', 'card', 'cell-empty', 'daily-card', 'daily-ribbon', 'daily-sun-cap', 'icon-home', 'petal-berry', 'petal-drop', 'petal-leaf', 'petal-poppy', 'petal-sun', 'plant-1', 'plant-3-big', 'plant-3', 'plant-4-big', 'plant-4', 'plant-5-big', 'plant-pot', 'plant-stage-1', 'plant-stage-2', 'plant-stage-3', 'plant-stage-4', 'slot', 'tile-berry-s', 'tile-berry', 'tile-drop-s', 'tile-drop', 'tile-leaf-s', 'tile-leaf', 'tile-poppy-s', 'tile-poppy', 'tile-sun-s', 'tile-sun'].forEach(function (n) { img.push('assets/img/' + n + '.webp'); });
+    ['blossom-wall', 'garden-dusk', 'hedge'].forEach(function (n) { img.push('assets/img/bg-' + n + (phone ? '-phone' : '-desktop') + '.webp'); });
+    ['summer', 'autumn', 'winter'].forEach(function (n) { img.push('assets/lands/bg-' + n + '-desktop.webp'); });
+    ['gardener-turn', 'gardener-walk', 'map-frost-garden', 'map-golden-orchard', 'map-spring-meadow-v8', 'map-spring-meadow', 'map-summer-rose-garden'].forEach(function (n) { img.push('assets/lands/' + n + '.webp'); });
+    ['frost-garden', 'golden-orchard', 'spring-meadow-v6', 'spring-meadow', 'summer-rose-garden'].forEach(function (n) { img.push('assets/lands/map-' + n + '.json'); });
+    ['autumn-anemone', 'autumn-aster', 'autumn-chrysanthemum', 'autumn-dahlia', 'autumn-rudbeckia', 'summer-chamomile', 'summer-hydrangea', 'summer-lavender', 'summer-lily', 'summer-rose', 'winter-crocus', 'winter-hellebore', 'winter-jasmine', 'winter-poinsettia', 'winter-snowdrop'].forEach(function (n) { img.push('assets/lands/tile-' + n + '.webp'); });
+    return prefetch(ASSETS.concat(img, gardens));
+  }).then(function () { imgsDone = true; L('load.assets', loaded); progress(); });
+  need(ALL_MUSIC, false);
+
+  document.getElementById('go').onclick = function () { begin(-1); };
+  document.getElementById('b-restart').onclick = function () { openMenu(false); if (!started) return; begin(sel); };
+  document.getElementById('b-mute').onclick = function (e) { muted = !muted; if (snd) { snd.setMusicEnabled(!muted); snd.setEffectsEnabled(!muted); } e.currentTarget.textContent = muted ? '🔇 Dźwięk' : '🔊 Dźwięk'; e.currentTarget.setAttribute('aria-pressed', muted ? 'true' : 'false'); };
+  /* Widok wprost przyciskami Komputer / Telefon; zmiana w trakcie zaczyna bieżący wybór od nowa w nowym widoku. */
+  function markView() { [].forEach.call(document.querySelectorAll('[data-view]'), function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-view') === view ? 'true' : 'false'); }); }
   [].forEach.call(document.querySelectorAll('[data-view]'), function (b) {
-    b.onclick = function () {
-      if (view === b.getAttribute('data-view')) return;
-      view = b.getAttribute('data-view');
-      [].forEach.call(document.querySelectorAll('[data-view]'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-      fit(); if (!document.getElementById('start')) play();
-    };
+    b.onclick = function () { openMenu(false); if (view === b.getAttribute('data-view')) return; view = b.getAttribute('data-view'); markView(); fit(); if (started) begin(sel); };
   });
+  markView(); fit(); initSteps();
 })();
 </script>
 </body>
