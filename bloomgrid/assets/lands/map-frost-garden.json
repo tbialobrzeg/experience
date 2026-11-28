@@ -1,0 +1,19 @@
+{
+  "about": "Mapa krainy 4 „Szronowy Ogród” (zima). Obraz: assets/lands/map-frost-garden.webp (2752×1536, z assets/generated/map-frost-garden.png, pochodzenie w .json), rysowany w polu 1376×768; współrzędne w pikselach tego pola. places: 4 ogrody w kolejności drogi — at, stop, fog jak w map-golden-orchard.json. entrance: wejście krainy (furtka z wieńcem, lewy dół), exit: koniec podróży (kryształowa altana Zorzowego ogrodu). path: gęste punkty środka odśnieżonej drogi z koloru piasku (trace.cjs, guide-frost.json, nakładka trace-map-frost-garden.png): 0-1 furtka → Polana przebiśniegów, 1-2, 2-3, 3-4 (dziedziniec z kamieni, odczyt z prowadnicy), 4-x kilka kroków ku altanie (ręcznie).",
+  "size": [1376, 768],
+  "entrance": [200, 650],
+  "exit": [1122, 190],
+  "places": [
+    {"n": 1, "id": "snowdrop-glade", "name": "Polana przebiśniegów", "at": [440, 530], "stop": [300, 628], "fog": [[440, 530, 150, 85]]},
+    {"n": 2, "id": "ice-pond", "name": "Lodowy staw", "at": [600, 370], "stop": [750, 510], "fog": [[600, 365, 170, 88]]},
+    {"n": 3, "id": "holly-court", "name": "Ostrokrzewowy dziedziniec", "at": [880, 290], "stop": [955, 438], "fog": [[880, 290, 110, 105]]},
+    {"n": 4, "id": "aurora-garden", "name": "Zorzowy ogród", "at": [1180, 170], "stop": [1075, 250], "fog": [[1190, 160, 130, 85]]}
+  ],
+  "path": {
+    "0-1": { "points": [[200, 650], [220, 648.5], [236, 640], [251.5, 630.5], [265.5, 619], [282.5, 613.5], [300, 628]] },
+    "1-2": { "points": [[300, 628], [316, 614.5], [336, 609.5], [356, 607], [376.5, 607], [394.5, 609.5], [415, 614], [432, 619], [449, 626], [466.5, 635], [483, 644], [499.5, 653], [515, 664.5], [531.5, 674], [549, 680.5], [566, 688], [584, 692], [602, 694.5], [620, 697.5], [638.5, 699], [658, 697], [677, 694.5], [695.5, 692], [713.5, 690], [731.5, 683], [748.5, 670], [764.5, 657.5], [777.5, 642], [781, 624.5], [774.5, 605.5], [763.5, 590], [749.5, 577], [734.5, 562], [729, 542.5], [734.5, 524], [750, 510]] },
+    "2-3": { "points": [[750, 510], [767.5, 498.5], [785.5, 490], [803.5, 481.5], [822.5, 474.5], [843, 470], [863.5, 467], [881.5, 464], [900.5, 463], [918, 457], [936, 447], [955, 438]] },
+    "3-4": { "points": [[955, 438], [958, 419.5], [972, 404], [987.5, 391.5], [1008, 388.5], [1027.5, 391], [1045, 383], [1050.5, 364.5], [1050.5, 344], [1057, 327], [1066.5, 308], [1073.5, 291], [1077, 273], [1075, 250]] },
+    "4-x": { "points": [[1075, 250], [1090, 228], [1108, 206], [1122, 190]] }
+  }
+}

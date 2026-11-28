@@ -1,0 +1,25 @@
+{
+  "about": "Mapa ogrodu „Dyniowe pole” — ogród 2 krainy Złoty Sad (5 poziomów, szkic ogrod.html?garden=pumpkin-patch). Obraz: assets/lands/garden-pumpkin-patch.webp (2752×1536, z assets/generated/garden-pumpkin-patch.png, pochodzenie w .json, prompt assets/prompts/garden-pumpkin-patch.txt), rysowany w polu 1376×768; współrzędne w pikselach tego pola (1 px pola = 2 px mapy 2K). Wejście: przerwa w płocie przy drewnianej bramce na dole (entrance — start ogrodnika w progu), wyjście: przerwa w płocie u góry między polem kukurydzy a bramką (exit). Droga: jedna, w kształcie S wokół wysepki z dyniami i bel słomy; krótka odnoga bez wyjścia do schodków dyni-domku (dojście do miejsca 5). Kolejność miejsc 1–4 wybrana z 24 permutacji (dynia-domek stale 5.): najkrótsza suma tras i najmniej marszów 7 s (autumn/perm.cjs, pumpkin-patch/perm/wyniki.json). maxStopDistance: jak Łąka o świcie. elements: at — środek miejsca; stop — postój (na drodze, gdy droga leży najwyżej 80 px 2K od mgły; inaczej po trawie jak Łąka v3); branch — punkt drogi, z którego ogrodnik schodzi na trawę (przy postoju na drodze to sam postój); fog — elipsy mgły ciasno nad samym miejscem. walk / exitWalk: trasy przejść z bloom (kwiaty tylko na odcinkach przechodzonych pierwszy raz); exitThrough: kroki przez bramę wyjścia. Graf dróg i trasy: tmp/tasks/BLG-22/work/r73/swiat/autumn/pumpkin-patch/graph.json, plan.cjs; nakładka trasy.png w tym katalogu.",
+  "name": "Dyniowe pole",
+  "size": [1376, 768],
+  "entrance": [650, 765],
+  "exit": [682, 50],
+  "exitThrough": [[688, 25], [692, 5]],
+  "maxStopDistance": {"px2K": 80, "pxField": 40, "measuredTo": "krawędź obszaru mgły miejsca (suma elips fog)", "rule": "Postój ogrodnika przy odsłanianym miejscu leży najwyżej 80 px mapy 2K od krawędzi mgły tego miejsca; najpierw najbliższy punkt ścieżki, a gdy i tak dalej — kilka kroków po trawie w stronę miejsca i powrót na ścieżkę przy następnym poziomie. Przyszłe mapy ogrodów: w prompcie każde miejsce przylega do ścieżki."},
+  "elements": [
+    {"n": 1, "name": "Taczka pełna dyń i kabaczków", "at": [215, 530], "stop": [353.5, 465.5], "branch": [365.5, 456], "stopDistance2K": 61, "fog": [[200, 520, 140, 95], [318, 590, 42, 45]]},
+    {"n": 2, "name": "Płotek z pnącymi tykwami", "at": [430, 290], "stop": [436.5, 380], "branch": [436.5, 380], "stopDistance2K": 30, "fog": [[430, 285, 195, 80]]},
+    {"n": 3, "name": "Grządka dyń wśród liści", "at": [1160, 505], "stop": [1040, 418], "branch": [1040, 418], "stopDistance2K": 73, "fog": [[1180, 520, 160, 108]]},
+    {"n": 4, "name": "Bele słomy i snopki kukurydzy z chryzantemami", "at": [830, 318], "stop": [928.5, 241.5], "branch": [928.5, 241.5], "stopDistance2K": 30, "fog": [[830, 318, 150, 80]]},
+    {"n": 5, "name": "Olbrzymia złota dynia-domek świecąca oknami", "at": [1152, 145], "stop": [1092, 266.5], "branch": [1092, 266.5], "stopDistance2K": 31, "fog": [[1152, 145, 130, 118]]}
+  ],
+  "occluders": [],
+  "walk": {
+    "0-1": {"points": [[650, 765], [650.5, 745.5], [651.5, 725.5], [652, 706], [652, 688], [652, 670], [649, 652.5], [643, 635.5], [636.5, 619], [624.5, 606], [610.5, 594], [595, 582], [578.5, 571.5], [561.5, 561], [544, 553], [526, 545], [507.5, 537], [490.5, 531], [473.5, 525], [456.5, 518.5], [439.5, 510.5], [423, 503], [407, 494.5], [391, 483], [376.5, 470.5], [365.5, 456], [353.5, 465.5]], "bloom": [[0, 484]]},
+    "1-2": {"points": [[353.5, 465.5], [365.5, 456], [355, 439], [349.5, 422], [358, 407.5], [372.5, 397.5], [391, 391], [409.5, 386], [429, 381.5], [436.5, 380]], "bloom": [[15, 154]]},
+    "2-3": {"points": [[436.5, 380], [456, 376.5], [474, 375], [492, 373.5], [510, 374], [528, 375], [546, 376.5], [565.5, 381], [584.5, 386], [604, 391], [621, 396.5], [638.5, 401.5], [656, 406.5], [673, 412], [690.5, 417], [707.5, 422], [727, 427], [746.5, 431.5], [764, 435.5], [782, 438], [800, 440.5], [818, 442.5], [836, 444], [854, 444.5], [872, 445.5], [890, 445.5], [908, 445], [926, 444.5], [944, 443.5], [962, 440.5], [980, 438], [998, 435.5], [1016.5, 428], [1034.5, 420.5], [1040, 418]], "bloom": [[0, 617]]},
+    "3-4": {"points": [[1040, 418], [1054, 403.5], [1063.5, 387], [1066.5, 368], [1066, 348.5], [1062.5, 329], [1054, 313.5], [1043.5, 299], [1026.5, 288.5], [1010, 278], [992.5, 268.5], [976.5, 261], [960, 253.5], [943.5, 245.5], [928.5, 241.5]], "bloom": [[0, 263]]},
+    "4-5": {"points": [[928.5, 241.5], [947.5, 247.5], [963.5, 255], [980, 262.5], [996.5, 270.5], [1013.5, 280.5], [1030, 290.5], [1046, 301.5], [1061, 293], [1075, 281.5], [1089, 269.5], [1092, 266.5]], "bloom": [[133, 191]]}
+  },
+  "exitWalk": {"points": [[1092, 266.5], [1078, 278.5], [1064, 290.5], [1050, 302], [1035, 294], [1018.5, 283.5], [1001.5, 273], [985.5, 265], [969, 257.5], [952.5, 250], [936, 243], [917, 238.5], [897.5, 234], [878, 229.5], [860.5, 225], [843, 220], [826, 215.5], [808.5, 209.5], [791.5, 203], [774.5, 196.5], [758.5, 189], [741.5, 178.5], [725, 168], [713.5, 154], [702, 140], [696.5, 121], [690.5, 102], [687.5, 84], [684.5, 66], [682, 50]], "bloom": [[183, 538]]}
+}

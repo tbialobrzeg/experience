@@ -1,0 +1,19 @@
+{
+  "about": "Mapa krainy 3 „Złoty Sad” (jesień). Obraz: assets/lands/map-golden-orchard.webp (2752×1536, z assets/generated/map-golden-orchard.png, pochodzenie w .json), rysowany w polu 1376×768; współrzędne w pikselach tego pola. places: 4 ogrody w kolejności drogi — at: środek ogrodu, stop: punkt na środku drogi, gdzie ogrodnik staje przy ogrodzie; fog: elipsy mgły [x, y, rx, ry] nad ogrodem, z dala od drogi. entrance: wejście krainy (furtka w żywopłocie, lewy dół), exit: wyjście (ścieżka nad łukiem w murze, górny brzeg). path: gęste punkty środka drogi (co ok. 18 px) z koloru drogi na obrazie 2K wzdłuż ręcznej prowadnicy (tmp/tasks/BLG-22/work/r73/swiat/trace.cjs, guide-golden.json, nakładka trace-map-golden-orchard.png): 0-1 wejście → Jabłoniowy sad, 1-2, 2-3, 3-4 między ogrodami, 4-x Klonowy zagajnik → wyjście. Droga ma kolor bliski trawy w złotym świetle, więc odczyt trzyma się prowadnicy (kontrola nakładką).",
+  "size": [1376, 768],
+  "entrance": [165, 760],
+  "exit": [725, 2],
+  "places": [
+    {"n": 1, "id": "apple-orchard", "name": "Jabłoniowy sad", "at": [400, 500], "stop": [520, 636], "fog": [[400, 500, 170, 105]]},
+    {"n": 2, "id": "pumpkin-patch", "name": "Dyniowe pole", "at": [830, 470], "stop": [660, 545], "fog": [[840, 470, 150, 100]]},
+    {"n": 3, "id": "dahlia-garden", "name": "Ogród dalii", "at": [650, 250], "stop": [875, 300], "fog": [[650, 250, 150, 90]]},
+    {"n": 4, "id": "maple-grove", "name": "Klonowy zagajnik", "at": [1050, 160], "stop": [855, 205], "fog": [[1060, 160, 170, 105]]}
+  ],
+  "path": {
+    "0-1": { "points": [[165, 760], [178, 747], [188.5, 730], [192, 709.5], [196, 690], [204, 670.5], [221, 660], [241, 660], [260, 663], [277.5, 656.5], [295, 646.5], [315, 646], [334, 644.5], [351.5, 639.5], [371.5, 636.5], [392.5, 638], [409.5, 644], [428, 647], [446.5, 641.5], [465, 639.5], [482.5, 644.5], [500.5, 643.5], [520, 636]] },
+    "1-2": { "points": [[520, 636], [528, 652], [544.5, 653.5], [562.5, 645], [581, 640], [598, 633.5], [613.5, 621.5], [629, 611.5], [644.5, 599.5], [649.5, 580.5], [651, 560.5], [660, 545]] },
+    "2-3": { "points": [[660, 545], [645, 533.5], [651, 516.5], [648, 497.5], [631.5, 487], [616.5, 473.5], [608.5, 453.5], [613, 435.5], [628.5, 422], [646, 414], [663, 406], [680.5, 401], [697.5, 395], [715.5, 385], [732, 374], [750, 364.5], [767, 357.5], [784.5, 352.5], [802.5, 342.5], [819.5, 334], [836, 326.5], [852.5, 317.5], [868, 305.5], [875, 300]] },
+    "3-4": { "points": [[875, 300], [876, 282], [867.5, 265.5], [864.5, 247.5], [864.5, 227.5], [855, 205]] },
+    "4-x": { "points": [[855, 205], [849, 188], [845.5, 168.5], [829.5, 156.5], [810.5, 148.5], [799.5, 133.5], [799.5, 112.5], [800, 92.5], [790, 77.5], [772.5, 73], [752, 71.5], [734.5, 64], [721, 49.5], [721, 29.5], [726.5, 11.5], [725, 2]] }
+  }
+}

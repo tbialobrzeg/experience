@@ -1,0 +1,23 @@
+{
+  "about": "Mapa krainy 2 „Letni Różany Ogród” (szkic A3; trwały element świata — także ekran podróży w kroku A4). Obraz: assets/lands/map-summer-rose-garden.webp (2752×1536, z assets/generated/map-summer-rose-garden-v2.png, pochodzenie w .json, prompt assets/prompts/map-summer-rose-garden-v2.txt), rysowany w polu 1376×768. Współrzędne w pikselach pola 1376×768. places: środek ogrodu (at) i punkt na środku ścieżki, gdzie ogrodnik staje (stop). path['0-1']: gęste punkty środka piaszczystej ścieżki od miejsca, gdzie ścieżka wchodzi na mapę (lewy dolny brzeg), do Różanej bramy; scena prowadzi przez nie krzywą Catmulla-Roma ze stałą prędkością wzdłuż łuku. Odczyt: punkty kontrolne odczytane z maski koloru piasku i siatki w powiększeniu 1,8× (wykrywanie z koloru, tmp/tasks/BLG-22/work/r73/path/trace-summer.cjs, trzymało się dolnej krawędzi pasa), zagęszczone krzywą Catmulla-Roma do co ok. 15–25 px, sprawdzone nakładką ze stopami postaci (tmp/tasks/BLG-22/work/r73/sciezka-lato-nakladka.png). Dalsze odcinki 1 → 6 nie są jeszcze odczytane (krok A4); ścieżka na tej mapie ma rozgałęzienia. fog: elipsy mgły [x, y, rx, ry] nad ogrodami, z dala od drogi ogrodnika.",
+  "size": [1376, 768],
+  "places": [
+    { "n": 1, "name": "Różana brama", "at": [250, 510], "stop": [328, 593] },
+    { "n": 2, "name": "Lawendowe pole", "at": [610, 560] },
+    { "n": 3, "name": "Fontanna hortensji", "at": [700, 355] },
+    { "n": 4, "name": "Staw lilii tygrysich", "at": [1070, 410] },
+    { "n": 5, "name": "Rumiankowe wzgórze", "at": [1130, 190] },
+    { "n": 6, "name": "Różana altana", "at": [700, 110] }
+  ],
+  "path": {
+    "0-1": { "points": [[39, 760], [48.2, 753.2], [61, 743], [73.9, 730.2], [89, 716], [107.8, 702.1], [128, 688], [147.5, 673.4], [167, 660], [186.6, 650], [206, 641], [224.6, 630.9], [244, 621], [266.4, 611.9], [289, 604], [311.3, 597.4], [328, 593]] }
+  },
+  "fog": {
+    "1": [[210, 515, 95, 55], [300, 445, 55, 30]],
+    "2": [[610, 560, 150, 80]],
+    "3": [[700, 355, 110, 70]],
+    "4": [[1070, 410, 150, 80]],
+    "5": [[1130, 190, 160, 75]],
+    "6": [[700, 110, 110, 80]]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "about": "Mapa ogrodu „Rumiankowe wzgórze” — ogród 4 krainy Letni Różany Ogród (5 poziomów, ogrod.html?garden=chamomile-hill). Obraz: assets/lands/garden-chamomile-hill.webp (2752×1536, z assets/generated/garden-chamomile-hill.png, pochodzenie w .json, prompt assets/prompts/garden-chamomile-hill.txt), rysowany w polu 1376×768; współrzędne w pikselach tego pola (1 px pola = 2 px mapy 2K). Wejście: drewniana furtka w płocie na dole (entrance — start ogrodnika w progu), wyjście: drewniana furtka w żywopłocie u góry (exit). Jedna droga w kształcie S bez odnóg; ścieżka od drzwi wiatraka nie łączy się z drogą, więc do wiatraka ogrodnik idzie po trawie. maxStopDistance: jak Łąka o świcie. elements: at — środek miejsca; stop — postój (na drodze, gdy droga leży najwyżej 80 px 2K od mgły; inaczej po trawie); branch — punkt drogi, z którego ogrodnik schodzi na trawę; fog — elipsy mgły ciasno nad samym miejscem. walk / exitWalk: trasy przejść z bloom (tylko odcinki przechodzone pierwszy raz); exitThrough: kroki przez furtkę. Graf dróg i trasy: tmp/tasks/BLG-22/work/r73/swiat/summer/chamomile-hill/graph.json, plan.cjs; nakładka summer/chamomile-hill/trasy.png.",
+  "name": "Rumiankowe wzgórze",
+  "size": [1376, 768],
+  "entrance": [698, 745],
+  "exit": [608, 98],
+  "exitThrough": [[598, 72], [590, 48]],
+  "maxStopDistance": {"px2K": 80, "pxField": 40, "measuredTo": "krawędź obszaru mgły miejsca (suma elips fog)", "rule": "Postój ogrodnika przy odsłanianym miejscu leży najwyżej 80 px mapy 2K od krawędzi mgły tego miejsca; najpierw najbliższy punkt ścieżki, a gdy i tak dalej — kilka kroków po trawie w stronę miejsca i powrót na ścieżkę przy następnym poziomie. Przyszłe mapy ogrodów: w prompcie każde miejsce przylega do ścieżki."},
+  "elements": [
+    {"n": 1, "name": "Rumianek i maki przy płocie", "at": [1110, 550], "stop": [830, 545], "branch": [794, 547], "stopDistance2K": 60, "fog": [[1110, 550, 250, 100]]},
+    {"n": 2, "name": "Skrzynie ziół z koszem rumianku", "at": [288, 478], "stop": [470, 394.5], "branch": [470, 394.5], "stopDistance2K": 42, "fog": [[288, 478, 205, 118]]},
+    {"n": 3, "name": "Złote snopki pszenicy", "at": [868, 393], "stop": [741.5, 489], "branch": [741.5, 489], "stopDistance2K": 41, "fog": [[868, 393, 190, 98]]},
+    {"n": 4, "name": "Jagodnik z koszykiem malin", "at": [205, 268], "stop": [432, 315], "branch": [432, 315], "stopDistance2K": 48, "fog": [[205, 268, 215, 125]]},
+    {"n": 5, "name": "Biały wiatrak na szczycie wzgórza", "at": [1112, 165], "stop": [953.5, 168], "branch": [671.5, 167.5], "stopDistance2K": 61, "fog": [[1112, 165, 128, 165]]}
+  ],
+  "occluders": [],
+  "walk": {
+    "0-1": {"points": [[698, 745], [701, 727], [704.5, 708.5], [709.5, 691], [713, 672.5], [717.5, 653.5], [729.5, 639], [746, 632.5], [762, 623], [775, 610], [784.5, 594.5], [790.5, 577], [793, 559.5], [794, 547], [812, 546], [830, 545]], "bloom": [[0, 270]]},
+    "1-2": {"points": [[830, 545], [812, 546], [794, 547], [787.5, 528], [778.5, 512.5], [763, 500], [747, 491], [729.5, 483.5], [712.5, 477], [695.5, 470], [678, 463.5], [660, 459.5], [642.5, 455], [623.5, 450.5], [606, 446.5], [588, 441.5], [570, 437], [552, 432], [535, 426.5], [517, 419], [499, 410.5], [482.5, 402], [470, 394.5]], "bloom": [[36, 407]]},
+    "2-3": {"points": [[470, 394.5], [486, 404], [503, 412], [520.5, 420.5], [538.5, 427.5], [556, 433], [574, 438], [592, 443], [610, 447.5], [629.5, 452], [648.5, 456.5], [666, 461], [684, 465.5], [701, 472.5], [718, 479.5], [736.5, 486.5], [741.5, 489]], "bloom": []},
+    "3-4": {"points": [[741.5, 489], [723.5, 481.5], [706.5, 475], [689.5, 467.5], [672, 462], [654, 458], [635, 453], [616, 448.5], [598, 444.5], [580, 439.5], [562, 434.5], [544.5, 429.5], [527.5, 423.5], [510, 415.5], [493.5, 407.5], [477, 398.5], [462, 388], [449, 375], [438, 360.5], [431.5, 344], [430, 326.5], [432, 315]], "bloom": [[280, 383]]},
+    "4-5": {"points": [[432, 315], [445, 300.5], [462.5, 291], [478.5, 282], [495, 273.5], [511, 264.5], [527.5, 257], [545, 251.5], [562.5, 246], [580, 239.5], [598.5, 233.5], [616.5, 226.5], [635, 219], [651, 210.5], [664, 196.5], [670.5, 179], [671.5, 167.5], [689, 167.5], [707, 167.5], [724.5, 167.5], [742, 167.5], [759.5, 167.5], [777.5, 167.5], [795, 167.5], [812.5, 168], [830, 168], [848, 168], [865.5, 168], [883, 168], [900.5, 168], [918.5, 168], [936, 168], [953.5, 168]], "bloom": [[0, 576]]}
+  },
+  "exitWalk": {"points": [[953.5, 168], [936, 168], [918.5, 168], [900.5, 168], [883, 168], [865.5, 168], [848, 168], [830, 168], [812.5, 168], [795, 167.5], [777.5, 167.5], [759.5, 167.5], [742, 167.5], [724.5, 167.5], [707, 167.5], [689, 167.5], [671.5, 167.5], [665.5, 150.5], [654.5, 136], [639.5, 123.5], [622.5, 113.5], [609.5, 99.5], [608, 98]], "bloom": [[282, 379]]}
+}

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Bloomgrid — podróż przez 4 krainy (sceny r8)</title>
+<link rel="stylesheet" href="assets/bloomgrid.css?v=r8b">
+<style>
+/* Szkic całej podróży (BLG-22 etap 3, 2026-11-28; Q432–Q436): 4 krainy × 4 ogrody × 5 poziomów. Strona gra kolejno przejścia z ogrod.html?garden=<id>&embed=1
+   (dwie ramki na zmianę: następny ogród ładuje się w tle, a jego pierwsza klatka to ostatnia klatka poprzedniego). Ogród bez mapy (garden-<id>.json) jest pomijany z napisem.
+   Dane: assets/lands/world.json. r8: te same sceny gra pokazuje w grze (index.html, element.game.level-scene); strona jest przeglądem scen poza manifestem. */
+body{margin:0;background:#E4E2DA;font-family:var(--font);color:var(--ink)}
+.pd{max-width:1500px;margin:0 auto;padding:24px 24px 64px}
+.pd h1{margin:0 0 6px;font-size:28px}
+.pd > p{margin:0 0 14px;max-width:100ch;color:var(--ink-2);font-size:15px;line-height:1.45}
+.pd-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;font-size:14px}
+.pd-tools button{font:inherit;font-weight:700;padding:7px 14px;border-radius:999px;border:2px solid #C9BB9A;background:#FFF8E8;color:var(--ink);cursor:pointer}
+.pd-tools button[aria-pressed=true],.pd-tools button.is-primary{background:#2F6B2A;border-color:#2F6B2A;color:#fff}
+.pd-tools select,.pd-tools label{font:inherit}
+.pd-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+.pd-stage{position:relative;background:#221D14;border-radius:14px;overflow:hidden;aspect-ratio:1440/900}
+.pd-stage.phone{aspect-ratio:auto;height:min(852px,calc(100vh - 140px));width:auto}
+.pd-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;visibility:hidden}
+.pd-stage iframe.on{visibility:visible}
+.pd-note{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 26px 16px;border-radius:18px;background:rgba(255,248,232,.97);box-shadow:0 0 0 3px #8A5A1E,0 12px 30px rgba(20,12,4,.45);font:800 20px/1.3 var(--font);color:#3A2405;text-align:center;opacity:0;transition:opacity .3s;z-index:5;max-width:80%}
+.pd-note small{display:block;font:700 14px var(--font);color:#6B5434}
+.pd-note.on{opacity:1}
+.pd-status{margin:10px 0 0;font:700 14px var(--font);min-height:1.4em}
+.pd-list{background:#FFF8E8;border-radius:12px;box-shadow:0 0 0 1px rgba(90,60,30,.2);padding:10px 14px 12px;font-size:14px}
+.pd-list h2{margin:10px 0 4px;font-size:16px}.pd-list h2:first-child{margin-top:0}
+.pd-list ol{margin:0;padding-left:22px}.pd-list li{margin:3px 0}
+.pd-list li.now{font-weight:800}.pd-list li.now::marker{color:#B4321E}
+.pd-list .wip{color:#8A7A60;font-size:12px}
+.pd-list a{color:#2F6B2A}
+.pd-list button{font:700 11px var(--font);padding:1px 7px;border-radius:999px;border:1px solid #C9BB9A;background:#fff;cursor:pointer;margin-left:4px}
+@media (max-width:900px){.pd-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="pd" data-prototype-tool="journey-sketch">
+  <h1>Podróż przez 4 krainy — sceny przejść (4 krainy × 4 ogrody × 5 poziomów)</h1>
+  <p>Cała podróż ogrodnika: w każdym ogrodzie 5 przejść poziomu (odkrycie miejsca), potem wyjście bramą i droga po mapie krainy do następnego ogrodu; po czwartym ogrodzie krainy — zmiana krainy przez granicę pór roku. „Odtwórz podróż” gra wszystkie przejścia po kolei od wybranego ogrodu; ×3 przyspiesza całość (nic nie pomija). Ogród jeszcze w budowie podróż pomija z krótkim napisem. Każdy ogród można też otworzyć osobno. <a href="ogrod.html">Ogród Łąka o świcie</a> · <a href="index.html">Prototyp</a></p>
+  <div class="pd-tools">
+    <button type="button" id="b-wide" aria-pressed="true">mac-wide 1440×900</button>
+    <button type="button" id="b-phone" aria-pressed="false">iphone-standard 393×852</button>
+    <label>Zacznij od: <select id="start"></select></label>
+    <button type="button" id="b-play" class="is-primary">▶ Odtwórz podróż</button>
+    <button type="button" id="b-stop">■ Zatrzymaj</button>
+    <button type="button" id="b-fast" aria-pressed="true">×3</button>
+  </div>
+  <div class="pd-grid">
+    <div><div class="pd-stage" id="stage"><iframe id="fa" title="podróż — scena"></iframe><iframe id="fb" title="podróż — scena (następna)"></iframe><div class="pd-note" id="note"></div></div>
+      <p class="pd-status" id="status">Wybierz ogród i naciśnij „Odtwórz podróż”.</p></div>
+    <div class="pd-list" id="list"></div>
+  </div>
+</div>
+<script>
+(async function () {
+  var WORLD = await (await fetch('assets/lands/world.json', { cache: 'no-store' })).json();
+  var ORDER = []; WORLD.lands.forEach(function (l, li) { l.gardens.forEach(function (g, gi) { ORDER.push({ id: g.id, name: g.name, land: l.name, li: li, gi: gi, json: g.json }); }); });
+  var ready = {};
+  async function checkReady() { await Promise.all(ORDER.map(async function (g) { var r = await fetch(g.json, { cache: 'no-store' }).catch(function () { return null; }), j = r && r.ok ? await r.json().catch(function () { return null; }) : null;
+    ready[g.id] = !!(j && j.walk && j.exitWalk && j.elements && j.elements.length === 5); })); }
+  await checkReady();
+  var list = document.getElementById('list'), start = document.getElementById('start'), status = document.getElementById('status'), note = document.getElementById('note');
+  function renderList(now) { list.innerHTML = ''; WORLD.lands.forEach(function (l, li) { var h2 = document.createElement('h2'); h2.textContent = (li + 1) + '. ' + l.name; list.append(h2); var ol = document.createElement('ol');
+    l.gardens.forEach(function (g) { var li2 = document.createElement('li'); li2.dataset.garden = g.id; if (g.id === now) li2.className = 'now';
+      li2.innerHTML = '<a href="ogrod.html?garden=' + g.id + '">' + g.name + '</a>' + (ready[g.id] ? ' <button type="button" data-from="' + g.id + '">▶ stąd</button>' : ' <span class="wip">w budowie</span>'); ol.append(li2); }); list.append(ol); }); }
+  ORDER.forEach(function (g, i) { var o = document.createElement('option'); o.value = i; o.textContent = g.land + ' · ' + (g.gi + 1) + '. ' + g.name; start.append(o); });
+  renderList(null);
+  var view = new URLSearchParams(location.search).get('view') === 'phone' ? 'phone' : 'wide', fast = true, run = 0;
+  var fa = document.getElementById('fa'), fb = document.getElementById('fb'), stage = document.getElementById('stage');
+  function setView(v) { view = v; stage.classList.toggle('phone', v === 'phone'); stage.style.aspectRatio = v === 'phone' ? '393/852' : ''; document.getElementById('b-wide').setAttribute('aria-pressed', v === 'wide'); document.getElementById('b-phone').setAttribute('aria-pressed', v === 'phone'); }
+  setView(view);
+  var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  function load(fr, id) { return new Promise(function (res) { fr.onload = function () { var w = fr.contentWindow, n = 0; (function wait() { if (w.document.documentElement.getAttribute('data-prototype-ready') === 'true' && w.__ogPlay) res(true); else if (++n > 300) res(false); else setTimeout(wait, 50); })(); };
+    fr.src = 'ogrod.html?garden=' + id + '&embed=1&view=' + view; }); }
+  function showNote(t, s) { note.innerHTML = t + (s ? '<small>' + s + '</small>' : ''); note.classList.add('on'); }
+  async function journey(from) {
+    var id = ++run; await checkReady(); var rate = function () { return fast ? 3 : 1; }, cur = fa, nxt = fb, preloaded = null;
+    for (var i = from; i < ORDER.length; i++) { var g = ORDER[i]; if (id !== run) return; renderList(g.id); start.value = i;
+      if (!ready[g.id]) { status.textContent = g.land + ' · ' + g.name + ' — w budowie, pomijam'; showNote('„' + g.name + '” — ogród w budowie', 'podróż idzie dalej'); await sleep(2400 / rate()); note.classList.remove('on'); continue; }
+      if (preloaded !== g.id) { status.textContent = 'Ładuję „' + g.name + '”…'; await load(cur, g.id); }
+      if (id !== run) return; cur.classList.add('on'); nxt.classList.remove('on'); note.classList.remove('on');
+      var w = cur.contentWindow, steps = w.__ogSteps || 6; preloaded = null;
+      for (var k = 1; k <= steps; k++) { if (id !== run) return;
+        status.textContent = g.land + ' · ogród ' + (g.gi + 1) + ' „' + g.name + '” · przejście ' + k + ' z ' + steps + (k === steps ? (g.gi === 3 && g.li < 3 ? ' (zmiana krainy)' : g.li === 3 && g.gi === 3 ? ' (koniec podróży)' : ' (droga do następnego ogrodu)') : '');
+        if (k === steps) { var nx = ORDER.slice(i + 1).find(function (o) { return ready[o.id]; }); if (nx && ORDER.indexOf(nx) === i + 1) { preloaded = nx.id; load(nxt, nx.id); } }
+        await w.__ogPlay(k, rate()); if (id !== run) return; if (k < steps) await sleep(500 / rate()); }
+      var t = cur; cur = nxt; nxt = t; if (preloaded) { var tries = 0; while (!(cur.contentWindow && cur.contentWindow.__ogPlay) && tries++ < 200) await sleep(50); }
+    }
+    status.textContent = 'Podróż zakończona.'; renderList(null);
+  }
+  document.getElementById('b-wide').onclick = function () { run++; setView('wide'); };
+  document.getElementById('b-phone').onclick = function () { run++; setView('phone'); };
+  document.getElementById('b-fast').onclick = function () { fast = !fast; this.setAttribute('aria-pressed', fast); };
+  document.getElementById('b-play').onclick = function () { journey(+start.value); };
+  document.getElementById('b-stop').onclick = function () { run++; status.textContent = 'Zatrzymano.'; };
+  list.onclick = function (e) { var f = e.target.getAttribute && e.target.getAttribute('data-from'); if (f) { start.value = ORDER.findIndex(function (o) { return o.id === f; }); journey(+start.value); } };
+  /* podgląd startu: pierwszy gotowy ogród */
+  var first = ORDER.find(function (o) { return ready[o.id]; }); if (first) { await load(fa, first.id); fa.classList.add('on'); }
+  window.__pdJourney = journey; window.__pdOrder = ORDER; window.__pdReady = ready;
+  document.documentElement.setAttribute('data-prototype-ready', 'true');
+})();
+</script>
+</body>
+</html>

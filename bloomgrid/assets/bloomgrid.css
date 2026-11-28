@@ -1,0 +1,959 @@
+/* Bloomgrid r3 — style prototypu (index.html i catalog.html). Jeden jasny wygląd niezależnie od trybu ciemnego systemu (Q32, Q101).
+   r3: grafika rastrowa z generatora (assets/img/*.webp, pochodzenie w assets/generated/*.json i assets/img/derived.json).
+   Układ (położenia i rozmiary) bez zmian względem r2; zmienia się tylko wygląd (Q96, Q102). */
+:root{
+  color-scheme:light;
+  --font:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --ink:#2A1C10; --ink-2:#5A4630; --paper:#FFF6E2; --card:#FFFFFF; --line:#DCD6C2;
+  --plaque:rgba(255,246,226,.92);
+  --green:#2E6B3A; --green-d:#123F14; --green-l:#E3F0D8;
+  --soil:#5E321B; --empty:#2F140B;
+  /* Lico klocka (mediana obrazu, do pomiarów i okazów): */
+  --c-poppy:#D44624; --c-sun:#F4BB3D; --c-leaf:#22A663; --c-drop:#3C74C3; --c-berry:#E1339C;
+  --hl:#FFF1B8; --line-dark:#1A1008; --danger:#7A1E0E; --focus:#1F5FBF;
+}
+*{box-sizing:border-box}
+.bg-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* Strona podglądu i capture */
+body.bg-page{margin:0;background:#E4E2DA;font-family:var(--font);color:var(--ink)}
+body.bg-capture{margin:0;background:#fff;overflow:hidden}
+.bg-preview{display:flex;flex-direction:column;align-items:center;padding:16px}
+.bg-stage-box{position:relative;flex:none;box-shadow:0 8px 30px rgba(40,34,20,.2);border-radius:6px;overflow:hidden}
+.bg-stage{transform-origin:0 0;position:absolute;left:0;top:0}
+.bg-toast{position:fixed;left:50%;transform:translateX(-50%);z-index:51;max-width:calc(100% - 32px);padding:8px 14px;border-radius:10px;background:#16171A;color:#fff;font:13px/1.35 var(--mono);box-shadow:0 6px 20px rgba(0,0,0,.25);text-align:center}
+.bg-toast:empty{display:none}
+.bg-error{margin:24px;padding:16px 18px;border:2px solid #B4321E;border-radius:8px;background:#FFF1EE;color:#7A2414;font:15px/1.4 var(--mono)}
+
+/* Powierzchnia robocza = cały ekran targetu */
+.bg-surface{position:relative;overflow:hidden;font-family:var(--font);color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+  background:#24301F center bottom / cover no-repeat;}
+/* Tło sceny (Q104): jedno z trzech; kadr pionowy 9:16 dla powierzchni wyższej niż szeroka, poziomy 16:9 dla pozostałych.
+   Obraz pokrywa całą powierzchnię (cover), zakotwiczony u dołu (trawa), nadmiar przycięty od góry albo po bokach. Tło nie przewija się z ekranem. */
+.bg-surface.is-portrait[data-background=blossom-wall]{background-image:url(img/bg-blossom-wall-phone.webp)}
+.bg-surface.is-portrait[data-background=garden-dusk]{background-image:url(img/bg-garden-dusk-phone.webp)}
+.bg-surface.is-portrait[data-background=hedge]{background-image:url(img/bg-hedge-phone.webp)}
+.bg-surface.is-landscape[data-background=blossom-wall]{background-image:url(img/bg-blossom-wall-desktop.webp)}
+.bg-surface.is-landscape[data-background=garden-dusk]{background-image:url(img/bg-garden-dusk-desktop.webp)}
+.bg-surface.is-landscape[data-background=hedge]{background-image:url(img/bg-hedge-desktop.webp)}
+/* r8: motywy kręgu poziomów r6–r7 (Łąka o świcie, Staw z liliami, Noc świetlików) usunięte — gra klasyczna ma tło ogrodu (component.garden-backdrop). */
+/* Przenikanie tła przy awansie: stare tło na warstwie pod ekranem gasnie. */
+.bg-bgfade{position:absolute;inset:0;z-index:0;pointer-events:none;background-repeat:no-repeat}
+.fx-bgfade{animation:fx-bgfade linear forwards}
+@keyframes fx-bgfade{from{opacity:1}to{opacity:0}}
+/* Tabliczka pod tekstem na tle sceny (nagłówek, wynik, punkty ruchu, znak): nie zmienia układu (pseudo-element poza przepływem). */
+.bg-score,.bg-mode,.bg-points,.bg-wordmark,.bg-level{position:relative;isolation:isolate}
+.bg-score::before,.bg-mode::before,.bg-points::before,.bg-wordmark::before,.bg-level::before{content:"";position:absolute;inset:-4px -12px;z-index:-1;border-radius:14px;background:var(--plaque);box-shadow:0 2px 0 rgba(90,60,30,.25),0 6px 16px rgba(20,12,4,.25)}
+.bg-wordmark::before{inset:-10px -14px;border-radius:20px}
+/* mac-wide: wynik zajmuje całą kolumnę (380 px), więc tabliczka leży pod cyframi i sięga w górę pod etykietę. */
+/* Tabliczka należy do kontekstu .bg-score (izolowanego), więc leży pod etykietą i cyframi, nie nad etykietą. */
+.bg-wide .bg-score[data-variant=score]::before{display:none}
+.bg-wide .bg-score[data-variant=score] .bg-score-value{position:relative}
+.bg-wide .bg-score[data-variant=score] .bg-score-value::before{content:"";position:absolute;inset:-21px -14px -4px -12px;z-index:-1;border-radius:14px;background:var(--plaque);box-shadow:0 2px 0 rgba(90,60,30,.25),0 6px 16px rgba(20,12,4,.25)}
+/* Reguła układu (r2): przewijany obszar na całą powierzchnię; ekran telefonu to kolumna do 440 px wyśrodkowana,
+   o wysokości co najmniej 800 px (niższe okno, np. telefon w poziomie, przewija stronę). Tło zostaje na całej szerokości. */
+.bg-scroll{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto}
+.bg-screen{position:relative;display:flex;flex-direction:column;width:100%;min-height:100%;margin:0 auto}
+/* r6 (Q177–Q181): ekran ma wysokość okna (w aplikacji 100dvh), bez dawnej reguły „co najmniej 800 px”. Odstępy liczy BG.fitHeight
+   (zmienne na powierzchni); --min-h to wysokość układu z polem planszy 32 px — dopiero niższe okno (poniżej 375×548) przewija ekran. */
+.bg-phone .bg-screen{max-width:440px;min-height:max(100%,var(--min-h,0px));padding:var(--pad-t,59px) var(--pad-x,16px) var(--pad-b,34px)}
+.bg-wide .bg-screen{padding:32px 40px}
+
+/* component.board */
+/* Rama: drewniana skrzynia z obrazu (border-image). Ramka rysowana jest od --pad + --frame-out na zewnątrz (border-image-outset),
+   więc pola, odstępy i rozmiar planszy są jak w r2; rama wychodzi poza planszę o --frame-out (telefony 8 px, mac-wide 10 px). */
+.bg-board{--frame-out:8px;position:relative;flex:none;padding:var(--pad);border-radius:calc(var(--pad) * 2.2);background:none;
+  border:0 solid transparent;border-image:url(img/board-frame.webp) 22 / calc(var(--pad) + var(--frame-out)) / var(--frame-out) stretch;
+  border-image-repeat:stretch;filter:drop-shadow(0 10px 14px rgba(20,10,2,.45));touch-action:none}
+/* r4: ramy z fakturą wracają do stretch. W r3 `round` powtarzał środek boku kilka razy, a złącza powtórzeń (urwane słoje,
+   ząbki) były widoczne jako drobne kreski na środku boków ramy i karty — te same „kreski”, które Tomasz widział przy slotach. */
+.bg-wide .bg-board{--frame-out:10px}
+/* Wyzwanie dnia (Q108): złota listwa na środku ramy i złote słońca w narożnikach. Leżą tylko na ramie
+   (od −frame-out do 0 px od krawędzi planszy); pierwsze pole zaczyna się 9 / 12 px od krawędzi. */
+[data-game-mode=daily] .bg-board{--cap:22px}
+.bg-wide[data-game-mode=daily] .bg-board{--cap:30px}
+[data-game-mode=daily] .bg-board::before{content:"";position:absolute;inset:-3px;z-index:1;pointer-events:none;border:2px solid #F7C948;border-radius:calc(var(--pad) * 2.4);box-shadow:0 0 0 1px rgba(74,40,6,.85),inset 0 0 0 1px rgba(74,40,6,.85)}
+[data-game-mode=daily] .bg-board::after{content:"";position:absolute;inset:calc(-2px - var(--cap) / 2);z-index:2;pointer-events:none;
+  background:url(img/daily-sun-cap.webp) left top / var(--cap) var(--cap) no-repeat,url(img/daily-sun-cap.webp) right top / var(--cap) var(--cap) no-repeat,
+    url(img/daily-sun-cap.webp) left bottom / var(--cap) var(--cap) no-repeat,url(img/daily-sun-cap.webp) right bottom / var(--cap) var(--cap) no-repeat}
+.bg-grid{display:grid;grid-template-columns:repeat(8,var(--cell));grid-auto-rows:var(--cell);gap:var(--gap);padding:var(--gap);border-radius:calc(var(--pad) * 1.4);background:var(--soil);box-shadow:inset 0 3px 8px rgba(0,0,0,.45)}
+.bg-badges{position:absolute;inset:0;pointer-events:none}
+
+/* component.board-cell (także pola klocka) */
+/* Puste pole: wgłębienie w ziemi z obrazu, przyciemnione do 62% (warstwa 38% czerni), żeby każde lico klocka miało ≥ 3:1 (Q99). */
+.bg-cell{position:relative;width:var(--cell);height:var(--cell);border-radius:20%;background:linear-gradient(rgba(0,0,0,.38),rgba(0,0,0,.38)),url(img/cell-empty.webp) center/100% 100%}
+/* Pole zajęte: kafel z kwiatem (obraz), symbol koloru jest częścią obrazu (R-1.9, Q103). Narożniki kafla są przezroczyste. */
+.bg-cell[data-variant=filled]{background:var(--tile) center/100% 100% no-repeat;border-radius:0}
+.bg-cell[data-color=poppy]{--c:var(--c-poppy);--tile:url(img/tile-poppy.webp)}
+.bg-cell[data-color=sun]{--c:var(--c-sun);--tile:url(img/tile-sun.webp)}
+.bg-cell[data-color=leaf]{--c:var(--c-leaf);--tile:url(img/tile-leaf.webp)}
+.bg-cell[data-color=drop]{--c:var(--c-drop);--tile:url(img/tile-drop.webp)}
+.bg-cell[data-color=berry]{--c:var(--c-berry);--tile:url(img/tile-berry.webp)}
+/* Podgląd położenia (R-1.4): kafel przykryty 45% koloru pustego pola, biały obrys 2 px (znak poza kolorem). */
+.bg-cell[data-preview=place]{background:linear-gradient(rgba(47,20,11,.45),rgba(47,20,11,.45)),var(--tile) center/100% 100% no-repeat,linear-gradient(var(--empty),var(--empty));box-shadow:inset 0 0 0 2px #fff,0 0 8px rgba(255,255,255,.4)}
+/* Linia do wyczyszczenia: jasna zasłona i podwójny obrys ciągły (jasny 2 px + ciemny 1 px) — widoczny na każdym kolorze. */
+.bg-cell[data-line=clear]::before,.bg-cell[data-line=bonus]::before{content:"";position:absolute;inset:0;border-radius:20%;z-index:1}
+.bg-cell[data-line=clear]::before{background:rgba(255,241,184,.22);box-shadow:inset 0 0 0 2px var(--hl),inset 0 0 0 3px var(--line-dark)}
+/* Linia ×2: ukośne paski i obrys przerywany (jasne kreski 2 px na ciemnym pasie 4 px) + plakietka „×2” poza polami. */
+.bg-cell[data-line=bonus]::before{background:repeating-linear-gradient(135deg,rgba(255,255,255,.5) 0 3px,rgba(255,255,255,0) 3px 7px);box-shadow:inset 0 0 0 4px rgba(26,16,8,.85);outline:2px dashed var(--hl);outline-offset:-3px}
+.bg-cell[data-clearing=true]{background:linear-gradient(rgba(255,248,224,.75),rgba(255,248,224,.75)),var(--tile) center/100% 100% no-repeat;border-radius:20%;box-shadow:0 0 0 2px var(--hl);transform:scale(.86)}
+/* r5: klatka czyszczenia w stanach capture jest statyczna; na żywo rozkwit gra na warstwie efektów (.bg-fx). */
+
+/* znacznik linii ×2 (część component.board-cell, wariant bonus) */
+/* Plakietka „×2” leży poza polami (Q59): przy prawej krawędzi ramki na wysokości rzędu albo nad górną krawędzią ramki nad kolumną. */
+.bg-badge{position:absolute;display:inline-flex;align-items:center;justify-content:center;width:22px;height:18px;padding:0;border-radius:999px;background:url(img/badge-coin.webp) center/100% 100% no-repeat;color:#3A2405;border:0;font:900 11px/1 var(--font);letter-spacing:-.02em;white-space:nowrap;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45));z-index:3}
+.bg-badge.is-row{transform:translate(0,-50%)}
+.bg-badge.is-col{transform:translate(-50%,-100%)}
+.bg-badge svg{display:block}
+
+/* component.piece */
+.bg-piece{position:relative;display:grid;grid-template-columns:repeat(var(--w),var(--cell));grid-auto-rows:var(--cell);gap:var(--gap);touch-action:none;cursor:grab}
+.bg-piece .bg-cell.is-gap{background:transparent;box-shadow:none}
+/* Mały rozmiar (klocki w trójce, pole 15–20 px; Q102 warunek 1): uproszczony kafel — jeden duży kwiat z grubym konturem.
+   Przeciągany klocek i plansza mają pole ≥ 36 px i używają pełnego kafla. */
+.bg-slot .bg-cell[data-variant=filled],.bg-small-tiles .bg-cell[data-variant=filled]{background-image:var(--tile-s)}
+.bg-cell[data-color=poppy]{--tile-s:url(img/tile-poppy-s.webp)}
+.bg-cell[data-color=sun]{--tile-s:url(img/tile-sun-s.webp)}
+.bg-cell[data-color=leaf]{--tile-s:url(img/tile-leaf-s.webp)}
+.bg-cell[data-color=drop]{--tile-s:url(img/tile-drop-s.webp)}
+.bg-cell[data-color=berry]{--tile-s:url(img/tile-berry-s.webp)}.bg-piece[data-variant=lifted]{opacity:.22}
+.bg-piece[data-variant=dragging]{position:absolute;z-index:60;pointer-events:none;cursor:grabbing;filter:drop-shadow(0 10px 12px rgba(40,24,10,.32))}
+.bg-piece[data-variant=static]{cursor:default}
+@media (hover:hover){.bg-piece[data-variant=tray]:hover{filter:brightness(1.06) drop-shadow(0 4px 6px rgba(40,24,10,.25))}}
+
+/* component.piece-tray */
+.bg-tray{display:grid;grid-template-columns:repeat(3,var(--slot-w,minmax(0,1fr)));justify-content:space-between;gap:var(--tray-gap,12px);width:100%}
+/* r4: slot to jeden obraz rozciągnięty na cały slot (bez 9-slice). W r3 border-image (slice 40 → 20 px) przy ułamkowych
+   szerokościach slotów (np. 112,33 / 118,67 px) i DPR > 1 dawał szwy na granicach wycinków: różne kreski i ramki w każdym slocie. */
+.bg-slot{position:relative;display:flex;align-items:center;justify-content:center;height:var(--slot-h);border-radius:18px;background:url(img/slot.webp) center / 100% 100% no-repeat;border:0;filter:drop-shadow(0 4px 8px rgba(20,12,4,.35))}
+.bg-slot[data-variant=empty]{opacity:.62}.bg-slot[data-variant=empty]::after{content:"";width:22%;aspect-ratio:1;border-radius:30%;border:2px dashed rgba(42,28,16,.35)}
+
+/* component.score-display */
+.bg-score{display:flex;flex-direction:column;align-items:center;gap:0}
+.bg-score-label{font-size:13px;font-weight:700;color:var(--ink-2);letter-spacing:.02em}
+.bg-score-value{font-weight:800;font-size:var(--score-fs,40px);line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.bg-score[data-variant=record]{align-items:center}
+.bg-score[data-variant=record] .bg-score-value{font-size:var(--record-fs,17px);display:inline-flex;align-items:center;gap:5px}
+.bg-score[data-variant=record] .bg-score-label{font-size:12px}
+
+/* component.combo-badge */
+/* Miodowa plakietka z kiełkiem (obraz); kiełek jest w lewym kapslu obrazu, ikona w DOM zostaje niewidoczna i zachowuje miejsce. */
+/* r7: component.combo-badge — „Podlewanie”: kremowa pigułka z rośliną w doniczce (SVG, wystaje nad pigułkę), „×c” i trzy krople zapasu.
+   Roślina rośnie z umiarem: wysokość 34 / 36 / 38 / 40 / 42 px (stopnie 1–5); pigułka 30 px; całość w pasku 36 px (rama planszy niżej). */
+.bg-combo{position:relative;display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 10px 0 46px;border-radius:999px;color:#3A2405;font-weight:900;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap;
+  background:linear-gradient(180deg,#FFF8E6 0%,#FBE6B8 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -2px 0 rgba(150,90,20,.25),0 0 0 2px #8A5A1E,0 4px 8px rgba(20,12,4,.35)}
+.bg-plant{position:absolute;left:0;bottom:-2px;width:44px;height:48px;transform-origin:50% 100%;pointer-events:none}
+/* r7: obraz z generatora 88×96 (2×); ramka stała, roślina rośnie w obrazie (doniczka tej samej szerokości we wszystkich stopniach). */
+.bg-plant img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;-webkit-user-drag:none;user-select:none}
+.bg-combo[data-stage="5"]{box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -2px 0 rgba(150,90,20,.25),0 0 0 2px #B07A12,0 0 12px 2px rgba(255,210,74,.75),0 4px 8px rgba(20,12,4,.35)}
+.bg-drops{display:inline-flex;gap:1px;align-items:center}
+.bg-drop{display:inline-flex;width:10px;height:13px}
+.bg-drop svg{width:100%;height:100%}
+/* r7.3 (Q358): bez więdnięcia i obrazu zwiędłej rośliny (usunięte). */
+.bg-wide .bg-combo{height:34px;font-size:19px;padding-left:52px}
+.bg-wide .bg-plant{width:50px;height:56px}
+.fx-grow .bg-plant{animation:fx-grow .3s ease-out}
+.fx-grow{animation:fx-grow-glow .3s ease-out}
+@keyframes fx-grow{0%{transform:translateY(0) scale(.85)}45%{transform:translateY(-6px) scale(1.15)}100%{transform:translateY(0) scale(1)}}
+@keyframes fx-grow-glow{0%{filter:none}40%{filter:drop-shadow(0 0 8px rgba(255,220,90,.95))}100%{filter:none}}
+
+/* component.move-points */
+.bg-points{display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--green-d)}
+.bg-points-total{font-weight:800;font-size:22px}
+.bg-points-notes{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 8px;font-size:12.5px;font-weight:700;color:var(--ink-2)}
+.bg-points-note{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+/* r5: na telefonach suma i dopiski w jednym wierszu (w r4 dopisek pod sumą wychodził poza pasek 44 px pod ramę planszy). */
+.bg-phone .bg-points{flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:flex-end;column-gap:8px;max-width:100%}
+.bg-phone .bg-points-notes{flex-wrap:nowrap}/* r5: zawartość paska wyśrodkowana w górnych 36 px (dolne 8 px zajmuje rama planszy wysunięta w górę), więc tabliczka punktów i seria nie wchodzą na ramę. */
+.bg-phone .bg-strip{padding-bottom:8px}
+
+/* component.icon-button */
+/* Kremowy przycisk z domkiem (obraz zawiera ikonę domu); ikona SVG w DOM zostaje niewidoczna (nazwa dostępna bez zmian). */
+.bg-icon-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border-radius:14px;border:0;background:url(img/icon-home.webp) center/100% 100% no-repeat;color:var(--ink);cursor:pointer;filter:drop-shadow(0 3px 4px rgba(20,12,4,.35))}
+.bg-icon-btn svg{visibility:hidden}
+.bg-icon-btn:hover,.bg-icon-btn[data-demo=hover]{filter:brightness(1.06) drop-shadow(0 3px 4px rgba(20,12,4,.35))}
+.bg-icon-btn:active,.bg-icon-btn[data-demo=pressed]{transform:translateY(1px);filter:brightness(.95)}
+
+/* component.mode-label */
+.bg-mode{display:flex;flex-direction:column;align-items:center;text-align:center;font-weight:800;font-size:16px;line-height:1.15;min-width:0}
+.bg-mode-sub{font-weight:700;font-size:12.5px;color:var(--ink-2)}
+/* component.level-label (r6): środek nagłówka gry klasycznej, ta sama budowa co nazwa trybu wyzwania (dwa wiersze), na kremowej tabliczce. */
+.bg-level{display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.15;min-width:0;text-wrap:balance}
+.bg-level-num{font-weight:800;font-size:16px;color:var(--ink)}
+.bg-level-name{font-weight:700;font-size:12.5px;color:var(--ink-2);white-space:nowrap}
+.bg-wide .bg-level-num{font-size:18px}
+.bg-wide .bg-level-name{font-size:14px}
+/* Wariant daily (Q108): śliwkowa wstęga ze złotymi lamówkami zamiast tabliczki; tekst kremowy, data złota.
+   Wstęga wystaje 5 px w górę, 16 px w dół (dolna lamówka pod datą, nie przez nią) i 22 px w bok (telefony 11 px, żeby na
+   mobile-compact nie zachodziła na tabliczkę rekordu) — bez wpływu na układ. */
+.bg-mode[data-variant=daily]{color:#FFF6E2;text-shadow:0 1px 0 rgba(40,6,24,.6)}
+.bg-mode[data-variant=daily] .bg-mode-sub{color:#FFD978}
+.bg-phone .bg-mode[data-variant=daily]::before{left:-9px;right:-9px}
+.bg-mode[data-variant=daily]::before{inset:-5px -22px -16px;border-radius:0;background:url(img/daily-ribbon.webp) center / 100% 100% no-repeat;box-shadow:none;filter:drop-shadow(0 3px 4px rgba(20,6,14,.4))}
+/* Q107: w grze klasycznej środek nagłówka jest pusty — rekord zostaje w prawej kolumnie siatki. */
+.bg-game-head > .bg-score[data-variant=record]{grid-column:3}
+
+/* component.menu-button */
+.bg-menu-btn{display:flex;align-items:center;gap:10px;width:100%;min-height:68px;padding:12px 18px;border-radius:20px;border:2px solid transparent;font:inherit;text-align:center;cursor:pointer}
+/* Przyciski z obrazów (pigułki: zielona główna, kremowa drugorzędna, kremowa z ceglaną obwódką ostrzegawcza), rozciągane border-image. */
+.bg-menu-btn,.bg-btn{border-image-slice:38 38 38 38 fill;border-image-repeat:stretch;filter:drop-shadow(0 4px 6px rgba(20,12,4,.35))}
+.bg-menu-btn{border-image-width:50% 34px}
+.bg-btn{border-image-width:50% 26px}
+.bg-menu-btn[data-variant=primary],.bg-btn[data-variant=primary]{border-image-source:url(img/btn-primary.webp)}
+.bg-menu-btn[data-variant=secondary],.bg-btn[data-variant=secondary]{border-image-source:url(img/btn-secondary.webp)}
+.bg-btn[data-variant=danger]{border-image-source:url(img/btn-danger.webp)}
+.bg-menu-btn[data-variant=primary]{background:none;color:var(--green-d)}
+.bg-menu-btn[data-variant=secondary]{background:none;color:var(--ink)}
+.bg-menu-btn-ic{flex:none;display:flex;width:36px;height:36px;align-items:center;justify-content:center;border-radius:12px;background:rgba(255,255,255,.4)}
+.bg-menu-btn[data-variant=secondary] .bg-menu-btn-ic{background:rgba(46,107,58,.14);color:var(--green)}
+/* r4 (Q111, Q115): ikona przy lewej krawędzi, blok tekstu wyśrodkowany w całym przycisku — prawy margines bloku równy ikonie z odstępem (36 + 10 px). */
+.bg-menu-btn-text{display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;min-width:0;margin-right:46px;text-align:center}
+.bg-menu-btn-label{font-weight:800;font-size:19px;line-height:1.15}
+/* r4 (Q115): wiersz informacji 15 px (był 14 px z przezroczystością .88), pełne krycie. */
+.bg-menu-btn-meta{font-weight:600;font-size:15px;line-height:1.25;font-variant-numeric:tabular-nums}
+.bg-menu-btn:hover,.bg-menu-btn[data-demo=hover],.bg-btn:hover,.bg-btn[data-demo=hover]{filter:brightness(1.05) drop-shadow(0 5px 7px rgba(20,12,4,.35))}
+.bg-menu-btn:active,.bg-menu-btn[data-demo=pressed]{transform:translateY(3px);filter:brightness(.96) drop-shadow(0 1px 2px rgba(20,12,4,.35))}
+
+/* component.button */
+.bg-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:10px 20px;border-radius:16px;border-width:2px;border-style:solid;border-color:transparent;font:800 17px/1.2 var(--font);cursor:pointer;text-align:center}
+.bg-btn[data-variant=primary]{background:none;color:var(--green-d)}
+.bg-btn[data-variant=secondary]{background:none;color:var(--ink)}
+.bg-btn[data-variant=danger]{background:none;color:var(--danger)}
+.bg-btn:active,.bg-btn[data-demo=pressed]{transform:translateY(2px)}
+
+:is(.bg-btn,.bg-menu-btn,.bg-icon-btn):focus-visible,:is(.bg-btn,.bg-menu-btn,.bg-icon-btn)[data-demo=focus]{outline:3px solid var(--focus);outline-offset:3px}
+
+/* component.wordmark */
+.bg-wordmark{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.bg-wordmark-row{display:flex;align-items:center;gap:10px}
+.bg-wordmark-row img{display:block;width:var(--mark,44px);height:var(--mark,44px)}
+.bg-wordmark-name{font-weight:900;font-size:var(--wm-fs,34px);letter-spacing:-.015em;line-height:1;color:var(--ink)}
+.bg-wordmark-tag{font-weight:600;font-size:15px;color:var(--ink-2)}
+
+/* component.dialog i component.game-over-panel */
+.bg-scrim{position:absolute;inset:0;z-index:40;display:flex;align-items:safe center;justify-content:center;padding:16px;overflow-y:auto;background:rgba(28,22,14,.46)}
+.bg-card{width:min(100%,380px);padding:24px 22px 22px;border-radius:24px;background:none;border:0 solid transparent;border-image:url(img/card.webp) 40 fill / 28px stretch;filter:drop-shadow(0 18px 30px rgba(28,20,10,.45));display:flex;flex-direction:column;gap:14px}
+/* Wyzwanie dnia (Q108): dialog wyjścia i panel końca na karcie ze złotą listwą i słońcami w narożnikach. */
+[data-game-mode=daily] .bg-card{border-image:url(img/daily-card.webp) 42 fill / 22px / 6px stretch}
+/* r4 (Q111): tekst kart wyśrodkowany w poziomie, także wielowierszowy; wiersze wyrównane długością (text-wrap: balance). */
+.bg-card{text-align:center;text-wrap:balance}
+.bg-menu-btn-text,.bg-alert-text,.bg-daily-info{text-wrap:balance}
+.bg-card h2{margin:0;font-size:23px;font-weight:800;line-height:1.2}
+.bg-card p{margin:0;font-size:16px;line-height:1.4;color:var(--ink-2)}
+.bg-actions{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.bg-actions .bg-btn{width:100%}
+.bg-over{align-items:center;text-align:center;gap:10px}
+.bg-over-title{font-size:15px !important;font-weight:800;color:var(--ink-2);letter-spacing:.03em}
+.bg-over-score{font-size:54px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.bg-over-record{font-size:16px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.bg-newrec{display:inline-flex;align-items:center;gap:6px;padding:5px 12px 5px 9px;border-radius:999px;background:#FFF0B8;border:2px solid #C9A21A;color:#5A4300;font-weight:800;font-size:15px}
+.bg-daily-info{display:flex;align-items:flex-start;justify-content:center;gap:8px;padding:10px 40px 10px 12px;border-radius:14px;background:var(--green-l);color:var(--green-d);font-weight:700;font-size:14.5px;line-height:1.35;text-align:center}
+.bg-daily-info svg{flex:none;margin-top:1px}
+.bg-wide .bg-card{width:min(100%,460px)}
+.bg-btn{white-space:nowrap}
+.bg-wide .bg-actions,.bg-card.is-row .bg-actions{flex-direction:row}
+.bg-wide .bg-actions .bg-btn,.bg-card.is-row .bg-actions .bg-btn{flex:1}
+
+/* component.alert */
+.bg-alert{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;border-radius:16px;font-weight:700;font-size:15px;line-height:1.3;text-align:center}
+.bg-alert-ic{flex:none;display:flex}
+.bg-alert-text{flex:1;min-width:0;text-align:center}
+.bg-alert .bg-btn{flex:none;min-height:44px;padding:8px 14px;font-size:15px;border-radius:12px}
+.bg-alert[data-variant=save-error],.bg-alert[data-variant=read-error]{background:#FFF1E4;color:#7A3410;box-shadow:inset 0 0 0 2px #E2A47A}
+.bg-alert[data-variant=crash]{background:#5E1E10;color:#fff;box-shadow:0 8px 24px rgba(40,10,0,.35)}
+.bg-btn[data-variant=light]{background:#fff;color:#5E1E10}
+.bg-btn[data-variant=light]:hover,.bg-btn[data-variant=light][data-demo=hover]{background:#FFE9E0}
+.bg-crash{position:absolute;inset:0;z-index:45;background:rgba(28,22,14,.42)}
+.bg-phone .bg-crash .bg-alert{position:absolute;left:50%;top:var(--pad-t,59px);width:calc(min(100%,440px) - 32px);transform:translateX(-50%)}
+.bg-wide .bg-crash .bg-alert{position:absolute;left:50%;top:32px;width:560px;transform:translateX(-50%)}
+.bg-phone .bg-save-wrap{width:100%;margin-top:12px}
+.bg-wide .bg-save-wrap{width:100%}
+
+/* screen.home */
+.bg-home{align-items:center}
+.bg-home-top{display:flex;flex-direction:column;align-items:center;gap:18px;margin-top:24px;width:100%}
+.bg-home-actions{display:flex;flex-direction:column;gap:12px;width:100%;margin-top:auto}
+.bg-wide .bg-home-top{margin-top:40px;gap:24px}
+.bg-wide .bg-home-actions{width:400px;margin:auto 0}
+.bg-home-mid{display:flex;flex-direction:column;justify-content:center;align-items:center;flex:1;width:100%}
+.bg-over .bg-actions{align-self:stretch}
+
+/* screen.game — układ */
+.bg-game-head{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;min-height:48px}
+.bg-game-head > :first-child{justify-self:start}
+.bg-game-head > :last-child{justify-self:end}
+/* r7: lewa grupa zawsze w pierwszej kolumnie przy lewej krawędzi, także gdy jest jedynym dzieckiem (telefon bez rekordu, np. nowy dzień wyzwania). */
+.bg-game-head > .bg-head-left{grid-column:1;justify-self:start}
+.bg-strip{display:flex;align-items:center;justify-content:space-between;gap:8px;height:var(--strip-h,44px)}
+.bg-phone .bg-game-main{display:flex;flex-direction:column;align-items:center;flex:1;min-height:0}
+.bg-phone .bg-score-wrap{margin-top:var(--score-gap,8px)}
+/* r6 (Q188): opakowanie wyniku jest miejscem plakietki awansu (środek plakietki = środek wyniku). */
+.bg-score-wrap{position:relative}
+.bg-phone .bg-strip{width:var(--board-w);margin-top:2px}
+.bg-phone .bg-play{margin:auto 0;display:flex;flex-direction:column;align-items:center;width:100%}
+.bg-phone .bg-tray-wrap{width:100%;margin-top:var(--tray-gap,16px)}
+
+/* r6 (Q199): niskie okno w pionie — seria i punkty ruchu w wierszu wyniku (po lewej i prawej od wyniku), pasek znika z układu;
+   plansza 12 px pod wierszem (rama wystaje 8 px). Plakietka serii skrócona do ikony i „×c”. */
+.bg-surface[data-layout=phone-merged] .bg-play{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;column-gap:24px;width:var(--board-w)}
+.bg-surface[data-layout=phone-merged] .bg-play > .bg-score-wrap{grid-column:2;grid-row:1}
+.bg-surface[data-layout=phone-merged] .bg-play > .bg-strip{display:contents}
+.bg-surface[data-layout=phone-merged] .bg-strip-left{grid-column:1;grid-row:1;justify-self:start;min-width:0}
+.bg-surface[data-layout=phone-merged] .bg-strip-right{grid-column:3;grid-row:1;justify-self:end;min-width:0}
+.bg-surface[data-layout=phone-merged] .bg-play > .bg-board{grid-column:1 / -1;grid-row:2;justify-self:center;margin-top:12px}
+.bg-surface[data-layout=phone-merged] .bg-strip-right{max-width:100%}
+.bg-surface[data-layout=phone-merged] .bg-points{flex-direction:column;align-items:flex-end;text-align:right;max-width:100%}
+.bg-surface[data-layout=phone-merged] .bg-points-notes{flex-direction:column;align-items:flex-end;gap:0;flex-wrap:nowrap;max-width:100%}
+.bg-surface[data-layout=phone-merged] .bg-points-note{white-space:normal;justify-content:flex-end;text-align:right;line-height:1.1}
+/* r7: dłuższe dopiski („kolorowa rabata +500”) w wierszu wyniku w najwyżej 2 wierszach: wiersz wyniku 12 px szerszy z każdej strony niż plansza
+   (seria i punkty wchodzą w boczny margines planszy, nie poza treść), dopisek bez ikony, 11,5 px. */
+.bg-surface[data-layout=phone-merged] .bg-play{width:min(calc(var(--board-w) + 24px),100%);justify-items:stretch}
+.bg-surface[data-layout=phone-merged] .bg-points-note{font-size:11.5px}
+.bg-surface[data-layout=phone-merged] .bg-points-note > .bg-ic{display:none !important}
+
+/* r6 (Q180, Q200): telefon w poziomie — plansza po lewej, kolumna 380 px po prawej (nagłówek na górze kolumny). */
+.bg-land .bg-screen{max-width:none;padding:var(--pad-t) 16px var(--pad-b)}
+.bg-land .bg-game-main{display:grid;grid-template-columns:var(--board-w) var(--side-w);justify-content:center;align-content:center;align-items:center;column-gap:32px;flex:1}
+.bg-land .bg-side{display:flex;flex-direction:column;gap:8px;width:var(--side-w)}
+.bg-land .bg-game-head{width:100%}
+.bg-land .bg-score-wrap{margin-top:0;align-self:center}
+.bg-land .bg-strip{width:100%;margin-top:0;padding-bottom:0}
+.bg-land .bg-tray-wrap{margin-top:0}
+
+/* r6 (Q201): komunikat błędu zapisu na wierszu wyniku (niskie okno) — jeden wiersz: ikona, krótki tekst, „Spróbuj ponownie”. */
+.bg-save-wrap.is-over{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:var(--content-w,var(--board-w));z-index:8;margin:0}
+.bg-land .bg-save-wrap.is-over{width:var(--side-w)}
+.bg-alert.is-line{padding:5px 6px 5px 10px;gap:8px;white-space:nowrap}
+.bg-alert.is-line .bg-btn{min-height:44px;padding:6px 12px}
+.bg-alert.is-line .bg-alert-text{white-space:nowrap;overflow:hidden;text-overflow:clip}
+
+/* r6 (Q177): ekran startowy dopasowany do wysokości — najpierw odstępy, potem obrazek (ozdoba) się zmniejsza; w poziomie (Q202)
+   dwie kolumny: znak z obrazkiem po lewej, menu po prawej. */
+.bg-phone .bg-home{height:100%;min-height:0}
+.bg-phone .bg-home .bg-home-top{flex:0 1 auto;min-height:0;margin-top:min(24px,var(--pad-t,59px))}
+.bg-phone .bg-home .bg-home-actions{flex:none;margin-top:auto;padding-top:12px}
+.bg-land .bg-home{display:grid;grid-template-columns:1fr 1fr;align-items:center;column-gap:32px;max-width:900px}
+.bg-land .bg-home .bg-home-top{margin-top:0;height:100%;justify-content:center}
+.bg-land .bg-home .bg-home-actions{margin:0;padding-top:0}
+
+/* r6 (Q177): na niskich oknach panel końca i dialog mają mniejsze odstępy (karta mieści się w oknie bez przewijania). */
+.bg-surface[data-layout=landscape] .bg-card,.bg-surface[data-layout=phone-merged] .bg-card{padding:14px 18px 14px;gap:8px}
+.bg-surface[data-layout=landscape] .bg-scrim,.bg-surface[data-layout=phone-merged] .bg-scrim{padding:8px 16px}
+/* r4 (Q112): wspólna siatka mac-wide. Nagłówek ma szerokość planszy + odstępu + kolumny tacki (564 + 72 + 380 = 1016 px),
+   więc przycisk domu stoi na lewej krawędzi planszy, a rekord na prawej krawędzi kolumny tacki. */
+/* r6: siatka Q112 od szerokości planszy (laptop: plansza mniejsza od wysokości okna) — nagłówek = plansza + 72 + 380. */
+.bg-wide .bg-game-head{max-width:calc(var(--board-w,564px) + 452px);width:100%;margin:0 auto;min-height:56px}
+/* r4 (Q113): większy przycisk domu i rekord na mac-wide. */
+.bg-wide .bg-icon-btn{width:56px;height:56px;border-radius:18px}
+.bg-wide .bg-score[data-variant=record] .bg-score-label{font-size:14px}
+.bg-wide .bg-score[data-variant=record] .bg-score-value{font-size:22px}
+.bg-wide .bg-game-main{flex:1;display:grid;grid-template-columns:var(--board-w) 380px;justify-content:center;align-content:center;align-items:center;gap:72px}
+.bg-wide .bg-side{display:flex;flex-direction:column;gap:20px}
+/* r4 (Q112): wynik, seria i punkty ruchu jeden pod drugim na osi środkowego slotu tacki (środek kolumny 380 px).
+   Pasek ma stałą wysokość 96 px (seria 32 + odstęp 6 + punkty z dopiskami), więc kolumna nie skacze, gdy elementy znikają. */
+.bg-wide .bg-score{align-items:center}
+.bg-wide .bg-strip{flex-direction:column;justify-content:flex-start;align-items:center;gap:6px;height:96px}
+
+/* Pasek narzędzi podglądu (standard paczki) — narzędzie prototypu, nie UI produktu */
+.pt-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;flex-direction:column;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#141518;color:#fff;font:14px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 -4px 18px rgba(0,0,0,.2)}
+.pt-bar *{box-sizing:border-box}
+.pt-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-width:0}
+.pt-group{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0}
+.pt-label{color:#fff;font-weight:600}
+.pt-link{color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.pt-link:hover{color:#C9D6FF}
+.pt-link[aria-current=page]{text-decoration:none}
+.pt-select{font:inherit;color:#fff;background:#25272B;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:5px 8px;max-width:100%}
+.pt-btn{font:inherit;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.4);border-radius:8px;padding:5px 10px;cursor:pointer;line-height:1.2}
+.pt-btn:hover{background:rgba(255,255,255,.1)}
+.pt-btn:focus-visible,.pt-select:focus-visible,.pt-notes:focus-visible,.pt-link:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.pt-arrow{min-width:34px;font-size:18px;padding:2px 10px}
+.pt-count{font-variant-numeric:tabular-nums;min-width:4.5em}
+.pt-profile{font-variant-numeric:tabular-nums}
+.pt-profile[aria-pressed=true]{background:#fff;color:#141518;border-color:#fff;font-weight:700}
+.pt-row-notes{flex-wrap:nowrap}
+.pt-row-notes .pt-group{flex-wrap:nowrap;flex:none}
+.pt-notes{flex:1;min-width:0;font:inherit;color:#fff;background:#25272B;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:6px 8px;resize:vertical;min-height:34px}
+.pt-notes::placeholder{color:rgba(255,255,255,.55)}
+@media (max-width:640px){.pt-row-notes{flex-wrap:wrap}.pt-row-notes .pt-notes{flex-basis:100%}}
+
+/* ===== r5: przełącznik dźwięku, krok końca gry, oznaczenie klocków, animacje ===== */
+
+/* component.sound-toggle (Q143): okrągły kremowy przycisk z zieloną obwódką (pigułka z zestawu UI), głośnik w zieleni. */
+.bg-sound-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border-radius:50%;background:none;border:0 solid transparent;border-image:url(img/btn-secondary.webp) 38 fill / 22px stretch;color:var(--green-d);cursor:pointer;filter:drop-shadow(0 3px 4px rgba(20,12,4,.35))}
+.bg-sound-btn[data-variant=muted]{color:#5A4630}
+.bg-sound-btn:hover,.bg-sound-btn[data-demo=hover]{filter:brightness(1.05) drop-shadow(0 3px 4px rgba(20,12,4,.35))}
+.bg-sound-btn:active,.bg-sound-btn[data-demo=pressed]{transform:translateY(1px);filter:brightness(.95)}
+.bg-sound-btn:focus-visible,.bg-sound-btn[data-demo=focus]{outline:3px solid var(--focus);outline-offset:3px}
+.bg-wide .bg-sound-btn{width:56px;height:56px;border-image-width:28px}
+.bg-wide .bg-sound-btn svg{width:28px;height:28px}
+.bg-head-left{display:flex;align-items:center;gap:4px}
+.bg-wide .bg-head-left{gap:12px}
+/* r7: para przełączników „Muzyka” i „Efekty” — ten sam odstęp co w lewej grupie nagłówka. */
+.bg-sound-pair{display:flex;align-items:center;gap:4px}
+.bg-wide .bg-sound-pair{gap:12px}
+/* r7 (Q232): wiersz 24 px pod nagłówkiem na telefonach — etykieta poziomu albo wstęga wyzwania w jednej linii, bez zawijania;
+   gdy brak miejsca, nazwa ogrodu (albo data) skraca się wielokropkiem. */
+.bg-level-row{display:flex;justify-content:center;align-items:center;height:24px;min-width:0;padding:0 12px}
+.bg-level-dot,.bg-mode-dot{display:none}
+.bg-level-row .bg-level,.bg-level-row .bg-mode{flex-direction:row;align-items:baseline;max-width:100%;white-space:nowrap;line-height:16px}
+.bg-level-row .bg-level-dot,.bg-level-row .bg-mode-dot{display:inline;white-space:pre}
+.bg-level-row .bg-level-num{font-size:14px;flex:none}
+.bg-level-row .bg-level-name,.bg-level-row .bg-mode-sub{font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.bg-level-row .bg-mode{font-size:14px}
+.bg-level-row .bg-mode > span:first-child{flex:none}
+/* Tabliczka (i wstęga) wiersza ma 20 px i stoi 2 px od dołu wiersza, więc z tabliczką wyniku (wystaje 4 px w górę, odstęp ≥ 4 px) zostaje ≥ 2 px przerwy. */
+.bg-level-row .bg-level,.bg-level-row .bg-mode{height:16px}
+.bg-level-row .bg-level::before,.bg-level-row .bg-mode::before{inset:-2px -12px}
+.bg-level-row .bg-mode[data-variant=daily]::before{inset:-2px -16px}
+.bg-land .bg-side{gap:4px}
+/* phone-merged: Podlewanie przy dolnej krawędzi wiersza wyniku (na wysokości cyfr), żeby roślina nie sięgała do wiersza poziomu. */
+.bg-surface[data-layout=phone-merged] .bg-strip-left{align-self:end;margin-bottom:4px}
+/* Zwarte Podlewanie (r7): w wierszu wyniku (phone-merged) i na wąskim pasku z dwoma dopiskami (is-tight) — krople w kolumnie, roślina 38 px szerokości. */
+.bg-surface[data-layout=phone-merged] .bg-combo,.bg-strip.is-tight .bg-combo{padding:0 7px 0 38px;gap:3px}
+.bg-surface[data-layout=phone-merged] .bg-plant,.bg-strip.is-tight .bg-plant{width:38px;height:42px}
+.bg-surface[data-layout=phone-merged] .bg-drops,.bg-strip.is-tight .bg-drops{flex-direction:column;gap:0}
+.bg-surface[data-layout=phone-merged] .bg-drop,.bg-strip.is-tight .bg-drop{width:7px;height:9px}
+/* Oś przełącznika: telefony — prawa krawędź treści (przycisków menu, 16 px); mac-wide — prawa krawędź siatki gry (rekord i kolumna trójki). */
+.bg-home-sound{position:absolute;top:var(--pad-t,59px);right:16px;z-index:2}
+/* r7: na telefonach w pionie para przełączników stoi w osobnym rzędzie nad znakiem — znak schodzi o 44 + 12 px. */
+.bg-phone:not(.bg-land) .bg-home .bg-home-top{margin-top:56px}
+.bg-phone .bg-wordmark::before{left:-6px;right:-6px}
+/* Znak z hasłem nie sięga pod przełącznik dźwięku (po 53 px z każdej strony); dłuższe hasło (EN na mobile-compact) zawija się w 2 wiersze. */
+.bg-phone .bg-wordmark{max-width:calc(100% - 106px)}
+.bg-phone .bg-wordmark-tag{text-wrap:balance}
+.bg-wide .bg-home-sound{top:32px;right:calc((100% - 1016px) / 2)}
+
+/* component.no-moves-step (Q128): warstwa na cały ekran (bez zasłony), komunikat nad trójką na kremowej tabliczce. */
+.bg-nomoves{position:absolute;inset:0;z-index:30;cursor:pointer}
+.bg-nomoves-msg{position:absolute;transform:translateY(-100%);display:flex;justify-content:center;pointer-events:none}
+.bg-nomoves-msg{font:800 17px/1.25 var(--font);color:#2A1C10;text-align:center;text-wrap:balance}
+.bg-nomoves-msg::before{content:"";position:absolute;z-index:-1;inset:-8px 6px;border-radius:16px;background:var(--plaque);box-shadow:0 0 0 2px rgba(122,30,14,.55),0 6px 16px rgba(20,12,4,.35)}
+.bg-nomoves-msg{isolation:isolate;padding:0 22px}
+/* mac-wide: komunikat leży w miejscu paska serii i punktów; w kroku pasek jest ukryty. */
+.bg-game-main.is-ending .bg-strip > *{visibility:hidden}
+/* Przygaszenie planszy w chwili końca (9): pola i ziemia ciemnieją, rama zostaje. */
+.bg-board.is-ended .bg-grid{filter:brightness(.62) saturate(.75)}
+.bg-anim .bg-board.is-ended .bg-grid{transition:filter .3s ease-out}
+
+/* Q129: klocek trójki, który się nie mieści — wyszarzony i przygaszony, slot z ukośnym kreskowaniem i znakiem „przekreślone koło” w rogu.
+   Rozróżnienie nie tylko kolorem: kształt znaku i kreskowanie. Tylko w chwili końca gry. */
+.bg-piece[data-variant=no-fit]{filter:grayscale(.85) brightness(.72);opacity:.9;cursor:default}
+.bg-slot[data-no-fit=true]::before{content:"";position:absolute;inset:6px;border-radius:12px;pointer-events:none;background:repeating-linear-gradient(135deg,rgba(90,70,48,.22) 0 3px,rgba(90,70,48,0) 3px 9px)}
+.bg-nofit-mark{position:absolute;top:6px;right:6px;display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#FFF6E2;color:#7A1E0E;box-shadow:0 0 0 1.5px #7A1E0E,0 2px 3px rgba(20,12,4,.3)}
+
+/* Panel końca (Q130): powód i różnica do rekordu. */
+.bg-over-reason{display:block;text-align:center;font-size:15px !important;font-weight:700;color:#7A1E0E !important;text-wrap:balance}
+.bg-over-reason .bg-ic{display:inline-flex !important;vertical-align:-3px;margin-right:6px}
+.bg-over-gap{font-size:16px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.bg-over-gap[data-variant=tied]{color:var(--green-d)}
+
+/* Q162: komunikat bez przycisku — tekst wyśrodkowany w całym komunikacie (prawy margines = ikona 20 + odstęp 10). */
+.bg-alert.is-plain .bg-alert-text{margin-right:30px}
+
+/* component.praise (Q139): nad środkiem planszy. */
+.bg-praise{position:absolute;left:50%;top:50%;z-index:5;transform:translate(-50%,-50%);padding:8px 24px 10px;border-radius:999px;font:900 26px/1.1 var(--font);color:#3A2405;white-space:nowrap;pointer-events:none;
+  background:linear-gradient(180deg,#FFE9A6 0%,#F7C95A 52%,#E9A93A 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -3px 0 rgba(150,90,20,.35),0 0 0 2.5px #6F460F,0 6px 14px rgba(20,12,4,.4)}
+.bg-wide .bg-praise{font-size:34px}
+/* r7 (Q233): drabina pochwał — każdy szczebel większy i z mocniejszym blaskiem; nigdy szerszy niż plansza − 24 px (zawija się wyśrodkowany). */
+.bg-praise{max-width:calc(100% - 24px);width:max-content;text-align:center;white-space:normal;text-wrap:balance}
+.bg-praise[data-variant=wonderful]{font-size:30px;box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -3px 0 rgba(150,90,20,.35),0 0 0 2.5px #6F460F,0 0 14px 3px rgba(255,214,90,.55),0 6px 14px rgba(20,12,4,.4)}
+.bg-praise[data-variant=amazing]{font-size:34px;padding:10px 28px 12px;background:linear-gradient(180deg,#FFF3C4 0%,#FFD45E 50%,#F0A52E 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -3px 0 rgba(150,90,20,.35),0 0 0 3px #6F460F,0 0 22px 6px rgba(255,214,90,.7),0 6px 14px rgba(20,12,4,.4)}
+.bg-praise[data-variant=paradise]{font-size:38px;padding:12px 30px 14px;background:linear-gradient(180deg,#FFF8DC 0%,#FFE070 45%,#FFB347 75%,#FF8FB8 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.9),inset 0 -3px 0 rgba(150,60,40,.35),0 0 0 3px #7A3A10,0 0 30px 10px rgba(255,220,110,.8),0 6px 16px rgba(20,12,4,.45)}
+.bg-praise[data-variant=flowerbed]{font-size:30px;background:linear-gradient(180deg,#FFE3F0 0%,#FFB3D2 45%,#F27AAE 100%);color:#4A0F2A;box-shadow:inset 0 2px 0 rgba(255,255,255,.75),inset 0 -3px 0 rgba(120,20,60,.3),0 0 0 2.5px #7A1E4A,0 0 16px 4px rgba(255,160,200,.6),0 6px 14px rgba(20,12,4,.4)}
+.bg-wide .bg-praise[data-variant=wonderful],.bg-wide .bg-praise[data-variant=flowerbed]{font-size:38px}
+.bg-wide .bg-praise[data-variant=amazing]{font-size:42px}
+.bg-wide .bg-praise[data-variant=paradise]{font-size:48px}
+/* Rozbłysk płatków (paradise) i płatki przez cały ekran (święto). */
+.fx-burst{position:absolute;left:50%;top:50%;width:0;height:0;z-index:6;pointer-events:none}
+.fx-burst-petal{position:absolute;left:-11px;top:-11px;width:22px;height:22px;animation:fx-burst .8s ease-out both}
+@keyframes fx-burst{0%{opacity:0;transform:translate(0,0) scale(.3) rotate(0)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--rot))}}
+.fx-burst.is-static .fx-burst-petal{animation:none;transform:translate(var(--dx),var(--dy)) rotate(var(--rot))}
+.fx-screen-rain{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:9}
+.fx-screen-rain:not(.is-anim) .fx-screen-petal{width:20px;height:20px;opacity:.8}
+.fx-screen-petal{position:absolute;width:26px;height:26px;opacity:.95}
+.fx-screen-rain.is-anim .fx-screen-petal{animation:fx-screen-fall 1.6s linear both}
+@keyframes fx-screen-fall{0%{opacity:0;transform:translateY(0) rotate(0)}10%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translateY(var(--fall,900px)) rotate(var(--rot))}}
+
+/* r7.3 (Q342): component.level-up-badge usunięty — awans jest wpisem karty ruchu (.bg-mcard-chip.is-level). */
+
+.fx-levelup{animation:fx-levelup 1.5s ease-out forwards}
+.fx-levelup-reduced{animation:fx-levelup-reduced 1.5s linear forwards}
+@keyframes fx-levelup{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}22%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+/* reduced-motion: tylko przezroczystość, wejście i wyjście po 150 ms (10% z 1,5 s). */
+@keyframes fx-levelup-reduced{0%{opacity:0}10%{opacity:1}90%{opacity:1}100%{opacity:0}}
+
+
+/* Poziom w panelu końca gry klasycznej (Q152). */
+.bg-over-level{text-align:center;font-size:15px;font-weight:700;color:var(--ink-2);text-wrap:balance}
+
+/* Warstwa efektów planszy. */
+.bg-fx{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:visible}
+.bg-fx .fx-tile{position:absolute;margin:0}
+.fx-petal{position:absolute;transform:translate(-50%,-50%);will-change:transform,opacity;animation:fx-petal ease-out forwards}
+.fx-sweep{position:absolute;border-radius:8px;mix-blend-mode:screen;animation:fx-sweep ease-in-out forwards;background:linear-gradient(90deg,rgba(255,214,90,0) 0%,rgba(255,226,120,.9) 45%,rgba(255,250,215,.95) 50%,rgba(255,226,120,.9) 55%,rgba(255,214,90,0) 100%) no-repeat;background-size:40% 100%}
+.fx-sweep.is-col{background:linear-gradient(180deg,rgba(255,214,90,0) 0%,rgba(255,226,120,.9) 45%,rgba(255,250,215,.95) 50%,rgba(255,226,120,.9) 55%,rgba(255,214,90,0) 100%) no-repeat;background-size:100% 40%;animation-name:fx-sweep-col}
+.fx-tile.fx-bloom{animation:fx-bloom ease-in forwards}
+.fx-fadeout{animation:fx-fadeout ease-out forwards}
+.fx-settle{animation:fx-settle .15s ease-out}
+.fx-pop{animation:fx-pop .25s ease-out}
+.fx-rise{animation:fx-rise .3s ease-out}
+.fx-deal{animation:fx-deal .24s cubic-bezier(.2,.8,.3,1.2) both}
+.fx-fade{animation:fx-fade .15s linear both}
+.fx-praise{animation:fx-praise .8s ease-out forwards}
+.fx-praise-reduced{animation:fx-praise-reduced .8s linear forwards}
+.fx-panel{animation:fx-panel .25s ease-out}
+.fx-msg{animation:fx-msg .3s ease-out}
+.fx-rain{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:24px}
+.fx-rain-petal{position:absolute;top:-24px;width:22px;height:22px;animation:fx-rain linear both}
+@keyframes fx-petal{0%{opacity:1;transform:translate(-50%,-50%) scale(.6) rotate(0)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1) rotate(var(--rot))}}
+@keyframes fx-bloom{0%{transform:scale(1);opacity:1}30%{transform:scale(1.14);opacity:1}100%{transform:scale(.3) rotate(18deg);opacity:0}}
+@keyframes fx-sweep{0%{background-position:-60% 0;opacity:0}15%{opacity:1}85%{opacity:1}100%{background-position:160% 0;opacity:0}}
+@keyframes fx-sweep-col{0%{background-position:0 -60%;opacity:0}15%{opacity:1}85%{opacity:1}100%{background-position:0 160%;opacity:0}}
+@keyframes fx-fadeout{from{opacity:1}to{opacity:0}}
+@keyframes fx-settle{0%{transform:scale(.84)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes fx-pop{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes fx-rise{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}
+@keyframes fx-deal{0%{opacity:0;transform:translateY(18px) scale(.7)}100%{opacity:1;transform:none}}
+@keyframes fx-fade{from{opacity:0}to{opacity:1}}
+@keyframes fx-praise{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}30%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1;transform:translate(-50%,-60%)}100%{opacity:0;transform:translate(-50%,-80%)}}
+@keyframes fx-praise-reduced{0%{opacity:0}18%{opacity:1}82%{opacity:1}100%{opacity:0}}
+@keyframes fx-panel{0%{opacity:0;transform:translateY(12px) scale(.96)}100%{opacity:1;transform:none}}
+@keyframes fx-msg{0%{opacity:0;transform:translateY(calc(-100% + 8px))}100%{opacity:1;transform:translateY(-100%)}}
+@keyframes fx-rain{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:1}100%{transform:translateY(var(--fall,520px)) rotate(var(--rot));opacity:0}}
+
+/* reduced-motion (Q137): bez ruchu; zostają tylko zmiany przezroczystości ≤ 150 ms (fx-fade, fx-fadeout, pochwała). */
+@media (prefers-reduced-motion:reduce){
+  .bg-anim *:not(.fx-fade):not(.fx-fadeout):not(.fx-praise-reduced):not(.fx-bgfade):not(.fx-empty-reduced):not(.fx-card-in-reduced):not(.fx-card-out-reduced):not(.is-reduced):not(.is-skip){animation:none !important;transition:none !important}  .fx-fadeout{animation-duration:.15s !important}
+}
+
+/* ===== r7.3 (Q339–Q354): karta ruchu, święto pełnego podlania, większa roślina Podlewania, „+500” zamiast „×2” ===== */
+
+/* Plakietka linii jednego koloru „+500” (Q346; było „×2”): moneta wydłużona do 24 px (mac-wide 30 px), prawa krawędź jak w r7.2 + 2 px,
+   lewa krawędź na krawędzi pól (Q59: nie zasłania pola). */
+.bg-badge{width:24px;font-size:9px;letter-spacing:-.04em}
+.bg-wide .bg-badge{width:30px;font-size:11px}
+
+/* Podlewanie (Q345): roślina 56×61 na telefonach (pasek 54 px), 66×72 na mac-wide (było 44×48 i 50×56); obrazy 132×144 (2× ramki 66×72). */
+.bg-combo{height:32px;padding-left:58px}
+.bg-plant{width:56px;height:61px}
+/* Telefony: największa roślina, która przy wyniku 9 999 999 zostawia ≥ 2 px do tabliczki wyniku: 56×61, przy treści węższej niż 335 px
+   mniejsza (mobile-compact 49×53). */
+.bg-phone{--plant-w:min(56px, calc(var(--content-w, 361px) - 279px))}
+.bg-phone .bg-combo{padding-left:calc(var(--plant-w) + 2px)}
+.bg-phone .bg-plant{width:var(--plant-w);height:calc(var(--plant-w) * 1.0893)}
+.bg-phone .bg-strip{--strip-h:54px}
+.bg-wide .bg-combo{height:38px;font-size:21px;padding-left:70px}
+.bg-wide .bg-plant{width:66px;height:72px}
+/* landscape (tymczasowo, BLG-20): pasek 44 px jak w r7.2, roślina 44×48. */
+.bg-land .bg-strip{--strip-h:44px}
+.bg-land .bg-combo{height:30px;padding-left:46px}
+.bg-land .bg-plant{width:44px;height:48px}
+/* mac-wide (Q345): kolumna wynik | 24 px | Podlewanie 76 px (roślina 72 px nad dnem pigułki) | 24 px | gniazdo karty 216 px | 24 px | trójka
+   (razem 559 px przy planszy 564 px). Prześwit roślina–tabliczka wyniku 26 px (r7.2: roślina sięgała do wyniku), pigułka–karta 24 px (r7.2: 6 px). */
+.bg-wide .bg-side{gap:24px}
+.bg-wide .bg-strip{height:76px;justify-content:flex-end;gap:0}
+.bg-wide .bg-card-slot{position:relative;height:var(--card-slot-h,216px);display:flex;justify-content:center;align-items:flex-start}
+.bg-strip-right:empty{display:none}
+
+/* component.move-card (Q339–Q343): kremowa karta z brązowym obrysem; pochwała największa, pod nią suma i rozbicie, potem wpisy. */
+.bg-card-layer{position:absolute;inset:0;pointer-events:none;z-index:9}
+.bg-mcard{position:absolute;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:4px;width:max-content;max-width:361px;padding:8px 14px 10px;border-radius:20px;text-align:center;pointer-events:none;color:#2A1C10;
+  background:rgba(255,246,226,.97);box-shadow:0 0 0 2px #8A5A1E,0 3px 0 2px rgba(90,60,30,.22),0 8px 20px rgba(20,12,4,.35);transition:opacity .12s linear}
+.bg-card-slot > .bg-mcard{position:relative;max-width:380px;padding:12px 18px 14px;gap:6px;border-radius:24px}
+/* Oprawa karty rośnie ze szczeblem (Q2): 3 — złoty obrys i poświata, 4 — złoto-różowy obrys i mocna poświata. */
+.bg-mcard[data-rung="2"]{box-shadow:0 0 0 2px #8A5A1E,0 0 12px 2px rgba(255,214,90,.45),0 8px 20px rgba(20,12,4,.35)}
+.bg-mcard[data-rung="3"]{box-shadow:0 0 0 2.5px #B07A12,0 0 18px 4px rgba(255,214,90,.6),0 8px 20px rgba(20,12,4,.35)}
+.bg-mcard[data-rung="4"]{background:linear-gradient(180deg,rgba(255,250,232,.98),rgba(255,236,240,.98));box-shadow:0 0 0 3px #C2741C,0 0 26px 8px rgba(255,200,120,.7),0 8px 20px rgba(20,12,4,.4)}
+.bg-mcard[data-rung="flowerbed"]{box-shadow:0 0 0 2px #7A1E4A,0 0 14px 3px rgba(255,160,200,.5),0 8px 20px rgba(20,12,4,.35)}
+/* Na planszy (Q348): półprzezroczysta; nad przeciąganym klockiem wyraźnie przygasa. */
+.bg-mcard.is-dimmed{opacity:.18}
+.bg-mcard .bg-praise{position:relative;left:auto;top:auto;transform:none;max-width:100%;z-index:auto;white-space:nowrap}
+/* Pochwała w karcie (Q2): szczeble 24 / 27 / 30 / 33 px na telefonach, 30 / 34 / 37 / 40 px na mac-wide; „Kolorowa rabata!” jak szczebel 2.
+   Mieści się w jednym wierszu karty na każdym targecie (najwęższa treść 328 px). */
+.bg-mcard .bg-praise[data-variant=great]{font-size:24px;padding:6px 18px 8px}
+.bg-mcard .bg-praise[data-variant=wonderful],.bg-mcard .bg-praise[data-variant=flowerbed]{font-size:27px;padding:7px 20px 9px}
+.bg-mcard .bg-praise[data-variant=amazing]{font-size:30px;padding:8px 22px 10px}
+.bg-mcard .bg-praise[data-variant=paradise]{font-size:33px;padding:9px 22px 11px}
+.bg-wide .bg-mcard .bg-praise[data-variant=great]{font-size:30px}
+.bg-wide .bg-mcard .bg-praise[data-variant=wonderful],.bg-wide .bg-mcard .bg-praise[data-variant=flowerbed]{font-size:34px}
+.bg-wide .bg-mcard .bg-praise[data-variant=amazing]{font-size:37px}
+.bg-wide .bg-mcard .bg-praise[data-variant=paradise]{font-size:40px}
+.bg-mcard .bg-praise .fx-burst{z-index:1}
+.bg-mcard .bg-points{display:flex;flex-direction:column;align-items:center;justify-content:center;max-width:100%;color:var(--green-d)}
+.bg-mcard .bg-points::before{display:none}
+.bg-mcard .bg-points-total{font-size:24px;line-height:1.05}
+.bg-points-parts{display:flex;flex-wrap:wrap;justify-content:center;column-gap:5px;font:700 13px/1.3 var(--font);color:#5A4630;max-width:100%}
+.bg-points-part{white-space:nowrap}
+.bg-points-part:not(:last-child)::after{content:" ·"}
+.bg-mcard-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px;max-width:100%}
+.bg-mcard-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 10px 3px;border-radius:999px;font:800 13px/1.25 var(--font);white-space:nowrap}
+.bg-mcard-chip.is-level{background:#2F6B2A;color:#FFF6E2;box-shadow:0 0 0 1.5px #1D4A1A}
+.bg-mcard-chip.is-record{background:linear-gradient(180deg,#FFE9A6,#F2B544);color:#3A2405;box-shadow:0 0 0 1.5px #6F460F}
+.bg-wide .bg-mcard .bg-points-total{font-size:30px}
+.bg-wide .bg-points-parts{font-size:15px}
+.bg-wide .bg-mcard-chip{font-size:15px;padding:3px 12px 4px}
+/* r7.3 (Q364): kropelki przechodzące do następnej gry klasycznej — wiersz panelu końca pod poziomem. */
+.bg-over-drops{display:flex;align-items:center;align-self:center;width:fit-content;max-width:100%;box-sizing:border-box;margin:0 auto;gap:8px;font:700 14px/1.3 var(--font);color:#145C9E;text-align:left;text-wrap:balance}
+.bg-over-drops .bg-drops{flex:none;gap:2px}
+.bg-over-drops .bg-drop{width:13px;height:17px}
+/* r7.3 (Q355–Q360): kroki kolejki w karcie — kropelki, rekord, poziom. Jeden krok naraz. */
+.bg-mcard-gain{display:inline-flex;align-items:center;gap:8px;font:900 26px/1.1 var(--font);color:#145C9E}
+.bg-mcard-drops{display:inline-flex;gap:3px}
+.bg-mcard-drops .bg-drop{width:20px;height:26px}
+.bg-mcard-hint{font:700 13px/1.3 var(--font);color:#5A4630}
+.bg-mcard-big{display:inline-flex;align-items:center;justify-content:center;gap:8px;max-width:100%;box-sizing:border-box;padding:6px 18px 8px;border-radius:24px;font:900 22px/1.15 var(--font);text-align:center;text-wrap:balance}
+.bg-mcard-big.is-record{background:linear-gradient(180deg,#FFE9A6,#F2B544);color:#3A2405;box-shadow:0 0 0 2px #6F460F,0 0 16px 4px rgba(255,214,90,.55)}
+.bg-mcard-big.is-level{background:#2F6B2A;color:#FFF6E2;box-shadow:0 0 0 2px #1D4A1A}
+.bg-wide .bg-mcard-gain{font-size:32px}
+.bg-wide .bg-mcard-drops .bg-drop{width:24px;height:31px}
+.bg-wide .bg-mcard-hint{font-size:15px}
+.bg-wide .bg-mcard-big{font-size:26px;padding:8px 22px 10px}
+/* Podlewanie r7.3: bez „×c”; trzy kropelki większe (telefony 13×17, mac-wide 15×19), zawsze widoczne. */
+.bg-combo{gap:3px;padding-right:12px}
+.bg-combo .bg-drop{width:13px;height:17px}
+.bg-wide .bg-combo .bg-drop{width:15px;height:19px}
+.fx-card-in{animation:fx-card-in .25s ease-out both}
+.fx-card-in .bg-praise{animation:fx-card-praise .35s ease-out both}
+.fx-card-out{animation:fx-card-out .3s ease-in forwards}
+.fx-card-in-reduced{animation:fx-fade .15s linear both}
+.fx-card-out-reduced{animation:fx-fadeout-k .15s linear forwards}
+@keyframes fx-card-in{0%{opacity:0;transform:translateY(8px) scale(.96)}100%{opacity:1;transform:none}}
+@keyframes fx-card-praise{0%{transform:scale(.7)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes fx-card-out{0%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
+@keyframes fx-fadeout-k{from{opacity:1}to{opacity:0}}
+
+.bg-screen{isolation:isolate}
+/* Poprawka r7.3: kwiatkiem święta jest roślina pigułki Podlewania (jedyny kwiatek na ekranie). Rośnie od dna doniczki do 2× (telefony)
+   albo 1,35× (mac-wide, do tabliczki wyniku), nad kartą ruchu i nagłówkiem (z-index w izolowanym ekranie); „×c” i krople zostają nad nią czytelne. */
+.bg-combo{--fw-s:2}
+.bg-wide .bg-combo{--fw-s:1.35}
+.bg-combo.is-fw .bg-plant{z-index:20}
+/* Telefony: środek wzrostu przesunięty w lewo (20% ramki), żeby powiększony kwiatek nie wychodził poza lewą krawędź ekranu. */
+.bg-phone .bg-combo.is-fw .bg-plant{transform-origin:20% 100%}
+.bg-combo.is-fw .bg-drops{position:relative;z-index:21}
+.bg-combo.is-fw-anim .bg-plant{animation:fw-plant 3s ease-out both}
+.bg-combo.is-fw-still .bg-plant{transform:scale(var(--fw-s));filter:drop-shadow(0 0 10px rgba(255,214,90,1)) drop-shadow(0 0 3px rgba(255,255,255,.9))}
+.bg-combo.is-fw-reduced .bg-plant{filter:drop-shadow(0 0 10px rgba(255,214,90,1))}
+.bg-combo.is-fw{animation:fw-pill 3s ease-out}
+@keyframes fw-plant{0%{transform:scale(1);filter:none}30%{transform:scale(var(--fw-s));filter:drop-shadow(0 0 14px rgba(255,214,90,1)) drop-shadow(0 0 4px #fff)}
+  45%{filter:drop-shadow(0 0 6px rgba(255,214,90,.8))}60%{filter:drop-shadow(0 0 14px rgba(255,214,90,1)) drop-shadow(0 0 4px #fff)}
+  80%{transform:scale(var(--fw-s));filter:drop-shadow(0 0 10px rgba(255,214,90,.9))}100%{transform:scale(1);filter:none}}
+@keyframes fw-pill{0%{box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 0 0 2px #B07A12}30%{box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 0 0 2px #B07A12,0 0 22px 8px rgba(255,214,90,.9)}100%{box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 0 0 2px #B07A12}}
+
+
+/* ===== r7.3, korekta Q366 (zaakceptowana przez Tomasza: „ładne, niech będą i użyjmy w grze”): osiem kart komunikatów chwilowych ===== */
+/* Wspólne: miejsce, jedna karta naraz, kremowa ramka z obrysem, cień, fonty i rozmiary (nagłówek 22 / 26 px, liczba 32 / 42 px, podpis 13 / 15 px).
+   Własne (data-art 1–8): ilustracja po lewej (.mcx-art, 76 / 100 px), kolor (--tint, obrys i poświata), wejście i efekt (.is-play), dźwięk (data-sound).
+   Bez .is-play każdy element ilustracji stoi w klatce szczytowej (capture i stała klatka stanu). */
+.bg-mcard{--art:76px;--tint:#FBE7B8;--tint2:#F3C873;--mc-bg:rgb(255,246,226);flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;
+  box-sizing:border-box;width:100%;max-width:361px;min-width:0;min-height:104px;padding:10px 16px 10px 10px;border-radius:20px;text-align:left;
+  background:radial-gradient(120% 140% at 0% 50%,var(--tint) 0,rgba(255,246,226,0) 46%),var(--mc-bg);box-shadow:0 0 0 2px #8A5A1E,0 3px 0 2px rgba(90,60,30,.22),0 8px 20px rgba(20,12,4,.35)}
+.bg-wide .bg-mcard{--art:100px;max-width:380px;min-height:128px;gap:16px;padding:12px 20px 12px 12px;border-radius:24px}
+/* Telefony (poprawka po zrzutach r7.3): karta jest nieprzezroczysta nad nagłówkiem i wynikiem; półprzezroczysta (Q348) tylko część nad planszą —
+   --opaque-h (placeCard) to odległość od górnej krawędzi karty do górnej krawędzi ramy planszy. */
+.bg-mcard.is-over-board{--mc-bg:linear-gradient(180deg,rgb(255,246,226) 0 var(--opaque-h,0px),rgba(255,246,226,.82) var(--opaque-h,0px))}
+.bg-mcard-text{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;flex:1;position:relative;z-index:2}
+.bg-mcard-head{display:block;max-width:100%;font:900 22px/1.15 var(--font);color:#3A2405;text-align:left;text-wrap:balance}
+.bg-mcard-num{display:block;font:900 32px/1.05 var(--font);color:var(--green-d);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bg-mcard-sub{display:block;max-width:100%;font:700 13px/1.3 var(--font);color:#5A4630;text-align:left;text-wrap:balance}
+.bg-wide .bg-mcard-head{font-size:26px}.bg-wide .bg-mcard-num{font-size:42px}.bg-wide .bg-mcard-sub{font-size:15px}
+.mcx-art{position:relative;z-index:2;flex:none;width:var(--art);height:var(--art);border-radius:16px;background:radial-gradient(circle at 50% 45%,#fff 0,var(--tint) 55%,var(--tint2) 100%);box-shadow:inset 0 0 0 1.5px rgba(138,90,30,.35);overflow:hidden}
+.mcx-art img,.mcx-art svg,.mcx-art span,.mcx-art div{position:absolute}
+.mcx-spark{width:18%;height:18%;filter:drop-shadow(0 0 3px #FFE070)}
+.mcx-star{height:auto;filter:drop-shadow(0 1px 1px rgba(90,50,0,.4))}
+.mcx-glow{inset:8%;border-radius:50%;filter:blur(8px);opacity:.9}
+.mcx-glow.pink{background:#FF9CC4}.mcx-glow.gold{background:#FFE07A}.mcx-glow.blue{background:#9AD4FF}
+.mcx-rays{inset:-40%;background:repeating-conic-gradient(from 0deg,rgba(255,214,90,.75) 0 10deg,rgba(255,214,90,0) 10deg 30deg);border-radius:50%;-webkit-mask:radial-gradient(circle,#000 20%,transparent 70%);mask:radial-gradient(circle,#000 20%,transparent 70%)}
+.mcx-rays.gold{background:repeating-conic-gradient(from 6deg,rgba(255,196,40,.85) 0 9deg,rgba(255,240,170,0) 9deg 24deg)}
+.mcx-rays.soft{opacity:.7}
+.mcx-sweep{top:-20%;bottom:-20%;left:58%;width:22%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);transform:skewX(-18deg)}
+.mcx-sweep.gold{background:linear-gradient(90deg,transparent,rgba(255,232,140,.95),transparent)}
+.mcx-confetti{width:13%;height:13%;transform:rotate(var(--rot))}
+/* 1 · punkty — zieleń */
+.bg-mcard[data-art="1"]{--tint:#DDF2C4;--tint2:#9FD27A}
+.mcx-strip{left:4%;right:4%;top:30%;height:40%;display:flex;align-items:center;justify-content:space-between;padding:0 3%;border-radius:8px;background:linear-gradient(180deg,#9A6A3C,#6E4523);box-shadow:inset 0 -2px 0 rgba(0,0,0,.25);overflow:hidden}
+.mcx-strip .mcx-tile{position:relative;width:19%;height:auto}
+/* 2 · pochwała — złota rozeta; obrys i poświata rosną ze szczeblem (data-rung 1–4) */
+.bg-mcard[data-art="2"]{--tint:#FFF0B8;--tint2:#FFC94A;box-shadow:0 0 0 2px #8A5A1E,0 0 14px 3px rgba(255,214,90,.55),0 8px 20px rgba(20,12,4,.35)}
+.bg-mcard[data-art="2"][data-rung="3"]{box-shadow:0 0 0 2.5px #B07A12,0 0 18px 4px rgba(255,214,90,.65),0 8px 20px rgba(20,12,4,.35)}
+.bg-mcard[data-art="2"][data-rung="4"]{box-shadow:0 0 0 3px #C2741C,0 0 24px 7px rgba(255,200,120,.75),0 8px 20px rgba(20,12,4,.4)}
+.mcx-rosette{left:12%;top:8%;width:76%;height:auto;filter:drop-shadow(0 2px 2px rgba(90,50,0,.35))}
+.bg-mcard[data-art="2"] .bg-mcard-head{color:#8A4A06;text-shadow:0 1px 0 #FFE7A0}
+/* 3 · Kolorowa rabata — malina i złoto */
+.bg-mcard[data-art="3"]{--tint:#FFD6E6;--tint2:#F08CB4;box-shadow:0 0 0 2px #7A1E4A,0 0 16px 3px rgba(255,160,200,.55),0 8px 20px rgba(20,12,4,.35)}
+.mcx-arc{left:0;right:0;top:26%;height:48%;display:flex;align-items:center;justify-content:center;overflow:visible}
+.mcx-arc .mcx-tile{position:relative;width:21%;height:auto;margin:0 -1.5%;filter:drop-shadow(0 1px 1px rgba(80,0,40,.35))}
+.bg-mcard[data-art="3"] .bg-mcard-head{color:#8A1E52}
+/* 4 · Pusta grządka — złota poświata, rozkwit mini-planszy, opadające płatki, girlanda na ramce */
+.bg-mcard[data-art="4"]{--tint:#FFF3C8;--tint2:#FFD36A;--mc-bg:linear-gradient(180deg,#FFFBEE,#FFF0D8);box-shadow:0 0 0 2.5px #B07A12,0 0 24px 6px rgba(255,214,90,.65),0 8px 20px rgba(20,12,4,.35)}
+.bg-mcard[data-art="4"].is-over-board,.bg-mcard[data-art="6"].is-over-board{--mc-bg:linear-gradient(180deg,rgb(255,248,230) 0 var(--opaque-h,0px),rgba(255,248,230,.86) var(--opaque-h,0px))}
+.mcx-board{inset:12%;display:grid;grid-template-columns:repeat(4,1fr);gap:3%;padding:4%;border-radius:8px;background:#7A5230;box-shadow:0 0 0 2px #4A3018,inset 0 0 0 1px #A87A4A}
+.mcx-art .mcx-board .mcx-cell{position:relative;border-radius:3px;background:#E9DDBF}
+.mcx-bloom{inset:-10%;width:120%;height:120%}
+.mcx-garland{position:absolute;inset:0;pointer-events:none;z-index:3}
+.mcx-gpetal{position:absolute;width:16px;height:16px;transform:rotate(var(--rot));filter:drop-shadow(0 1px 1px rgba(80,40,0,.35))}
+.bg-wide .mcx-gpetal{width:20px;height:20px}
+.mcx-fall{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit;z-index:1}
+.mcx-fpetal{position:absolute;width:12px;height:12px;opacity:.6;transform:rotate(var(--rot))}
+.bg-mcard[data-art="4"] .bg-mcard-head{color:#8A4A06}
+/* 5 · kropelki — błękit */
+.bg-mcard[data-art="5"]{--tint:#D8EEFF;--tint2:#7FC0F0}
+.bg-mcard[data-art="5"] .bg-mcard-head{color:#145C9E}
+.mcx-pot{left:30%;bottom:6%;width:62%;height:auto}
+.mcx-can{left:2%;top:4%;width:52%;height:auto;transform:rotate(18deg);filter:drop-shadow(0 1px 1px rgba(0,40,80,.3))}
+.mcx-drop{width:11%;height:auto}.mcx-drop svg{position:relative;width:100%;height:auto;display:block}
+.mcx-drop.d1{left:54%;top:34%}.mcx-drop.d2{left:62%;top:46%}
+.mcx-meter{left:0;right:0;bottom:2%;display:flex;justify-content:center;gap:2%}
+.mcx-art .mcx-meter .bg-drop{position:relative;width:15%;height:auto}.mcx-meter .bg-drop svg{position:relative;width:100%;height:auto}
+/* 6 · Pełne podlanie — złoty rozkwit, promienie, płatki, girlanda */
+.bg-mcard[data-art="6"]{--tint:#FFF2B0;--tint2:#FFC23A;--mc-bg:linear-gradient(180deg,#FFFBEA,#FFF1D2);box-shadow:0 0 0 2.5px #B07A12,0 0 24px 6px rgba(255,214,90,.65),0 8px 20px rgba(20,12,4,.35)}
+.mcx-plant{left:8%;bottom:0;width:84%;height:auto}
+.mcx-plant.p3,.mcx-plant.p4{opacity:0}
+.mcx-plant.p5{filter:drop-shadow(0 0 6px rgba(255,220,80,.95)) saturate(1.15)}
+.mcx-burst{inset:0}
+.mcx-bpetal{left:44%;top:40%;width:14%;height:14%;transform:translate(calc(var(--dx) * 1.6),calc(var(--dy) * 1.6)) rotate(var(--rot));opacity:.9}
+.bg-mcard[data-art="6"] .bg-mcard-head{color:#8A4A06}
+/* 7 · nowy rekord — złoto i wieniec */
+.bg-mcard[data-art="7"]{--tint:#FFEFC0;--tint2:#F2B544;box-shadow:0 0 0 2px #6F460F,0 0 14px 3px rgba(242,181,68,.55),0 8px 20px rgba(20,12,4,.35)}
+.mcx-cup{left:10%;top:8%;width:80%;height:auto;filter:drop-shadow(0 2px 2px rgba(80,40,0,.4))}
+.bg-mcard[data-art="7"] .bg-mcard-head{color:#6F460F}
+/* 8 · nowy poziom — okno na nowy ogród */
+.bg-mcard[data-art="8"]{--tint:#DCEFD2;--tint2:#7FB86A;box-shadow:0 0 0 2px #2F6B2A,0 0 14px 3px rgba(140,210,120,.5),0 8px 20px rgba(20,12,4,.35)}
+.mcx-window{left:14%;right:14%;top:8%;bottom:6%;border-radius:40% 40% 8px 8px / 30% 30% 8px 8px;overflow:hidden;box-shadow:0 0 0 3px #6E4523,0 0 0 5px #F3E2B8,0 3px 6px 4px rgba(40,20,0,.3)}
+.mcx-scene{inset:0;background-size:cover;background-position:50% 40%}
+.mcx-scene.old{opacity:0}
+.bg-mcard[data-art="8"] .bg-mcard-head{color:#2F6B2A}
+/* Przygaszenie nad niesionym klockiem (Q348) zostaje: .bg-mcard.is-dimmed{opacity:.18}. */
+/* Odtwarzanie (is-play): wejście karty (wspólne, 250 ms) i efekt (własny, do ok. 1,6 s). */
+@keyframes mcx-in{from{opacity:0;transform:translateY(10px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes mcx-pop{0%{transform:scale(.2) rotate(-30deg);opacity:0}60%{transform:scale(1.15) rotate(6deg);opacity:1}100%{transform:none}}
+@keyframes mcx-spin{from{transform:rotate(0)}to{transform:rotate(60deg)}}
+@keyframes mcx-sweep{from{left:-30%}to{left:58%}}
+@keyframes mcx-hop{0%,100%{transform:none}40%{transform:translateY(-22%) scale(1.08)}}
+@keyframes mcx-rise{from{opacity:0;transform:translateY(30%) scale(.6)}to{opacity:1}}
+@keyframes mcx-bloom{from{opacity:0;transform:scale(0) rotate(0)}to{opacity:1}}
+@keyframes mcx-fall{from{opacity:0;transform:translateY(-140%) rotate(0)}30%{opacity:.6}to{opacity:.6}}
+@keyframes mcx-glow{0%{opacity:0;transform:scale(.4)}60%{opacity:1;transform:scale(1.15)}100%{opacity:.9;transform:none}}
+@keyframes mcx-gpetal{from{opacity:0;transform:scale(0) rotate(0)}to{opacity:1}}
+@keyframes mcx-drop{from{transform:translate(-120%,-160%);opacity:0}30%{opacity:1}to{transform:none}}
+@keyframes mcx-pour{0%{transform:rotate(-8deg)}50%,100%{transform:rotate(18deg)}}
+@keyframes mcx-fade-out{0%,40%{opacity:1}100%{opacity:0}}
+@keyframes mcx-fade-in-mid{0%,30%{opacity:0}60%,100%{opacity:.55}}
+@keyframes mcx-p3{0%,25%{opacity:1}40%,100%{opacity:0}}
+@keyframes mcx-p4{0%,25%{opacity:0}40%,55%{opacity:1}70%,100%{opacity:0}}
+@keyframes mcx-p5{0%,55%{opacity:0;transform:scale(.9)}75%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:none}}
+@keyframes mcx-burst{from{opacity:0;transform:translate(0,0) rotate(0) scale(.3)}20%{opacity:1}to{opacity:.9}}
+@keyframes mcx-confetti{from{opacity:0;transform:translateY(-60%) rotate(0)}to{opacity:1}}
+@keyframes mcx-reveal{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes mcx-twinkle{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.25);opacity:.6}}
+.bg-mcard.is-play{animation:mcx-in .25s ease-out both}
+.bg-mcard.is-play .bg-mcard-head{animation:mcx-in .35s .1s ease-out both}
+.bg-mcard.is-play .mcx-spark{animation:mcx-twinkle .9s ease-in-out 2}
+.bg-mcard.is-play .mcx-rays{animation:mcx-spin 2.5s linear both}
+.bg-mcard.is-play .mcx-glow{animation:mcx-glow .9s ease-out both}
+.bg-mcard.is-play .mcx-gpetal{animation:mcx-gpetal .4s .6s ease-out both}
+.bg-mcard.is-play .mcx-confetti{animation:mcx-confetti .8s .3s ease-out both}
+.bg-mcard[data-art="1"].is-play .mcx-tile{animation:mcx-hop .5s ease-out both}
+.bg-mcard[data-art="1"].is-play .mcx-sweep,.bg-mcard[data-art="3"].is-play .mcx-sweep{animation:mcx-sweep .8s .3s ease-in-out both}
+.bg-mcard[data-art="2"].is-play .mcx-rosette,.bg-mcard[data-art="7"].is-play .mcx-cup{animation:mcx-pop .55s .1s cubic-bezier(.3,1.5,.6,1) both}
+.bg-mcard[data-art="2"].is-play .mcx-star{animation:mcx-pop .45s .45s ease-out both}
+.bg-mcard[data-art="2"].is-play .mcx-star.s2{animation-delay:.6s}.bg-mcard[data-art="2"].is-play .mcx-star.s3{animation-delay:.75s}
+.bg-mcard[data-art="3"].is-play .mcx-tile{animation:mcx-rise .4s ease-out both}
+.bg-mcard[data-art="4"].is-play .mcx-bloom{animation:mcx-bloom .5s cubic-bezier(.3,1.5,.6,1) both}
+.bg-mcard[data-art="4"].is-play .mcx-fpetal{animation:mcx-fall 1.6s ease-in both}
+.bg-mcard[data-art="5"].is-play .mcx-can{animation:mcx-pour .6s ease-out both}
+.bg-mcard[data-art="5"].is-play .mcx-drop.d1{animation:mcx-drop .5s .4s ease-in both}.bg-mcard[data-art="5"].is-play .mcx-drop.d2{animation:mcx-drop .5s .6s ease-in both}
+.bg-mcard[data-art="5"].is-play .mcx-meter .is-new{animation:mcx-pop .4s .9s ease-out both}
+.bg-mcard[data-art="6"].is-play .mcx-plant.p3{animation:mcx-p3 1.6s both}.bg-mcard[data-art="6"].is-play .mcx-plant.p4{animation:mcx-p4 1.6s both}.bg-mcard[data-art="6"].is-play .mcx-plant.p5{animation:mcx-p5 1.6s both}
+.bg-mcard[data-art="6"].is-play .mcx-bpetal{animation:mcx-burst .7s ease-out both}
+.bg-mcard[data-art="6"].is-play .mcx-gpetal{animation-delay:1.1s}
+.bg-mcard[data-art="7"].is-play .mcx-shine{animation:mcx-fade-in-mid 1s both}
+.bg-mcard[data-art="8"].is-play .mcx-scene.old{animation:mcx-fade-out 1s both}
+.bg-mcard[data-art="8"].is-play .mcx-scene.new{animation:mcx-reveal .9s .3s ease-out both}
+@media (prefers-reduced-motion:reduce){.bg-mcard.is-play,.bg-mcard.is-play *{animation:none !important}}
+/* Rozkwit kwiatka wskaźnika w czasie karty 6 trwa tyle co karta (BG.fwPill ustawia animation-duration z data-duration-ms; domyślnie 3 s). */
+
+/* ===== r8 „Podróż przez krainy” (baza r7.4 + zaakceptowane szkice 2026-11-27/28) ===== */
+
+/* component.watering-can-icon — jedna konewka (BG.canIcon); rozmiar i przechylenie z miejsca użycia. */
+.bg-can-icon{display:block;width:100%;height:auto;overflow:visible}
+
+/* Przycisk Konewki (element.game.watering-can) w pigułce Podlewania: component.combo-badge, wariant with-can. */
+.bg-can{position:relative;display:inline-flex;align-items:center;gap:2px;height:26px;padding:0 9px 0 3px;border:0;border-radius:999px;cursor:pointer;font:inherit;font-weight:900;font-size:15px;color:#0E3E6E;
+  background:linear-gradient(#EAF6FF,#BFE2FA);box-shadow:inset 0 2px 0 rgba(255,255,255,.85),0 0 0 1.5px #2D7CC0;transition:transform .15s}
+.bg-can .bg-can-art{display:block;width:32px;height:22px}
+.bg-can .bg-can-art svg{width:100%;height:100%}
+.bg-can[aria-pressed=true]{background:linear-gradient(#FFF6C8,#FFD86A);box-shadow:inset 0 2px 0 rgba(255,255,255,.85),0 0 0 2px #B07A12,0 0 12px 3px rgba(120,200,255,.95)}
+.bg-can[aria-pressed=true] .bg-can-art svg{transform:rotate(-22deg);transform-origin:40% 70%;transition:transform .2s}
+.bg-can:disabled{filter:grayscale(.85);opacity:.55;cursor:default}
+.bg-wide .bg-can{height:28px}
+.fx-can-gain{animation:canGain .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes canGain{0%{transform:scale(1)}35%{transform:scale(1.28) rotate(-6deg)}100%{transform:scale(1)}}
+.bg-combo.has-can{padding-right:3px;gap:5px}
+.bg-combo-arrow{display:inline-block;width:14px;height:10px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 10'%3E%3Cpath d='M1 5h10M7.5 1.5 11.5 5 7.5 8.5' fill='none' stroke='%23145C9E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+
+/* Podlewanie włączone: obwódka planszy, zajęte pola z jasną obwódką, podpowiedź (element.game.can-hint). */
+.bg-board.is-watering,.bg-tut-board.is-watering{outline:3px solid #8FD3FF;outline-offset:3px;animation:aimGlow 1.4s ease-in-out infinite}
+@keyframes aimGlow{50%{outline-color:#E6F6FF;outline-offset:5px}}
+.bg-board.is-watering .bg-cell[data-variant=filled],.bg-tut-board.is-watering .bg-cell[data-variant=filled]{box-shadow:inset 0 0 0 2px rgba(170,225,255,.85);cursor:pointer}
+.bg-board.is-watering .bg-cell[data-variant=filled]:hover{filter:brightness(1.15);outline:3px solid #fff;outline-offset:-3px}
+.bg-surface:not(.bg-anim) .bg-board.is-watering,.bg-surface:not(.bg-anim) .bg-tut-board.is-watering{animation:none}
+.bg-can-hint{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;z-index:20;max-width:90%;padding:8px 14px;border-radius:14px;background:rgba(14,62,110,.88);color:#fff;font-weight:800;font-size:14px;line-height:1.3;text-align:center;pointer-events:none}
+.bg-can-hint:empty{display:none}
+/* Konewka nad polem (BG.fx.pour). */
+.fx-can-splash{position:absolute;pointer-events:none;z-index:4;border-radius:22%;box-shadow:0 0 0 3px rgba(150,215,255,.95),0 0 14px 4px rgba(120,200,255,.7);opacity:0;animation:canSplash .55s .4s ease-out forwards}
+@keyframes canSplash{0%{opacity:1;transform:scale(.6)}100%{opacity:0;transform:scale(1.5)}}
+.fx-can{position:absolute;pointer-events:none;z-index:5;animation:canPour .7s ease-in-out forwards}
+.fx-can svg{filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+@keyframes canPour{0%{opacity:0;transform:translateY(-10px) rotate(0)}20%{opacity:1;transform:translateY(0) rotate(0)}45%,75%{opacity:1;transform:rotate(28deg)}100%{opacity:0;transform:rotate(10deg) translateY(-6px)}}
+.fx-can-drop{position:absolute;width:6px;height:9px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#5FB8F2;box-shadow:0 0 0 1px #fff;pointer-events:none;z-index:5;opacity:0;animation:canDrop .45s ease-in forwards}
+@keyframes canDrop{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(var(--fall,30px))}}
+.fx-can-miss{animation:canMiss .3s}
+@keyframes canMiss{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+/* Trójka uzupełniana od razu (Q429): nowy klocek wjeżdża w miejsce położonego. */
+.fx-refill{animation:refillIn .42s cubic-bezier(.3,1.4,.5,1)}
+@keyframes refillIn{0%{opacity:0;transform:translateY(24px) scale(.6)}100%{opacity:1;transform:none}}
+
+/* component.panel — wspólne okno (dialog, panel końca gry, pauza, samouczek): .bg-scrim + .bg-card (wyżej) i component.button. */
+.bg-pause p{font-weight:700}
+/* Samouczek Konewki w component.panel: przykładowa plansza 4×4, ręka, przyciski przygaszone do końca pokazu. */
+.bg-tut{gap:10px}
+.bg-tut-caption{min-height:44px;font-weight:800 !important;font-size:16px;line-height:1.35;color:var(--ink) !important}
+.bg-tut-stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px;padding:6px 0 4px}
+.bg-tut-pillrow{display:flex;justify-content:center}
+.bg-tut-pillrow .bg-combo{transition:box-shadow .3s}
+.bg-tut-pillrow .bg-combo.is-lit{box-shadow:0 0 0 3px #FFD24A,0 0 16px 4px rgba(255,210,74,.8)}
+.bg-tut-pillrow .bg-can{cursor:default}
+.bg-tut-board{position:relative;padding:6px;border-radius:12px;background:#4A2E14;box-shadow:inset 0 0 0 3px #8A5A26}
+.bg-tut-grid{display:grid;grid-template-columns:repeat(4,var(--cell));gap:3px}
+.bg-tut-grid .bg-cell{margin:0}
+.bg-tut-fx{position:absolute;left:6px;top:6px;right:6px;bottom:6px;pointer-events:none;overflow:visible}
+.bg-tut-hand{position:absolute;left:0;top:0;width:38px;height:46px;z-index:8;pointer-events:none;transition:transform .7s cubic-bezier(.4,0,.2,1),opacity .4s;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
+.bg-surface:not(.bg-anim) .bg-tut-hand{transition:none}
+.bg-tut-hand svg{width:100%;height:100%;transform:translate(-10px,-2px)}
+.bg-tut-hand.is-tap svg{animation:tutTap .38s ease-in-out}
+@keyframes tutTap{40%{transform:translate(-10px,-2px) scale(.82)}}
+.bg-tut-hand.is-away{opacity:0}
+.bg-tut .bg-actions{opacity:.35;transition:opacity .3s}
+.bg-tut .bg-actions.is-on{opacity:1}
+
+/* Karty r8: 5 (konewka z component.watering-can-icon), 8 (wycinki map ogrodów), 9 (Pełne podlanie → Konewka). */
+.mcx-bigcan{position:absolute;left:14%;top:10%;width:74%;filter:drop-shadow(0 2px 2px rgba(0,40,80,.35))}
+.mcx-fdrop{position:absolute;width:13%;top:2%}.mcx-fdrop svg{width:100%;height:auto;display:block}
+.mcx-fdrop.f0{left:8%}.mcx-fdrop.f1{left:30%;top:-4%}.mcx-fdrop.f2{left:52%}
+.bg-mcard[data-art="9"].is-play .mcx-bigcan{animation:mcx-canpop .7s .45s cubic-bezier(.3,1.6,.5,1) both}
+.bg-mcard[data-art="9"].is-play .mcx-fdrop{animation:mcx-fdrop .55s ease-in both}
+@keyframes mcx-fdrop{from{transform:translateY(-70%);opacity:0}30%{opacity:1}to{transform:translate(10%,180%) scale(.6);opacity:0}}
+@keyframes mcx-canpop{0%{transform:scale(.7)}60%{transform:scale(1.15) rotate(-6deg)}100%{transform:none}}
+.bg-mcard[data-art="9"]:not(.is-play) .mcx-fdrop{opacity:0}
+
+/* component.place-fog — jedna mgła (sceny ogrodu i krainy, tło gry, mapa podróży). */
+.bg-fog{position:absolute;border-radius:50%;pointer-events:none}
+.bg-fog[data-variant=place]{box-shadow:0 0 40px 18px rgba(250,250,247,.55);background:radial-gradient(closest-side,rgba(255,255,252,.99) 0,rgba(252,252,250,.97) 50%,rgba(246,248,248,.75) 76%,rgba(240,243,244,0) 100%);filter:blur(3px)}
+.bg-fog[data-variant=land]{background:radial-gradient(closest-side,rgba(250,249,244,.96) 0,rgba(246,247,245,.9) 45%,rgba(240,243,244,.55) 74%,rgba(238,242,244,0) 100%);filter:blur(4px)}
+
+/* component.gardener — ogrodnik (sceny: marsz i postoje; mapa podróży: stała klatka). Adresy względem tego pliku. */
+.bg-gardener{position:absolute;left:0;top:0;width:38px;height:92px;will-change:transform}
+.bg-gardener .body{position:absolute;inset:0;transform-origin:50% 100%}
+.bg-gardener .spr{position:absolute;inset:0;background:url(lands/gardener-walk.webp) 0 0 / 600% 100% no-repeat;transform-origin:50% 100%;filter:drop-shadow(0 2px 2px rgba(30,40,10,.35))}
+.bg-gardener .pose{position:absolute;top:0;bottom:0;left:calc(50% - 20.7px);width:44.47px;background:url(lands/gardener-turn.webp) 0 0 / 400% 100% no-repeat;transform-origin:50% 100%;filter:drop-shadow(0 2px 2px rgba(30,40,10,.35));opacity:0}
+.bg-gardener-shadow{position:absolute;left:-1px;bottom:-3px;width:40px;height:10px;border-radius:50%;background:rgba(30,40,10,.35);filter:blur(1px)}
+
+/* component.journey-map — ekran startowy. */
+.bg-home-top.has-jmap{gap:12px}
+.bg-jmap{position:relative;display:flex;flex-direction:column;width:100%;max-width:400px;margin-top:18px;padding:0;border:0;border-radius:22px;overflow:hidden;cursor:pointer;font:inherit;text-align:left;
+  background:#FFF8E6;box-shadow:0 0 0 2px #C99A3E,0 0 0 5px rgba(255,248,230,.75),0 10px 22px rgba(30,18,6,.4)}
+.bg-wide .bg-jmap{max-width:560px}
+.bg-jmap-view{position:relative;aspect-ratio:1376/768;overflow:hidden}
+.bg-jmap-view::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 -18px 18px -12px rgba(40,24,8,.35)}
+.bg-jmap-world{position:absolute;left:0;top:0;transform-origin:0 0;background-size:100% 100%;--inv:1}
+.bg-jmap-mark{position:absolute;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;transform:translate(-50%,-50%) scale(var(--inv))}
+.bg-jmap-mark.is-done{background:radial-gradient(#FFF6C8,#F2C23E);box-shadow:0 0 0 2px #B07A12,0 0 12px 4px rgba(255,214,90,.85)}
+.bg-jmap-mark.is-done img{width:24px;height:24px}
+.bg-jmap-mark.is-future{width:24px;height:24px;background:rgba(255,255,255,.75);box-shadow:0 0 0 2px rgba(120,130,140,.6)}
+.bg-jmap-q{font-weight:900;font-size:14px;color:#6A7480}
+.bg-jmap-mark.is-current{width:20px;height:20px;background:#FFD24A;box-shadow:0 0 0 2px #fff,0 0 0 4px #B07A12}
+.bg-jmap-ring{position:absolute;inset:-10px;border-radius:50%;border:3px solid #FFE27A;opacity:0}
+.bg-anim .bg-jmap-ring{animation:jmapPulse 1.6s ease-out infinite}
+@keyframes jmapPulse{0%{transform:scale(.5);opacity:1}100%{transform:scale(1.7);opacity:0}}
+/* Ogrodnik na mapie: component.gardener w stałej klatce, 0,6 rozmiaru sceny, stopy na postoju ogrodu. */
+.bg-jmap-gardener{position:absolute;width:0;height:0;transform:scale(calc(var(--inv) * .85));transform-origin:0 0}
+/* Ogrodnik na mapie podróży ma być widoczny od razu (Tomasz 2026-11-28): większy i z jasną poświatą pod stopami. */
+.bg-jmap-gardener::before{content:"";position:absolute;left:-34px;top:-30px;width:68px;height:44px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,244,190,.95),rgba(255,226,122,.55) 60%,rgba(255,226,122,0));animation:jmapGlow 1.8s ease-in-out infinite}
+@keyframes jmapGlow{50%{transform:scale(1.15);opacity:.75}}
+.bg-jmap-gardener .bg-gardener{left:-19px;top:-92px}
+.bg-jmap-info{display:flex;flex-direction:column;gap:4px;padding:9px 14px 11px;color:#2A1C10}
+.bg-jmap-l1,.bg-jmap-l2{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bg-jmap-land-name{font:900 17px/1.1 var(--font)}
+.bg-jmap-l2{font-weight:700;font-size:14px;color:#5A4126}
+.bg-jmap-lands{display:inline-flex;gap:4px;flex:none}
+.bg-jmap-land{width:16px;height:16px;border-radius:50%;opacity:.35;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.25)}
+.bg-jmap-land.is-done,.bg-jmap-land.is-current{opacity:1}
+.bg-jmap-land.is-current{box-shadow:0 0 0 2px #fff,0 0 0 3.5px #B07A12}
+.bg-jmap-land.is-spring-meadow{background:linear-gradient(135deg,#9AD86A,#F4A6C8)}
+.bg-jmap-land.is-summer-rose-garden{background:linear-gradient(135deg,#E8475A,#FFC94A)}
+.bg-jmap-land.is-golden-orchard{background:linear-gradient(135deg,#E88A2A,#B5501E)}
+.bg-jmap-land.is-frost-garden{background:linear-gradient(135deg,#DDF0FF,#7FB2E0)}
+.bg-jmap-places{display:inline-flex;gap:3px;flex:none}
+.bg-jmap-place{width:9px;height:9px;border-radius:50%;background:rgba(90,65,38,.2)}
+.bg-jmap-place.is-on{background:#F2B92E;box-shadow:0 0 0 1px #B07A12}
+.bg-jmap-place.is-next{background:#fff;box-shadow:0 0 0 1.5px #B07A12}
+.bg-jmap-head{display:block;padding:7px 14px 6px;text-align:center;font:900 15px/1.1 var(--font);letter-spacing:.02em;color:#fff;background:linear-gradient(#5DBB4A,#3E8E3A);text-shadow:0 1px 1px rgba(0,0,0,.3)}
+/* Niskie okna (iphone-se, phone-landscape): mapa niższa, żeby przyciski menu się mieściły. */
+.bg-phone .bg-home .bg-jmap{flex:0 1 auto;min-height:0}
+.bg-land .bg-jmap{max-width:300px;margin-top:4px}
+.bg-land .bg-jmap .bg-jmap-head{display:none}
+
+/* Przycisk pauzy (element.game.pause): pomarańczowa pigułka z napisem, inna niż przełączniki Muzyka i Efekty (Tomasz 2026-11-28). */
+.bg-icon-btn.bg-pause-btn{width:auto;gap:5px;padding:0 12px 0 10px;border-radius:999px;background:linear-gradient(#FFB54A,#E9792A);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(140,60,10,.35),0 0 0 2px #9A4A12;color:#fff;font:900 15px var(--font);text-shadow:0 1px 1px rgba(120,40,0,.5)}
+.bg-icon-btn.bg-pause-btn svg{display:block;visibility:visible;filter:drop-shadow(0 1px 1px rgba(120,40,0,.5))}
+.bg-wide .bg-icon-btn.bg-pause-btn{font-size:18px;padding:0 16px 0 14px}
+
+/* component.garden-backdrop — tło gry klasycznej z mapy ogrodu (Q435). */
+.bg-gmap{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.bg-gmap-cam{position:absolute;left:0;top:0;transform-origin:0 0;background-size:100% 100%}
+.bg-gmap::after{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse at 50% 55%,rgba(20,14,6,.05),rgba(20,14,6,.35))}
+.bg-surface[data-game-mode=classic]{background-color:#2A2014}
+
+/* Palety krain (Q424, szkic A1): kafle według klucza koloru w zakresie data-land powierzchni (wiosna: kafle r7). */
+[data-land=summer] .bg-cell[data-color=poppy]{--tile:url(lands/tile-summer-rose.webp);--tile-s:url(lands/tile-summer-rose.webp)}
+[data-land=summer] .bg-cell[data-color=sun]{--tile:url(lands/tile-summer-lily.webp);--tile-s:url(lands/tile-summer-lily.webp)}
+[data-land=summer] .bg-cell[data-color=leaf]{--tile:url(lands/tile-summer-chamomile.webp);--tile-s:url(lands/tile-summer-chamomile.webp)}
+[data-land=summer] .bg-cell[data-color=drop]{--tile:url(lands/tile-summer-lavender.webp);--tile-s:url(lands/tile-summer-lavender.webp)}
+[data-land=summer] .bg-cell[data-color=berry]{--tile:url(lands/tile-summer-hydrangea.webp);--tile-s:url(lands/tile-summer-hydrangea.webp)}
+[data-land=autumn] .bg-cell[data-color=poppy]{--tile:url(lands/tile-autumn-dahlia.webp);--tile-s:url(lands/tile-autumn-dahlia.webp)}
+[data-land=autumn] .bg-cell[data-color=sun]{--tile:url(lands/tile-autumn-chrysanthemum.webp);--tile-s:url(lands/tile-autumn-chrysanthemum.webp)}
+[data-land=autumn] .bg-cell[data-color=leaf]{--tile:url(lands/tile-autumn-rudbeckia.webp);--tile-s:url(lands/tile-autumn-rudbeckia.webp)}
+[data-land=autumn] .bg-cell[data-color=drop]{--tile:url(lands/tile-autumn-aster.webp);--tile-s:url(lands/tile-autumn-aster.webp)}
+[data-land=autumn] .bg-cell[data-color=berry]{--tile:url(lands/tile-autumn-anemone.webp);--tile-s:url(lands/tile-autumn-anemone.webp)}
+[data-land=winter] .bg-cell[data-color=poppy]{--tile:url(lands/tile-winter-poinsettia.webp);--tile-s:url(lands/tile-winter-poinsettia.webp)}
+[data-land=winter] .bg-cell[data-color=sun]{--tile:url(lands/tile-winter-snowdrop.webp);--tile-s:url(lands/tile-winter-snowdrop.webp)}
+[data-land=winter] .bg-cell[data-color=leaf]{--tile:url(lands/tile-winter-hellebore.webp);--tile-s:url(lands/tile-winter-hellebore.webp)}
+[data-land=winter] .bg-cell[data-color=drop]{--tile:url(lands/tile-winter-crocus.webp);--tile-s:url(lands/tile-winter-crocus.webp)}
+[data-land=winter] .bg-cell[data-color=berry]{--tile:url(lands/tile-winter-jasmine.webp);--tile-s:url(lands/tile-winter-jasmine.webp)}
+
+/* Scena podróży w grze (element.game.level-entry, element.game.level-scene): ogrod.html w trybie osadzenia na całej powierzchni, na czarnym tle. */
+.bg-scene{position:absolute;inset:0;z-index:80;background:#000;overflow:hidden}
+.bg-scene iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.bg-scene.is-out{transition:opacity .5s;opacity:0}
+.bg-game-main.is-scene,.bg-play.is-scene{transition:opacity .4s,transform .4s,filter .4s;opacity:0;transform:scale(.96);filter:blur(4px)}
+/* Kraina w panelu końca gry klasycznej. */
+.bg-over-land{font-size:14px;font-weight:700;color:var(--ink-2)}
+/* Karta 9: liczba to słowo („+1 Konewka”, „Konewki: 3 z 3”) — mniejsza niż liczby punktów, żeby mieściła się w karcie (telefon i gniazdo mac-wide). */
+.bg-mcard[data-art="9"] .bg-mcard-num{font-size:27px;line-height:1.05}
+.bg-wide .bg-mcard[data-art="9"] .bg-mcard-num{font-size:30px}
+/* r8.2 kwiatek Podlewania: doniczka w dotychczasowym miejscu i rozmiarze, roślina nad nią większa i wychodząca ponad pigułkę. */
+.bg-plant{overflow:visible}
+.bg-plant .bg-plant-pot{position:absolute;left:14%;bottom:0;width:72%;height:auto;object-fit:contain}
+.bg-plant .bg-plant-grow{position:absolute;left:52%;bottom:38%;width:auto;height:165%;transform:translateX(-50%);transform-origin:50% 100%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(30,40,10,.3))}
+.bg-plant[data-growth="1"] .bg-plant-grow{height:120%}
+.bg-plant[data-growth="2"] .bg-plant-grow{height:140%}
+.bg-plant[data-growth="3"] .bg-plant-grow{height:160%}
+.bg-plant[data-growth="4"] .bg-plant-grow{height:180%}
+.fx-grow .bg-plant .bg-plant-grow{animation:plantGrow .7s cubic-bezier(.3,1.5,.5,1)}
+@keyframes plantGrow{0%{transform:translateX(-50%) scale(.72);filter:brightness(1.25) drop-shadow(0 0 8px rgba(160,220,255,.9))}100%{transform:translateX(-50%) scale(1)}}
+/* r8.2: wyższa roślina Podlewania w samouczku nie zachodzi na podpis — miejsce nad pigułką. */
+.bg-tut-pillrow{padding-top:64px}
+.bg-wide .bg-tut-pillrow{padding-top:76px}

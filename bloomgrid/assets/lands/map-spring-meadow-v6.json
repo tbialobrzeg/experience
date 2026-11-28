@@ -1,0 +1,34 @@
+{
+  "about": "Mapa krainy 1 „Wiosenna Łąka” w układzie v6 (szkic A2, przeróbka 3; trwały element świata — także ekran podróży w kroku A4). Obraz w scenie: assets/lands/map-spring-meadow-v8.webp (2752×1536, v6 przemalowana w 2K w tym samym układzie; źródło assets/generated/map-spring-meadow-v8.png), rysowany w polu 1376×768. Współrzędne w pikselach pola 1376×768. places: punkt miejsca (środek ogrodu) i stop: punkt na środku ścieżki, gdzie ogrodnik staje przy ogrodzie. path: gęste punkty środka piaszczystej ścieżki (co ok. 15–25 px), przez które scena prowadzi krzywą Catmulla-Roma; postać idzie po tej krzywej ze stałą prędkością wzdłuż długości łuku. Odczyt: środek pasa piasku wykryty z koloru na obrazie 2K wzdłuż normalnych do prowadnicy (tmp/tasks/BLG-22/work/r73/path/trace.cjs), sprawdzony nakładkami (overlay.cjs); ręcznie poprawione: 1 → 2 (słoneczna trawa ma kolor piasku), fragment nad labiryntem i leśna ścieżka do polany (cień, piasek niewykrywalny z koloru). Ścieżka 2 → 3 idzie spod furtki w dół i w prawo, zawraca w górę do mostka, przez mostek i prawym brzegiem stawu. Rozwidlenie przy stawie (882,5; 278,5): w prawo nad labiryntem do Ogrodu o zmroku, w lewo pod rzędem kamieni i w górę do polany świetlików; odcinek 5 → 6 wraca do rozwidlenia. Mapa v1 i jej współrzędne: map-spring-meadow.webp, map-spring-meadow.json. path[6-7]: krótki odcinek leśnej ścieżki od polany świetlików w głąb lasu (granica krainy; połowa = postój poziomu 12). levels: punkt postoju każdego poziomu 1–12 (Q427: ogród trwa 2 poziomy) — poziom nieparzysty stoi w ogrodzie (stop), parzysty w połowie długości łuku odcinka do następnego ogrodu (krzywa Catmulla-Roma przez punkty path, liczone skryptem).",
+  "size": [1376, 768],
+  "places": [
+    { "n": 1, "motif": "dawn-meadow", "name": "Łąka o świcie", "at": [130, 690], "stop": [140, 662] },
+    { "n": 2, "motif": "blossom-wall", "name": "Kwietna ściana", "at": [470, 500], "stop": [468, 614] },
+    { "n": 3, "motif": "lily-pond", "name": "Staw z liliami", "at": [660, 390], "stop": [880, 388] },
+    { "n": 4, "motif": "hedge", "name": "Żywopłot (labirynt)", "at": [1110, 350], "stop": [962, 254] },
+    { "n": 5, "motif": "garden-dusk", "name": "Ogród o zmroku", "at": [1170, 110], "stop": [1135, 185] },
+    { "n": 6, "motif": "firefly-night", "name": "Noc świetlików (polana)", "at": [690, 100], "stop": [719, 163] }
+  ],
+  "path": {
+    "1-2": { "points": [[140, 662], [158, 656], [175, 650], [192, 643], [210, 636], [230, 628], [250, 622], [275, 617], [300, 614], [325, 612], [350, 612], [375, 613], [400, 614], [420, 614], [440, 614], [468, 614]] },
+    "2-3": { "points": [[468, 614], [472.5, 633], [487.5, 645.5], [503, 655], [519, 666], [535.5, 674.5], [552.5, 682.5], [571, 688], [589.5, 692], [607.5, 695.5], [626, 697.5], [645.5, 698], [664, 697], [685, 695.5], [703, 692.5], [720.5, 686.5], [737, 678], [752.5, 668], [767.5, 655.5], [780, 640.5], [786.5, 622.5], [780, 604], [767.5, 588.5], [753, 575.5], [743, 557], [741.5, 538.5], [740, 517.5], [744.5, 498.5], [758.5, 483.5], [772, 471], [789, 461.5], [808, 457.5], [827.5, 461], [845, 467], [864.5, 465], [880.5, 453], [892.5, 436], [896, 417], [890, 400], [880, 388]] },
+    "3-4": { "points": [[880, 388], [864.5, 377.5], [851, 362.5], [843, 342.5], [842, 324], [849.5, 304], [864.5, 290], [882.5, 278.5], [900, 268], [920, 262], [942, 258], [962, 254]] },
+    "4-5": { "points": [[962, 254], [976.5, 247], [997, 242.5], [1017.5, 239], [1037.5, 233], [1058, 228.5], [1075.5, 217.5], [1090, 207.5], [1108, 197], [1125, 186], [1135, 185]] },
+    "5-6": { "points": [[1135, 185], [1125, 186], [1108, 197], [1090, 207.5], [1075.5, 217.5], [1058, 228.5], [1037.5, 233], [1017.5, 239], [997, 242.5], [976.5, 247], [962, 254], [942, 258], [920, 262], [900, 268], [882.5, 278.5], [860, 291], [841.5, 300], [823, 302], [803.5, 297.5], [786, 291.5], [766, 288.5], [747.5, 285], [727.5, 279], [710.5, 270], [698.5, 256], [693, 240], [696, 224], [703, 212], [712, 197], [716, 180], [719, 163]] },
+    "6-7": { "points": [[719, 163], [726, 150], [733, 138], [728, 126], [720, 116], [716, 106]] }
+  },
+  "levels": [
+    { "level": 1, "garden": 1, "at": [140, 662], "where": "ogród 1 (stop)" },
+    { "level": 2, "garden": 1, "at": [300.2, 614.0], "where": "połowa odcinka 1-2" },
+    { "level": 3, "garden": 2, "at": [468, 614], "where": "ogród 2 (stop)" },
+    { "level": 4, "garden": 2, "at": [785.8, 627.6], "where": "połowa odcinka 2-3" },
+    { "level": 5, "garden": 3, "at": [880, 388], "where": "ogród 3 (stop)" },
+    { "level": 6, "garden": 3, "at": [858.2, 294.9], "where": "połowa odcinka 3-4" },
+    { "level": 7, "garden": 4, "at": [962, 254], "where": "ogród 4 (stop)" },
+    { "level": 8, "garden": 4, "at": [1053.2, 230.0], "where": "połowa odcinka 4-5" },
+    { "level": 9, "garden": 5, "at": [1135, 185], "where": "ogród 5 (stop)" },
+    { "level": 10, "garden": 5, "at": [870.5, 285.3], "where": "połowa odcinka 5-6" },
+    { "level": 11, "garden": 6, "at": [719, 163], "where": "ogród 6 (stop)" },
+    { "level": 12, "garden": 6, "at": [732.4, 134.0], "where": "połowa odcinka 6-7" }
+  ]
+}

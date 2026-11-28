@@ -1,0 +1,25 @@
+{
+  "about": "Mapa ogrodu „Lodowy staw” — ogród 2 krainy Szronowy Ogród (5 poziomów, ogrod.html?garden=ice-pond). Obraz: assets/lands/garden-ice-pond.webp (2752×1536, z assets/generated/garden-ice-pond.png, pochodzenie w .json, prompt assets/prompts/garden-ice-pond.txt), rysowany w polu 1376×768; współrzędne w pikselach tego pola (1 px pola = 2 px mapy 2K). Wejście: otwarta furtka w kamiennym murze na dole (entrance), wyjście: otwarta brama w murze u góry (exit). Jedna piaszczysta droga w kształcie S między dwoma zamarzniętymi stawami, bez odnóg. maxStopDistance: jak Łąka o świcie. elements: at — środek miejsca; stop — postój (na drodze, gdy droga leży najwyżej 80 px 2K od mgły; inaczej po śniegu); branch — punkt drogi, z którego ogrodnik schodzi z drogi; fog — elipsy mgły ciasno nad samym miejscem. walk / exitWalk: trasy przejść z bloom. Graf dróg i trasy: tmp/tasks/BLG-22/work/r73/swiat/winter/ice-pond/graph.json (wtrace.cjs), plan.cjs; nakładka winter/ice-pond/trasy.png.",
+  "name": "Lodowy staw",
+  "size": [1376, 768],
+  "entrance": [690, 700],
+  "exit": [705, 110],
+  "exitThrough": [[706, 80], [707, 55]],
+  "maxStopDistance": {"px2K": 80, "pxField": 40, "measuredTo": "krawędź obszaru mgły miejsca (suma elips fog)", "rule": "Postój ogrodnika przy odsłanianym miejscu leży najwyżej 80 px mapy 2K od krawędzi mgły tego miejsca; najpierw najbliższy punkt ścieżki, a gdy i tak dalej — kilka kroków po trawie w stronę miejsca i powrót na ścieżkę przy następnym poziomie. Przyszłe mapy ogrodów: w prompcie każde miejsce przylega do ścieżki."},
+  "elements": [
+    {"n": 1, "name": "Oszronione trzciny i ciemierniki", "at": [1010, 580], "stop": [881, 516], "branch": [881, 516], "stopDistance2K": 63, "fog": [[1010, 580, 120, 90]]},
+    {"n": 2, "name": "Pomost z czerwonymi sankami", "at": [520, 560], "stop": [641.5, 604.5], "branch": [700, 642.5], "stopDistance2K": 60, "fog": [[520, 560, 105, 70]]},
+    {"n": 3, "name": "Kryształowe kwiaty lodu", "at": [888, 295], "stop": [819.5, 384.5], "branch": [819.5, 384.5], "stopDistance2K": 71, "fog": [[888, 295, 88, 72]]},
+    {"n": 4, "name": "Wysepka derenia i jaśminu zimowego", "at": [298, 280], "stop": [447.5, 267], "branch": [603, 238], "stopDistance2K": 61, "fog": [[298, 280, 120, 85]]},
+    {"n": 5, "name": "Zamarznięty wodospad z turkusowego lodu", "at": [1255, 150], "stop": [1085, 166], "branch": [1085, 166], "stopDistance2K": 71, "fog": [[1255, 150, 135, 160]]}
+  ],
+  "occluders": [],
+  "walk": {
+    "0-1": {"points": [[690, 700], [690, 681.5], [691.5, 663.5], [698, 646.5], [711, 634], [727, 625.5], [744, 617.5], [759.5, 608], [775, 599], [791, 590], [808, 580], [824, 569], [839.5, 557], [854, 545.5], [868, 531.5], [879.5, 517.5], [881, 516]], "bloom": [[0, 281]]},
+    "1-2": {"points": [[881, 516], [869.5, 530.5], [856, 544], [841.5, 556], [827, 567], [811, 578], [794.5, 588], [778.5, 597], [761.5, 607], [745.5, 616.5], [729, 624.5], [712.5, 632.5], [700, 642.5], [685.5, 633], [671, 623.5], [656, 614], [641.5, 604.5]], "bloom": [[223, 292]]},
+    "2-3": {"points": [[641.5, 604.5], [656, 614], [671, 623.5], [685.5, 633], [700, 642.5], [715.5, 630], [733, 623], [749, 614.5], [765, 605], [782, 595], [798, 586], [814.5, 576], [830, 564.5], [844.5, 553.5], [859, 541.5], [872, 527.5], [883.5, 512.5], [891.5, 495.5], [893, 477], [889.5, 459], [882, 441], [870.5, 427.5], [856, 415.5], [841.5, 403], [828, 391], [819.5, 384.5]], "bloom": [[278, 456]]},
+    "3-4": {"points": [[819.5, 384.5], [802, 378], [785.5, 371.5], [767.5, 364], [750, 356.5], [731.5, 348.5], [713.5, 341], [696, 334], [678, 327], [661, 318], [645.5, 306.5], [631, 294], [618.5, 278.5], [609, 261.5], [604.5, 244], [603, 238], [585.5, 241], [568.5, 244.5], [551, 247.5], [534, 251], [516.5, 254], [499.5, 257.5], [482, 260.5], [465, 264], [447.5, 267]], "bloom": [[0, 432]]},
+    "4-5": {"points": [[447.5, 267], [465, 264], [482, 260.5], [499.5, 257.5], [516.5, 254], [534, 251], [551, 247.5], [568.5, 244.5], [585.5, 241], [603, 238], [603, 219], [606.5, 199.5], [619, 185], [631, 171.5], [646, 158.5], [663.5, 152.5], [680.5, 145.5], [697, 137], [712, 128], [730, 124], [748, 121.5], [766, 120.5], [784, 120.5], [802, 121], [820, 121.5], [839.5, 122.5], [859, 123], [878.5, 124], [898, 125], [917.5, 127], [937, 129.5], [956.5, 132.5], [976, 136.5], [994, 140.5], [1013, 145.5], [1032, 150.5], [1050.5, 156], [1069.5, 161.5], [1085, 166]], "bloom": [[158, 706]]}
+  },
+  "exitWalk": {"points": [[1085, 166], [1067.5, 161], [1048.5, 155.5], [1030, 150], [1011.5, 145], [992, 140], [974, 136], [954.5, 132.5], [935, 129], [915.5, 127], [896, 125], [876.5, 123.5], [857, 123], [838, 122], [818, 121.5], [800, 121], [782, 120.5], [764, 120.5], [746, 121.5], [728, 124.5], [705.5, 123], [705, 110]], "bloom": [[385, 398]]}
+}

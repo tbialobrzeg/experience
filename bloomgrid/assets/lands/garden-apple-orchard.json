@@ -1,0 +1,28 @@
+{
+  "about": "Mapa ogrodu „Jabłoniowy sad” — ogród 1 krainy Złoty Sad (5 poziomów, szkic ogrod.html?garden=apple-orchard). Obraz: assets/lands/garden-apple-orchard.webp (2752×1536, z assets/generated/garden-apple-orchard.png, pochodzenie w .json, prompt assets/prompts/garden-apple-orchard.txt), rysowany w polu 1376×768; współrzędne w pikselach tego pola (1 px pola = 2 px mapy 2K). Wejście: drewniana furtka w żywopłocie z jarzębiną na dole (entrance — start ogrodnika w progu), wyjście: łukowe drzwi w kamiennym murze u góry (exit). Droga: jedna, w kształcie S, bez odnóg. Miejsca 1, 2 i 5 leżą dalej od drogi niż 80 px 2K — postój po trawie (reguła Łąki v3); zejście do kosza (miejsce 1) prowadzi za lewym skrzydłem furtki, więc oba skrzydła są w occluders (rysowane nad ogrodnikiem, gdy stopy są wyżej niż próg furtki); mgła murku z gruszami ma małą elipsę nad jego prawym narożnikiem przy drodze, żeby postój 3 nie wypadł na murku. maxStopDistance: jak Łąka o świcie. elements: at — środek miejsca; stop — postój (na drodze, gdy droga leży najwyżej 80 px 2K od mgły; inaczej po trawie jak Łąka v3); branch — punkt drogi, z którego ogrodnik schodzi na trawę (przy postoju na drodze to sam postój); fog — elipsy mgły ciasno nad samym miejscem. walk / exitWalk: trasy przejść z bloom (kwiaty tylko na odcinkach przechodzonych pierwszy raz); exitThrough: kroki przez bramę wyjścia. Graf dróg i trasy: tmp/tasks/BLG-22/work/r73/swiat/autumn/apple-orchard/graph.json, plan.cjs; nakładka trasy.png w tym katalogu.",
+  "name": "Jabłoniowy sad",
+  "size": [1376, 768],
+  "entrance": [693, 765],
+  "exit": [700, 128],
+  "exitThrough": [[712, 95], [716, 62]],
+  "maxStopDistance": {"px2K": 80, "pxField": 40, "measuredTo": "krawędź obszaru mgły miejsca (suma elips fog)", "rule": "Postój ogrodnika przy odsłanianym miejscu leży najwyżej 80 px mapy 2K od krawędzi mgły tego miejsca; najpierw najbliższy punkt ścieżki, a gdy i tak dalej — kilka kroków po trawie w stronę miejsca i powrót na ścieżkę przy następnym poziomie. Przyszłe mapy ogrodów: w prompcie każde miejsce przylega do ścieżki."},
+  "elements": [
+    {"n": 1, "name": "Kosz czerwonych jabłek pod jabłonką", "at": [230, 500], "stop": [372.5, 566.5], "branch": [696, 665], "stopDistance2K": 61, "fog": [[205, 440, 140, 155], [288, 588, 58, 45]]},
+    {"n": 2, "name": "Drabina przy jabłoni złotych owoców", "at": [1225, 450], "stop": [1048.5, 425], "branch": [968, 440], "stopDistance2K": 61, "fog": [[1235, 390, 160, 140], [1195, 560, 75, 105]]},
+    {"n": 3, "name": "Grusze na murku (szpaler)", "at": [528, 390], "stop": [694.5, 313], "branch": [694.5, 313], "stopDistance2K": 31, "fog": [[528, 390, 158, 105], [668, 298, 16, 12]]},
+    {"n": 4, "name": "Piwniczka na jabłka w pagórku", "at": [975, 270], "stop": [915.5, 371], "branch": [915.5, 371], "stopDistance2K": 30, "fog": [[965, 265, 165, 95], [1043, 362, 40, 28]]},
+    {"n": 5, "name": "Prastara jabłoń z latarenkami", "at": [300, 130], "stop": [565, 172], "branch": [617, 200], "stopDistance2K": 61, "fog": [[300, 125, 245, 140]]}
+  ],
+  "occluders": [
+    {"poly": [[585, 668], [586, 662], [598, 660], [610, 664], [620, 662], [628, 654], [640, 650], [646, 643], [656, 640], [661, 636], [668, 633], [676, 636], [677, 768], [585, 768]], "feetAbove": 700},
+    {"poly": [[710, 640], [712, 633], [725, 634], [735, 640], [745, 647], [755, 650], [762, 657], [775, 662], [790, 662], [800, 665], [800, 768], [710, 768]], "feetAbove": 700}
+  ],
+  "walk": {
+    "0-1": {"points": [[693, 765], [693, 747], [693, 729], [693, 711], [694, 693], [695.5, 675], [696, 665], [679, 660], [662, 654.5], [645, 649.5], [628, 644.5], [611, 639], [594, 634], [577, 628.5], [560, 623.5], [543, 618.5], [525.5, 613], [508.5, 608], [491.5, 603], [474.5, 597.5], [457.5, 592.5], [440.5, 587], [423.5, 582], [406.5, 577], [389.5, 571.5], [372.5, 566.5]], "bloom": [[0, 438]]},
+    "1-2": {"points": [[372.5, 566.5], [389.5, 571.5], [406.5, 577], [423.5, 582], [440.5, 587], [457.5, 592.5], [474.5, 597.5], [491.5, 603], [508.5, 608], [525.5, 613], [543, 618.5], [560, 623.5], [577, 628.5], [594, 634], [611, 639], [628, 644.5], [645, 649.5], [662, 654.5], [679, 660], [696, 665], [705, 647.5], [719, 636], [735, 627], [754, 622], [773, 616.5], [792, 611], [811, 605], [829.5, 599], [846.5, 588.5], [863, 578], [877.5, 567.5], [892, 556.5], [907.5, 544], [922.5, 531.5], [937, 518], [951, 504], [960, 489], [967, 472], [968, 454], [968, 440], [984, 437], [1000, 434], [1016.5, 431], [1032.5, 428], [1048.5, 425]], "bloom": [[338, 797]]},
+    "2-3": {"points": [[1048.5, 425], [1032.5, 428], [1016.5, 431], [1000, 434], [984, 437], [968, 440], [964.5, 422], [958.5, 405.5], [946, 389.5], [931, 380], [915.5, 371], [897.5, 362.5], [879, 356.5], [860, 350], [841, 345.5], [821.5, 341], [802, 336.5], [782.5, 333], [763, 329.5], [745, 326], [727, 322.5], [709, 319], [694.5, 313]], "bloom": [[82, 403]]},
+    "3-4": {"points": [[694.5, 313], [713, 319.5], [731, 323], [749, 327], [767, 330], [786.5, 333.5], [806, 337.5], [825.5, 341.5], [844.5, 346.5], [864, 351.5], [882.5, 357.5], [901.5, 364], [915.5, 371]], "bloom": []},
+    "4-5": {"points": [[915.5, 371], [897.5, 362.5], [879, 356.5], [860, 350], [841, 345.5], [821.5, 341], [802, 336.5], [782.5, 333], [763, 329.5], [745, 326], [727, 322.5], [709, 319], [691, 311], [673.5, 302.5], [657.5, 291], [643.5, 279.5], [632.5, 263.5], [623, 246], [616.5, 229], [616, 209.5], [617, 200], [599.5, 190.5], [582.5, 181.5], [565, 172]], "bloom": [[214, 436]]}
+  },
+  "exitWalk": {"points": [[565, 172], [582.5, 181.5], [599.5, 190.5], [617, 200], [626, 183.5], [639, 170.5], [653, 159], [670, 148], [685, 138], [700, 128]], "bloom": [[59, 171]]}
+}

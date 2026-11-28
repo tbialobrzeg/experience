@@ -1,0 +1,2968 @@
+{
+  "fixtures": {
+    "default": {
+      "locale": "pl",
+      "daily_date_iso": "2026-11-10",
+      "strings": {
+        "app_name": "Bloomgrid",
+        "tagline": "Układaj klocki na grządce 8×8",
+        "mode_daily": "Wyzwanie dnia",
+        "daily_date": "10 listopada",
+        "score": "Wynik",
+        "record": "Rekord",
+        "record_daily": "Rekord dnia",
+        "exit_label": "Wyjdź do ekranu startowego",
+        "watering_sr": "Podlewanie: {d} z 3 kropelek",
+        "card_drops_1": "+1 kropelka",
+        "card_drops_few": "+{n} kropelki",
+        "card_drops_many": "+{n} kropelek",
+        "card_drops_hint": "3 kropelki = Pełne podlanie",
+        "over_drops": "{d} z 3 kropelek — dokończ w następnej grze",
+        "card_place": "położony klocek",
+        "card_line_1": "1 linia",
+        "card_lines_few": "{k} linie naraz",
+        "card_lines_many": "{k} linii naraz",
+        "card_flowerbed": "Kolorowa rabata +{n}",
+        "card_empty": "Pusta grządka +{n}",
+        "card_empty_head": "Pusta grządka!",
+        "card_level_head": "Nowy poziom!",
+        "full_watering": "Pełne podlanie!",
+        "praise_empty": "Pusta grządka! +{n}",
+        "save_error_short": "Nie zapisano",
+        "move_points_sr": "Ruch: +{n} pkt",
+        "new_game": "Nowa gra",
+        "continue": "Kontynuuj",
+        "daily": "Wyzwanie dnia",
+        "meta_record": "Rekord {n}",
+        "meta_saved": "Zapisana gra · wynik {n}",
+        "meta_daily": "Rekord dnia {n}",
+        "play_again": "Zagraj ponownie",
+        "to_home": "Ekran startowy",
+        "game_over": "Koniec gry",
+        "new_record": "Nowy rekord!",
+        "daily_until_midnight": "Ten sam ciąg klocków obowiązuje do północy.",
+        "daily_new_available": "Nowe wyzwanie dnia jest już dostępne.",
+        "confirm_title": "Zakończyć podejście?",
+        "confirm_body": "Wynik nie trafi do rekordu",
+        "confirm_end": "Zakończ",
+        "confirm_keep": "Graj dalej",
+        "save_error": "Nie udało się zapisać gry",
+        "retry": "Spróbuj ponownie",
+        "read_error": "Nie udało się odczytać zapisanej gry",
+        "crash": "Coś poszło nie tak",
+        "restart": "Uruchom ponownie",
+        "board_sr": "Plansza 8×8, zajęte pola: {n} z 64",
+        "tray_sr": "Klocki do położenia",
+        "piece_sr": "Klocek: {n} {cells}, {color}",
+        "piece_role": "klocek do przeciągnięcia",
+        "slot_empty_sr": "Położony",
+        "cells_one": "pole",
+        "cells_few": "pola",
+        "cells_many": "pól",
+        "bonus_badge": "+720",
+        "bonus_sr": "linia jednego koloru, Kolorowa rabata +720",
+        "no_moves": "Nie ma już miejsca na żaden klocek",
+        "no_fit_sr": "nie mieści się",
+        "over_reason": "Brak ruchów — żaden klocek się nie mieści",
+        "record_gap": "Do rekordu zabrakło {n}",
+        "record_tied": "Rekord wyrównany",
+        "sound": "Efekty",
+        "music": "Muzyka",
+        "praise_2": "Świetnie!",
+        "praise_3": "Wspaniale!",
+        "praise_4": "Cudownie!",
+        "praise_5": "Rajski ogród!",
+        "praise_flowerbed": "Kolorowa rabata!",
+        "level": "Poziom {n}",
+        "over_level": "Poziom {n} · {name}",
+        "motifs": {
+          "blossom-wall": "Kwietna ściana",
+          "lily-pond": "Staw z liliami",
+          "garden-dusk": "Ogród o zmroku",
+          "dawn-meadow": "Łąka o świcie",
+          "hedge": "Żywopłot",
+          "firefly-night": "Noc świetlików"
+        },
+        "colors": {
+          "poppy": "mak",
+          "sun": "słonecznik",
+          "leaf": "koniczyna",
+          "drop": "chaber",
+          "berry": "kwiat wiśni"
+        },
+        "journey_head": "Odkrywaj {l} krainy i {g} ogrodów",
+        "journey_garden": "Ogród {n} z {m} · {garden}",
+        "journey_sr": "Podróż: {land}, ogród {n} z {m} — {garden}. Graj dalej.",
+        "scene_entry_sr": "Wejście do poziomu {n} · {garden}",
+        "scene_level_sr": "Przejście na poziom {n} · {garden}",
+        "pause_label": "Pauza",
+        "pause_title": "Pauza",
+        "pause_text": "Gra jest zapisana. Twój poziom i postęp w ogrodzie zostają — możesz wrócić, kiedy chcesz.",
+        "pause_text_daily": "Wyzwanie dnia jest zapisane. Możesz do niego wrócić dziś, kiedy chcesz.",
+        "pause_resume": "Graj dalej",
+        "pause_home": "Ekran główny",
+        "can_sr": "Konewka: {n}",
+        "can_hint": "Stuknij pole — Konewka je podleje i pole zniknie. Stuknij Konewkę, żeby skończyć.",
+        "card_can_gain": "+1 Konewka",
+        "card_can_sub": "stuknij Konewkę, potem pola",
+        "card_can_full": "Konewki: {n} z {n}",
+        "card_can_full_sub": "najpierw użyj jednej",
+        "tut_title": "Konewka",
+        "tut_1": "Za 3 kropelki dostajesz Konewkę. Masz 3 Konewki.",
+        "tut_2": "Stuknij Konewkę — włącza się podlewanie.",
+        "tut_3": "Stuknij pole — Konewka je podleje i pole zniknie.",
+        "tut_4": "Każde pole zużywa jedną Konewkę.",
+        "tut_5": "Stuknij Konewkę jeszcze raz, żeby skończyć. Została 1 na później.",
+        "tut_again": "Pokaż jeszcze raz",
+        "tut_play": "Graj",
+        "lands": {
+          "spring-meadow": "Wiosenna Łąka",
+          "summer-rose-garden": "Letni Różany Ogród",
+          "golden-orchard": "Złoty Sad",
+          "frost-garden": "Szronowy Ogród"
+        },
+        "land_titles": {
+          "spring-meadow": "Kraina Wiosennej Łąki",
+          "summer-rose-garden": "Kraina Letniego Różanego Ogrodu",
+          "golden-orchard": "Kraina Złotego Sadu",
+          "frost-garden": "Kraina Szronowego Ogrodu"
+        },
+        "gardens": {
+          "dawn-meadow": "Łąka o świcie",
+          "blossom-wall": "Kwietna ściana",
+          "lily-pond": "Staw z liliami",
+          "dusk-greenhouse": "Szklarnia o zmroku",
+          "rose-arch": "Różana brama",
+          "lavender-field": "Lawendowe pole",
+          "hydrangea-fountain": "Fontanna hortensji",
+          "chamomile-hill": "Rumiankowe wzgórze",
+          "apple-orchard": "Jabłoniowy sad",
+          "pumpkin-patch": "Dyniowe pole",
+          "dahlia-garden": "Ogród dalii",
+          "maple-grove": "Klonowy zagajnik",
+          "snowdrop-glade": "Polana przebiśniegów",
+          "ice-pond": "Lodowy staw",
+          "holly-court": "Ostrokrzewowy dziedziniec",
+          "aurora-garden": "Zorzowy ogród"
+        },
+        "meta_daily_saved": "Dzisiejsze podejście · wynik {n}"
+      },
+      "scenarios": {
+        "home.first-run": {
+          "screen": "home",
+          "records": {
+            "classic": 0,
+            "daily": 0
+          },
+          "saved": null,
+          "notice": null,
+          "classicLevel": 1
+        },
+        "home.with-records": {
+          "screen": "home",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "saved": null,
+          "notice": null,
+          "classicLevel": 24
+        },
+        "home.resume-available": {
+          "screen": "home",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "saved": {
+            "score": 2400
+          },
+          "notice": null,
+          "classicLevel": 4
+        },
+        "home.read-error": {
+          "screen": "home",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "saved": null,
+          "notice": "read-error",
+          "classicLevel": 24
+        },
+        "game.classic-start": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 20261110,
+          "board": [
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........"
+          ],
+          "tray": [
+            {
+              "shape": "t4-down",
+              "color": "poppy"
+            },
+            {
+              "shape": "square2",
+              "color": "drop"
+            },
+            {
+              "shape": "line3-h",
+              "color": "sun"
+            }
+          ],
+          "score": 0,
+          "drops": 0
+        },
+        "game.classic-start-drops": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 20261110,
+          "board": [
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........"
+          ],
+          "tray": [
+            {
+              "shape": "t4-down",
+              "color": "poppy"
+            },
+            {
+              "shape": "square2",
+              "color": "drop"
+            },
+            {
+              "shape": "line3-h",
+              "color": "sun"
+            }
+          ],
+          "score": 0,
+          "drops": 2
+        },
+        "game.classic-resumed": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 4471,
+          "board": [
+            "........",
+            ".....ss.",
+            "b....s..",
+            "bb..ddd.",
+            "ll.pp...",
+            "llpp.bb.",
+            "dsl.lbbl",
+            "pdsl.bsd"
+          ],
+          "tray": [
+            {
+              "shape": "square2",
+              "color": "drop"
+            },
+            {
+              "shape": "l4-b",
+              "color": "leaf"
+            },
+            {
+              "shape": "corner3-tl",
+              "color": "sun"
+            }
+          ],
+          "score": 2400,
+          "drops": 1
+        },
+        "game.daily-start": {
+          "screen": "game",
+          "mode": "daily",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 20261110,
+          "board": [
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........"
+          ],
+          "tray": [
+            {
+              "shape": "line4-h",
+              "color": "berry"
+            },
+            {
+              "shape": "corner3-br",
+              "color": "leaf"
+            },
+            {
+              "shape": "z4-h",
+              "color": "poppy"
+            }
+          ],
+          "score": 0,
+          "drops": 0
+        },
+        "game.dragging-fits": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 4471,
+          "board": [
+            "........",
+            ".....ss.",
+            "b....s..",
+            "bb..ddd.",
+            "ll.pp...",
+            "llpp.bb.",
+            "dsl.lbbl",
+            "pdsl.bsd"
+          ],
+          "tray": [
+            {
+              "shape": "square2",
+              "color": "drop"
+            },
+            {
+              "shape": "l4-b",
+              "color": "leaf"
+            },
+            {
+              "shape": "corner3-tl",
+              "color": "sun"
+            }
+          ],
+          "score": 2400,
+          "drops": 1,
+          "drag": {
+            "slot": 1,
+            "row": 0,
+            "col": 2
+          }
+        },
+        "game.dragging-line-preview": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 7,
+          "board": [
+            "........",
+            "........",
+            "..b.....",
+            "..b.....",
+            "dd.bb...",
+            "lllllll.",
+            "spdsbpd.",
+            ".......d"
+          ],
+          "tray": [
+            {
+              "shape": "line2-v",
+              "color": "leaf"
+            },
+            {
+              "shape": "square2",
+              "color": "sun"
+            },
+            {
+              "shape": "corner5-tl",
+              "color": "berry"
+            }
+          ],
+          "score": 4240,
+          "drops": 1,
+          "drag": {
+            "slot": 0,
+            "row": 5,
+            "col": 7
+          }
+        },
+        "game.line-clear": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 31,
+          "board": [
+            "........",
+            "........",
+            "..b.....",
+            "..b.....",
+            "dd.bb...",
+            "l.....p.",
+            "spd.bpdl",
+            "pdsl.bsd"
+          ],
+          "tray": [
+            {
+              "shape": "single",
+              "color": "sun"
+            },
+            {
+              "shape": "square2",
+              "color": "drop"
+            },
+            {
+              "shape": "line3-v",
+              "color": "poppy"
+            }
+          ],
+          "score": 1680,
+          "drops": 0,
+          "move": {
+            "slot": 0,
+            "row": 7,
+            "col": 4
+          }
+        },
+        "game.color-bonus": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 32,
+          "board": [
+            "........",
+            "........",
+            "..b.....",
+            "..b.....",
+            "dd.bb...",
+            "lllllll.",
+            "spd.bpd.",
+            ".......d"
+          ],
+          "tray": [
+            {
+              "shape": "single",
+              "color": "leaf"
+            },
+            {
+              "shape": "line3-h",
+              "color": "sun"
+            },
+            {
+              "shape": "square2",
+              "color": "berry"
+            }
+          ],
+          "score": 1680,
+          "drops": 0,
+          "move": {
+            "slot": 0,
+            "row": 5,
+            "col": 7
+          }
+        },
+        "game.combo-color": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 32,
+          "board": [
+            "........",
+            "........",
+            "..b.....",
+            "..b.....",
+            "dd.bb...",
+            "lllllll.",
+            "spd.bpd.",
+            ".......d"
+          ],
+          "tray": [
+            {
+              "shape": "single",
+              "color": "leaf"
+            },
+            {
+              "shape": "line3-h",
+              "color": "sun"
+            },
+            {
+              "shape": "square2",
+              "color": "berry"
+            }
+          ],
+          "score": 1680,
+          "drops": 1,
+          "move": {
+            "slot": 0,
+            "row": 5,
+            "col": 7
+          }
+        },
+        "game.combo": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 33,
+          "board": [
+            "......p.",
+            "......d.",
+            "b.....s.",
+            "bb....b.",
+            "l.....l.",
+            "ddsbl..s",
+            "......d.",
+            "p.....s."
+          ],
+          "tray": [
+            {
+              "shape": "line2-h",
+              "color": "poppy"
+            },
+            {
+              "shape": "t4-up",
+              "color": "drop"
+            },
+            {
+              "shape": "corner3-tr",
+              "color": "sun"
+            }
+          ],
+          "score": 3280,
+          "drops": 1,
+          "move": {
+            "slot": 0,
+            "row": 5,
+            "col": 5
+          }
+        },
+        "game.daily-exit-confirm": {
+          "screen": "game",
+          "mode": "daily",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 20261110,
+          "board": [
+            "........",
+            "........",
+            "....s...",
+            "...ss...",
+            "b..d....",
+            "bb.dd...",
+            "lbbpl...",
+            "llppl.d."
+          ],
+          "tray": [
+            {
+              "shape": "line4-h",
+              "color": "berry"
+            },
+            {
+              "shape": "square2",
+              "color": "drop"
+            },
+            {
+              "shape": "z4-h",
+              "color": "poppy"
+            }
+          ],
+          "score": 880,
+          "drops": 0,
+          "overlay": "confirm"
+        },
+        "game.save-error": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 4471,
+          "board": [
+            "........",
+            ".....ss.",
+            "b....s..",
+            "bb..ddd.",
+            "ll.pp...",
+            "llpp.bb.",
+            "dsl.lbbl",
+            "pdsl.bsd"
+          ],
+          "tray": [
+            {
+              "shape": "square2",
+              "color": "drop"
+            },
+            {
+              "shape": "l4-b",
+              "color": "leaf"
+            },
+            {
+              "shape": "corner3-tl",
+              "color": "sun"
+            }
+          ],
+          "score": 2400,
+          "drops": 1,
+          "alert": "save-error"
+        },
+        "game.crash": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 4471,
+          "board": [
+            "........",
+            ".....ss.",
+            "b....s..",
+            "bb..ddd.",
+            "ll.pp...",
+            "llpp.bb.",
+            "dsl.lbbl",
+            "pdsl.bsd"
+          ],
+          "tray": [
+            {
+              "shape": "square2",
+              "color": "drop"
+            },
+            {
+              "shape": "l4-b",
+              "color": "leaf"
+            },
+            {
+              "shape": "corner3-tl",
+              "color": "sun"
+            }
+          ],
+          "score": 2400,
+          "drops": 1,
+          "alert": "crash"
+        },
+        "game.over-classic": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 1,
+          "board": [
+            "pdsl.bsd",
+            "lb.dpsl.",
+            "sdplb.bp",
+            ".bsdlpds",
+            "dlb.sp.l",
+            "sp.dlbsd",
+            "ldsbp.pl",
+            "d.spl.sd"
+          ],
+          "tray": [
+            {
+              "shape": "square3",
+              "color": "berry"
+            },
+            {
+              "shape": "line5-h",
+              "color": "sun"
+            },
+            {
+              "shape": "line5-v",
+              "color": "poppy"
+            }
+          ],
+          "score": 4080,
+          "drops": 2,
+          "over": {
+            "record": 18420,
+            "newRecord": false
+          }
+        },
+        "game.over-classic-new-record": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 1,
+          "board": [
+            "pdsl.bsd",
+            "lb.dpsl.",
+            "sdplb.bp",
+            ".bsdlpds",
+            "dlb.sp.l",
+            "sp.dlbsd",
+            "ldsbp.pl",
+            "d.spl.sd"
+          ],
+          "tray": [
+            {
+              "shape": "square3",
+              "color": "berry"
+            },
+            {
+              "shape": "line5-h",
+              "color": "sun"
+            },
+            {
+              "shape": "line5-v",
+              "color": "poppy"
+            }
+          ],
+          "score": 22000,
+          "drops": 0,
+          "over": {
+            "record": 22000,
+            "newRecord": true
+          }
+        },
+        "game.over-daily": {
+          "screen": "game",
+          "mode": "daily",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 1,
+          "board": [
+            "pdsl.bsd",
+            "lb.dpsl.",
+            "sdplb.bp",
+            ".bsdlpds",
+            "dlb.sp.l",
+            "sp.dlbsd",
+            "ldsbp.pl",
+            "d.spl.sd"
+          ],
+          "tray": [
+            {
+              "shape": "line5-v",
+              "color": "poppy"
+            },
+            {
+              "shape": "rect-3x2",
+              "color": "drop"
+            },
+            {
+              "shape": "line4-v",
+              "color": "poppy"
+            }
+          ],
+          "score": 2160,
+          "drops": 0,
+          "over": {
+            "record": 2980,
+            "newRecord": false,
+            "dailyInfo": "until-midnight"
+          }
+        },
+        "game.over-daily-new-day": {
+          "screen": "game",
+          "mode": "daily",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 1,
+          "board": [
+            "pdsl.bsd",
+            "lb.dpsl.",
+            "sdplb.bp",
+            ".bsdlpds",
+            "dlb.sp.l",
+            "sp.dlbsd",
+            "ldsbp.pl",
+            "d.spl.sd"
+          ],
+          "tray": [
+            {
+              "shape": "line5-v",
+              "color": "poppy"
+            },
+            {
+              "shape": "rect-3x2",
+              "color": "drop"
+            },
+            {
+              "shape": "line4-v",
+              "color": "poppy"
+            }
+          ],
+          "score": 3280,
+          "drops": 0,
+          "over": {
+            "record": null,
+            "newRecord": false,
+            "dailyInfo": "new-available"
+          }
+        },
+        "home.music-muted": {
+          "screen": "home",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "saved": null,
+          "notice": null,
+          "music": false,
+          "classicLevel": 24
+        },
+        "home.all-muted": {
+          "screen": "home",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "saved": null,
+          "notice": null,
+          "music": false,
+          "sound": false,
+          "classicLevel": 24
+        },
+        "game.music-muted": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 4471,
+          "board": [
+            "........",
+            ".....ss.",
+            "b....s..",
+            "bb..ddd.",
+            "ll.pp...",
+            "llpp.bb.",
+            "dsl.lbbl",
+            "pdsl.bsd"
+          ],
+          "tray": [
+            {
+              "shape": "square2",
+              "color": "drop"
+            },
+            {
+              "shape": "l4-b",
+              "color": "leaf"
+            },
+            {
+              "shape": "corner3-tl",
+              "color": "sun"
+            }
+          ],
+          "score": 2400,
+          "drops": 1,
+          "music": false
+        },
+        "game.no-moves-classic": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 1,
+          "board": [
+            "pdsl.bsd",
+            "lb.dpsl.",
+            "sdplb.bp",
+            ".bsdlpds",
+            "dlb.sp.l",
+            "sp.dlbsd",
+            "ldsbp.pl",
+            "d.spl.sd"
+          ],
+          "tray": [
+            {
+              "shape": "square3",
+              "color": "berry"
+            },
+            {
+              "shape": "line5-h",
+              "color": "sun"
+            },
+            {
+              "shape": "rect-3x2",
+              "color": "drop"
+            }
+          ],
+          "score": 4080,
+          "drops": 0,
+          "noMoves": true
+        },
+        "game.no-moves-daily": {
+          "screen": "game",
+          "mode": "daily",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 1,
+          "board": [
+            "pdsl.bsd",
+            "lb.dpsl.",
+            "sdplb.bp",
+            ".bsdlpds",
+            "dlb.sp.l",
+            "sp.dlbsd",
+            "ldsbp.pl",
+            "d.spl.sd"
+          ],
+          "tray": [
+            {
+              "shape": "line5-v",
+              "color": "poppy"
+            },
+            {
+              "shape": "rect-3x2",
+              "color": "drop"
+            },
+            {
+              "shape": "line4-v",
+              "color": "poppy"
+            }
+          ],
+          "score": 2160,
+          "drops": 0,
+          "noMoves": true
+        },
+        "game.over-classic-tied": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 1,
+          "board": [
+            "pdsl.bsd",
+            "lb.dpsl.",
+            "sdplb.bp",
+            ".bsdlpds",
+            "dlb.sp.l",
+            "sp.dlbsd",
+            "ldsbp.pl",
+            "d.spl.sd"
+          ],
+          "tray": [
+            {
+              "shape": "square3",
+              "color": "berry"
+            },
+            {
+              "shape": "line5-h",
+              "color": "sun"
+            },
+            {
+              "shape": "line5-v",
+              "color": "poppy"
+            }
+          ],
+          "score": 18420,
+          "drops": 0,
+          "over": {
+            "record": 18420,
+            "newRecord": false
+          }
+        },
+        "game.level-up": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 4471,
+          "board": [
+            "........",
+            ".....ss.",
+            "b....s..",
+            "bb..ddd.",
+            "ll.pp...",
+            "llpp.bb.",
+            "dsl.lbbl",
+            "pdsldbs."
+          ],
+          "tray": [
+            {
+              "shape": "single",
+              "color": "drop"
+            },
+            {
+              "shape": "l4-b",
+              "color": "leaf"
+            },
+            {
+              "shape": "corner3-tl",
+              "color": "sun"
+            }
+          ],
+          "score": 1520,
+          "drops": 1,
+          "move": {
+            "slot": 0,
+            "row": 7,
+            "col": 7
+          },
+          "step": "level",
+          "replay": true
+        },
+        "game.level-up-praise": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 7,
+          "board": [
+            "........",
+            "........",
+            "..b.....",
+            "..b.....",
+            "dd.bb...",
+            "lllllll.",
+            "spdsbpd.",
+            ".......d"
+          ],
+          "tray": [
+            {
+              "shape": "line2-v",
+              "color": "leaf"
+            },
+            {
+              "shape": "square2",
+              "color": "sun"
+            },
+            {
+              "shape": "corner5-tl",
+              "color": "berry"
+            }
+          ],
+          "score": 1600,
+          "drops": 0,
+          "move": {
+            "slot": 0,
+            "row": 5,
+            "col": 7
+          },
+          "step": "level",
+          "replay": true
+        },
+        "game.empty-garden": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 11,
+          "board": [
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "spdsbpd."
+          ],
+          "tray": [
+            {
+              "shape": "single",
+              "color": "leaf"
+            },
+            {
+              "shape": "square2",
+              "color": "sun"
+            },
+            {
+              "shape": "line3-h",
+              "color": "drop"
+            }
+          ],
+          "score": 4560,
+          "drops": 0,
+          "move": {
+            "slot": 0,
+            "row": 7,
+            "col": 7
+          },
+          "replay": true
+        },
+        "game.empty-garden-level-up": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 11,
+          "board": [
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "spdsbpd."
+          ],
+          "tray": [
+            {
+              "shape": "single",
+              "color": "leaf"
+            },
+            {
+              "shape": "square2",
+              "color": "sun"
+            },
+            {
+              "shape": "line3-h",
+              "color": "drop"
+            }
+          ],
+          "score": 2320,
+          "drops": 0,
+          "move": {
+            "slot": 0,
+            "row": 7,
+            "col": 7
+          },
+          "step": "level",
+          "replay": true
+        },
+        "game.praise-great": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 21,
+          "board": [
+            "........",
+            "........",
+            "........",
+            "l.......",
+            "........",
+            "........",
+            "pdsbl.pd",
+            "dspbl.sb"
+          ],
+          "tray": [
+            {
+              "shape": "line2-v",
+              "color": "drop"
+            },
+            {
+              "shape": "square2",
+              "color": "sun"
+            },
+            {
+              "shape": "line3-h",
+              "color": "berry"
+            }
+          ],
+          "score": 1680,
+          "drops": 0,
+          "move": {
+            "slot": 0,
+            "row": 6,
+            "col": 5
+          },
+          "replay": true
+        },
+        "game.praise-wonderful": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 21,
+          "board": [
+            ".s......",
+            "...b....",
+            "........",
+            "........",
+            "lbsdp.bs",
+            "plbsd.lb",
+            "dplbs.pl",
+            "........"
+          ],
+          "tray": [
+            {
+              "shape": "line3-v",
+              "color": "drop"
+            },
+            {
+              "shape": "square2",
+              "color": "sun"
+            },
+            {
+              "shape": "line3-h",
+              "color": "berry"
+            }
+          ],
+          "score": 2480,
+          "drops": 0,
+          "move": {
+            "slot": 0,
+            "row": 4,
+            "col": 5
+          },
+          "replay": true
+        },
+        "game.praise-amazing": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 21,
+          "board": [
+            ".s...pl.",
+            "...b.dp.",
+            ".....sd.",
+            ".....bs.",
+            ".....lb.",
+            "plbsd..b",
+            "dplbs..l",
+            ".....sd."
+          ],
+          "tray": [
+            {
+              "shape": "square2",
+              "color": "sun"
+            },
+            {
+              "shape": "square2",
+              "color": "sun"
+            },
+            {
+              "shape": "line3-h",
+              "color": "berry"
+            }
+          ],
+          "score": 3280,
+          "drops": 0,
+          "move": {
+            "slot": 0,
+            "row": 5,
+            "col": 5
+          },
+          "replay": true
+        },
+        "game.praise-paradise": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 21,
+          "board": [
+            ".s..dp..",
+            "...bsd..",
+            "....bs..",
+            "....lb..",
+            "lbsd...s",
+            "plbs...b",
+            "dplb...l",
+            "....bs.."
+          ],
+          "tray": [
+            {
+              "shape": "square3",
+              "color": "berry"
+            },
+            {
+              "shape": "square2",
+              "color": "sun"
+            },
+            {
+              "shape": "line3-h",
+              "color": "berry"
+            }
+          ],
+          "score": 4080,
+          "drops": 0,
+          "move": {
+            "slot": 0,
+            "row": 4,
+            "col": 4
+          },
+          "replay": true
+        },
+        "game.flower-bed": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 32,
+          "board": [
+            "........",
+            "........",
+            "..b.....",
+            "..b.....",
+            "dd.bb...",
+            "lllllll.",
+            "spd.bpd.",
+            ".......d"
+          ],
+          "tray": [
+            {
+              "shape": "single",
+              "color": "leaf"
+            },
+            {
+              "shape": "line3-h",
+              "color": "sun"
+            },
+            {
+              "shape": "square2",
+              "color": "berry"
+            }
+          ],
+          "score": 1680,
+          "drops": 0,
+          "move": {
+            "slot": 0,
+            "row": 5,
+            "col": 7
+          },
+          "replay": true
+        },
+        "game.level-5": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 4471,
+          "board": [
+            "........",
+            ".....ss.",
+            "b....s..",
+            "bb..ddd.",
+            "ll.pp...",
+            "llpp.bb.",
+            "dsl.lbbl",
+            "pdsl.bsd"
+          ],
+          "tray": [
+            {
+              "shape": "square2",
+              "color": "berry"
+            },
+            {
+              "shape": "l4-b",
+              "color": "leaf"
+            },
+            {
+              "shape": "corner3-tl",
+              "color": "sun"
+            }
+          ],
+          "score": 3920,
+          "drops": 0
+        },
+        "game.level-6": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 4471,
+          "board": [
+            "........",
+            ".....ss.",
+            "b....s..",
+            "bb..ddd.",
+            "ll.pp...",
+            "llpp.bb.",
+            "dsl.lbbl",
+            "pdsl.bsd"
+          ],
+          "tray": [
+            {
+              "shape": "line3-h",
+              "color": "drop"
+            },
+            {
+              "shape": "l4-b",
+              "color": "leaf"
+            },
+            {
+              "shape": "corner3-tl",
+              "color": "sun"
+            }
+          ],
+          "score": 4480,
+          "drops": 0
+        },
+        "game.watering-bud": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 4471,
+          "board": [
+            "........",
+            ".....ss.",
+            "b....s..",
+            "bb..ddd.",
+            "ll.pp...",
+            "llpp.bb.",
+            "dsl.lbbl",
+            "pdsl.bsd"
+          ],
+          "tray": [
+            {
+              "shape": "square2",
+              "color": "drop"
+            },
+            {
+              "shape": "l4-b",
+              "color": "leaf"
+            },
+            {
+              "shape": "corner3-tl",
+              "color": "sun"
+            }
+          ],
+          "score": 2400,
+          "drops": 1
+        },
+        "game.watering-flower": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 4471,
+          "board": [
+            "........",
+            ".....ss.",
+            "b....s..",
+            "bb..ddd.",
+            "ll.pp...",
+            "llpp.bb.",
+            "dsl.lbbl",
+            "pdsl.bsd"
+          ],
+          "tray": [
+            {
+              "shape": "square2",
+              "color": "drop"
+            },
+            {
+              "shape": "l4-b",
+              "color": "leaf"
+            },
+            {
+              "shape": "corner3-tl",
+              "color": "sun"
+            }
+          ],
+          "score": 2400,
+          "drops": 2
+        },
+        "game.queue-points": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 21,
+          "board": [
+            ".s......",
+            "...b....",
+            "........",
+            "........",
+            "lbsdp.bs",
+            "plbsd.lb",
+            "dplbs.pl",
+            "........"
+          ],
+          "tray": [
+            {
+              "shape": "line3-v",
+              "color": "drop"
+            },
+            {
+              "shape": "square2",
+              "color": "sun"
+            },
+            {
+              "shape": "line3-h",
+              "color": "berry"
+            }
+          ],
+          "score": 1680,
+          "drops": 0,
+          "move": {
+            "slot": 0,
+            "row": 4,
+            "col": 5
+          },
+          "step": "points",
+          "replay": true
+        },
+        "game.queue-drops": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 21,
+          "board": [
+            ".s......",
+            "...b....",
+            "........",
+            "........",
+            "lbsdp.bs",
+            "plbsd.lb",
+            "dplbs.pl",
+            "........"
+          ],
+          "tray": [
+            {
+              "shape": "line3-v",
+              "color": "drop"
+            },
+            {
+              "shape": "square2",
+              "color": "sun"
+            },
+            {
+              "shape": "line3-h",
+              "color": "berry"
+            }
+          ],
+          "score": 1680,
+          "drops": 0,
+          "move": {
+            "slot": 0,
+            "row": 4,
+            "col": 5
+          },
+          "step": "drops",
+          "replay": true
+        },
+        "game.queue-level": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 21,
+          "board": [
+            ".s......",
+            "...b....",
+            "........",
+            "........",
+            "lbsdp.bs",
+            "plbsd.lb",
+            "dplbs.pl",
+            "........"
+          ],
+          "tray": [
+            {
+              "shape": "line3-v",
+              "color": "drop"
+            },
+            {
+              "shape": "square2",
+              "color": "sun"
+            },
+            {
+              "shape": "line3-h",
+              "color": "berry"
+            }
+          ],
+          "score": 1680,
+          "drops": 0,
+          "move": {
+            "slot": 0,
+            "row": 4,
+            "col": 5
+          },
+          "step": "level",
+          "replay": true
+        },
+        "game.move-card-record": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 4700,
+            "daily": 2980
+          },
+          "seed": 21,
+          "board": [
+            "........",
+            "........",
+            "........",
+            "l.......",
+            "........",
+            "........",
+            "pdsbl.pd",
+            "dspbl.sb"
+          ],
+          "tray": [
+            {
+              "shape": "line2-v",
+              "color": "drop"
+            },
+            {
+              "shape": "square2",
+              "color": "sun"
+            },
+            {
+              "shape": "line3-h",
+              "color": "berry"
+            }
+          ],
+          "score": 4640,
+          "drops": 0,
+          "move": {
+            "slot": 0,
+            "row": 6,
+            "col": 5
+          },
+          "step": "record",
+          "replay": true
+        },
+        "game.full-watering": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 21,
+          "board": [
+            "........",
+            "........",
+            "........",
+            "l.......",
+            "........",
+            "........",
+            "pdsbl.pd",
+            "dspbl.sb"
+          ],
+          "tray": [
+            {
+              "shape": "line2-v",
+              "color": "drop"
+            },
+            {
+              "shape": "square2",
+              "color": "sun"
+            },
+            {
+              "shape": "line3-h",
+              "color": "berry"
+            }
+          ],
+          "score": 6400,
+          "drops": 2,
+          "move": {
+            "slot": 0,
+            "row": 6,
+            "col": 5
+          },
+          "step": "full",
+          "replay": true
+        },
+        "game.dragging-under-card": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 3400,
+            "daily": 2980
+          },
+          "seed": 32,
+          "board": [
+            ".......l",
+            ".......l",
+            "..b....l",
+            "..b....l",
+            "dd.bb..l",
+            "lllllll.",
+            "spd.bpdl",
+            ".......l"
+          ],
+          "tray": [
+            {
+              "shape": "single",
+              "color": "leaf"
+            },
+            {
+              "shape": "line3-h",
+              "color": "sun"
+            },
+            {
+              "shape": "square2",
+              "color": "berry"
+            }
+          ],
+          "score": 3280,
+          "drops": 1,
+          "move": {
+            "slot": 0,
+            "row": 5,
+            "col": 7
+          },
+          "drag": {
+            "slot": 2,
+            "row": -2,
+            "col": 3,
+            "carry": true
+          }
+        },
+        "game.journey-level-4": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 404,
+          "board": [
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........"
+          ],
+          "tray": [
+            {
+              "shape": "t4-down",
+              "color": "poppy"
+            },
+            {
+              "shape": "square2",
+              "color": "drop"
+            },
+            {
+              "shape": "line3-h",
+              "color": "sun"
+            }
+          ],
+          "score": 2400,
+          "drops": 0
+        },
+        "game.journey-level-7": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 5440,
+            "daily": 2980
+          },
+          "seed": 707,
+          "board": [
+            "........",
+            "........",
+            "b.......",
+            "bb...d..",
+            "ll.pp.d.",
+            "llpp.bb.",
+            "dsl.lbbl",
+            "pds.lbsd"
+          ],
+          "tray": [
+            {
+              "shape": "line2-v",
+              "color": "leaf"
+            },
+            {
+              "shape": "square2",
+              "color": "drop"
+            },
+            {
+              "shape": "line3-h",
+              "color": "sun"
+            }
+          ],
+          "score": 5200,
+          "drops": 2
+        },
+        "game.journey-level-21": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 16640,
+            "daily": 2980
+          },
+          "seed": 2121,
+          "board": [
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........"
+          ],
+          "tray": [
+            {
+              "shape": "t4-down",
+              "color": "poppy"
+            },
+            {
+              "shape": "square2",
+              "color": "drop"
+            },
+            {
+              "shape": "line3-h",
+              "color": "sun"
+            }
+          ],
+          "score": 16000,
+          "drops": 0
+        },
+        "game.journey-level-24": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 2424,
+          "board": [
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........"
+          ],
+          "tray": [
+            {
+              "shape": "t4-down",
+              "color": "poppy"
+            },
+            {
+              "shape": "square2",
+              "color": "drop"
+            },
+            {
+              "shape": "line3-h",
+              "color": "sun"
+            }
+          ],
+          "score": 18400,
+          "drops": 0
+        },
+        "game.journey-level-48": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 38240,
+            "daily": 2980
+          },
+          "seed": 4848,
+          "board": [
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........"
+          ],
+          "tray": [
+            {
+              "shape": "t4-down",
+              "color": "poppy"
+            },
+            {
+              "shape": "square2",
+              "color": "drop"
+            },
+            {
+              "shape": "line3-h",
+              "color": "sun"
+            }
+          ],
+          "score": 37600,
+          "drops": 0
+        },
+        "game.journey-level-68": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 54240,
+            "daily": 2980
+          },
+          "seed": 6868,
+          "board": [
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........"
+          ],
+          "tray": [
+            {
+              "shape": "t4-down",
+              "color": "poppy"
+            },
+            {
+              "shape": "square2",
+              "color": "drop"
+            },
+            {
+              "shape": "line3-h",
+              "color": "sun"
+            }
+          ],
+          "score": 53600,
+          "drops": 0
+        },
+        "home.journey-level-7": {
+          "screen": "home",
+          "records": {
+            "classic": 5440,
+            "daily": 2980
+          },
+          "saved": {
+            "score": 5200
+          },
+          "notice": null,
+          "classicLevel": 7
+        },
+        "home.journey-level-21": {
+          "screen": "home",
+          "records": {
+            "classic": 16640,
+            "daily": 2980
+          },
+          "saved": {
+            "score": 16400
+          },
+          "notice": null,
+          "classicLevel": 21
+        },
+        "home.journey-level-68": {
+          "screen": "home",
+          "records": {
+            "classic": 54240,
+            "daily": 2980
+          },
+          "saved": {
+            "score": 54000
+          },
+          "notice": null,
+          "classicLevel": 68
+        },
+        "game.level-entry": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 5440,
+            "daily": 2980
+          },
+          "seed": 707,
+          "board": [
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........"
+          ],
+          "tray": [
+            {
+              "shape": "t4-down",
+              "color": "poppy"
+            },
+            {
+              "shape": "square2",
+              "color": "drop"
+            },
+            {
+              "shape": "line3-h",
+              "color": "sun"
+            }
+          ],
+          "score": 4800,
+          "drops": 0,
+          "entry": true
+        },
+        "game.watering-can-1": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 4471,
+          "board": [
+            "........",
+            ".....ss.",
+            "b....s..",
+            "bb..ddd.",
+            "ll.pp...",
+            "llpp.bb.",
+            "dsl.lbbl",
+            "pdsl.bsd"
+          ],
+          "tray": [
+            {
+              "shape": "square2",
+              "color": "drop"
+            },
+            {
+              "shape": "l4-b",
+              "color": "leaf"
+            },
+            {
+              "shape": "corner3-tl",
+              "color": "sun"
+            }
+          ],
+          "score": 2400,
+          "drops": 1,
+          "cans": 1
+        },
+        "game.watering-can-3": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 4471,
+          "board": [
+            "........",
+            ".....ss.",
+            "b....s..",
+            "bb..ddd.",
+            "ll.pp...",
+            "llpp.bb.",
+            "dsl.lbbl",
+            "pdsl.bsd"
+          ],
+          "tray": [
+            {
+              "shape": "square2",
+              "color": "drop"
+            },
+            {
+              "shape": "l4-b",
+              "color": "leaf"
+            },
+            {
+              "shape": "corner3-tl",
+              "color": "sun"
+            }
+          ],
+          "score": 2400,
+          "drops": 1,
+          "cans": 3
+        },
+        "game.watering-can-aiming": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 4471,
+          "board": [
+            "........",
+            ".....ss.",
+            "b....s..",
+            "bb..ddd.",
+            "ll.pp...",
+            "llpp.bb.",
+            "dsl.lbbl",
+            "pdsl.bsd"
+          ],
+          "tray": [
+            {
+              "shape": "square2",
+              "color": "drop"
+            },
+            {
+              "shape": "l4-b",
+              "color": "leaf"
+            },
+            {
+              "shape": "corner3-tl",
+              "color": "sun"
+            }
+          ],
+          "score": 2400,
+          "drops": 1,
+          "cans": 2,
+          "aiming": true
+        },
+        "game.can-tutorial": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 4471,
+          "board": [
+            "........",
+            ".....ss.",
+            "b....s..",
+            "bb..ddd.",
+            "ll.pp...",
+            "llpp.bb.",
+            "dsl.lbbl",
+            "pdsl.bsd"
+          ],
+          "tray": [
+            {
+              "shape": "square2",
+              "color": "drop"
+            },
+            {
+              "shape": "l4-b",
+              "color": "leaf"
+            },
+            {
+              "shape": "corner3-tl",
+              "color": "sun"
+            }
+          ],
+          "score": 2400,
+          "drops": 1,
+          "cans": 1,
+          "tutorial": true
+        },
+        "game.pause": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 4471,
+          "board": [
+            "........",
+            ".....ss.",
+            "b....s..",
+            "bb..ddd.",
+            "ll.pp...",
+            "llpp.bb.",
+            "dsl.lbbl",
+            "pdsl.bsd"
+          ],
+          "tray": [
+            {
+              "shape": "square2",
+              "color": "drop"
+            },
+            {
+              "shape": "l4-b",
+              "color": "leaf"
+            },
+            {
+              "shape": "corner3-tl",
+              "color": "sun"
+            }
+          ],
+          "score": 2400,
+          "drops": 1,
+          "overlay": "pause"
+        },
+        "game.pause-daily": {
+          "screen": "game",
+          "mode": "daily",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 20261110,
+          "board": [
+            "........",
+            "........",
+            "....s...",
+            "...ss...",
+            "b..d....",
+            "bb.dd...",
+            "lbbpl...",
+            "llppl.d."
+          ],
+          "tray": [
+            {
+              "shape": "line4-h",
+              "color": "berry"
+            },
+            {
+              "shape": "square2",
+              "color": "drop"
+            },
+            {
+              "shape": "z4-h",
+              "color": "poppy"
+            }
+          ],
+          "score": 880,
+          "drops": 0,
+          "overlay": "pause"
+        },
+        "game.full-watering-max": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 21,
+          "board": [
+            "........",
+            "........",
+            "........",
+            "l.......",
+            "........",
+            "........",
+            "pdsbl.pd",
+            "dspbl.sb"
+          ],
+          "tray": [
+            {
+              "shape": "line2-v",
+              "color": "drop"
+            },
+            {
+              "shape": "square2",
+              "color": "sun"
+            },
+            {
+              "shape": "line3-h",
+              "color": "berry"
+            }
+          ],
+          "score": 6400,
+          "drops": 2,
+          "move": {
+            "slot": 0,
+            "row": 6,
+            "col": 5
+          },
+          "step": "full",
+          "replay": true,
+          "cans": 3
+        },
+        "game.level-transition": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 31,
+          "board": [
+            "........",
+            "........",
+            "..b.....",
+            "..b.....",
+            "dd.bb...",
+            "l.....p.",
+            "spd.bpdl",
+            "pdsl.bsd"
+          ],
+          "tray": [
+            {
+              "shape": "single",
+              "color": "sun"
+            },
+            {
+              "shape": "square2",
+              "color": "drop"
+            },
+            {
+              "shape": "line3-v",
+              "color": "poppy"
+            }
+          ],
+          "score": 5520,
+          "drops": 0,
+          "move": {
+            "slot": 0,
+            "row": 7,
+            "col": 4
+          },
+          "step": "level",
+          "replay": true,
+          "scene": true
+        },
+        "game.garden-end": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 31,
+          "board": [
+            "........",
+            "........",
+            "..b.....",
+            "..b.....",
+            "dd.bb...",
+            "l.....p.",
+            "spd.bpdl",
+            "pdsl.bsd"
+          ],
+          "tray": [
+            {
+              "shape": "single",
+              "color": "sun"
+            },
+            {
+              "shape": "square2",
+              "color": "drop"
+            },
+            {
+              "shape": "line3-v",
+              "color": "poppy"
+            }
+          ],
+          "score": 7920,
+          "drops": 0,
+          "move": {
+            "slot": 0,
+            "row": 7,
+            "col": 4
+          },
+          "step": "level",
+          "replay": true,
+          "scene": true
+        },
+        "game.land-change": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 31,
+          "board": [
+            "........",
+            "........",
+            "..b.....",
+            "..b.....",
+            "dd.bb...",
+            "l.....p.",
+            "spd.bpdl",
+            "pdsl.bsd"
+          ],
+          "tray": [
+            {
+              "shape": "single",
+              "color": "sun"
+            },
+            {
+              "shape": "square2",
+              "color": "drop"
+            },
+            {
+              "shape": "line3-v",
+              "color": "poppy"
+            }
+          ],
+          "score": 15920,
+          "drops": 0,
+          "move": {
+            "slot": 0,
+            "row": 7,
+            "col": 4
+          },
+          "step": "level",
+          "replay": true,
+          "scene": true
+        },
+        "home.daily-in-progress": {
+          "screen": "home",
+          "records": {
+            "classic": 5440,
+            "daily": 2980
+          },
+          "saved": {
+            "score": 5200
+          },
+          "notice": null,
+          "classicLevel": 7,
+          "dailySaved": {
+            "score": 1240
+          }
+        }
+      },
+      "catalog": {
+        "records": {
+          "classic": 18420,
+          "daily": 2980
+        },
+        "board": [
+          "........",
+          "........",
+          "..b.....",
+          "..b.....",
+          "dd.bb...",
+          "lllllll.",
+          "spdsbpd.",
+          ".......d"
+        ],
+        "tray": [
+          {
+            "shape": "line2-v",
+            "color": "leaf"
+          },
+          {
+            "shape": "square2",
+            "color": "sun"
+          },
+          {
+            "shape": "corner5-tl",
+            "color": "berry"
+          }
+        ],
+        "drag": {
+          "slot": 0,
+          "row": 5,
+          "col": 7
+        },
+        "score": 4240,
+        "drops": 1,
+        "seed": 7
+      }
+    },
+    "english": {
+      "locale": "en",
+      "daily_date_iso": "2026-11-10",
+      "strings": {
+        "app_name": "Bloomgrid",
+        "tagline": "Fit pieces into an 8×8 garden bed",
+        "mode_daily": "Daily challenge",
+        "daily_date": "November 10",
+        "score": "Score",
+        "record": "Best",
+        "record_daily": "Today's best",
+        "exit_label": "Exit to home screen",
+        "watering_sr": "Watering: {d} of 3 drops",
+        "card_drops_1": "+1 drop",
+        "card_drops_few": "+{n} drops",
+        "card_drops_many": "+{n} drops",
+        "card_drops_hint": "3 drops = Full bloom",
+        "over_drops": "{d} of 3 drops — finish in your next game",
+        "card_place": "piece placed",
+        "card_line_1": "1 line",
+        "card_lines_few": "{k} lines at once",
+        "card_lines_many": "{k} lines at once",
+        "card_flowerbed": "Flower bed +{n}",
+        "card_empty": "Clear garden +{n}",
+        "card_empty_head": "Clear garden!",
+        "card_level_head": "New level!",
+        "full_watering": "Full bloom!",
+        "praise_empty": "Clear garden! +{n}",
+        "save_error_short": "Not saved",
+        "move_points_sr": "Move: +{n} points",
+        "new_game": "New game",
+        "continue": "Continue",
+        "daily": "Daily challenge",
+        "meta_record": "Best {n}",
+        "meta_saved": "Saved game · score {n}",
+        "meta_daily": "Today's best {n}",
+        "play_again": "Play again",
+        "to_home": "Home",
+        "game_over": "Game over",
+        "new_record": "New best!",
+        "daily_until_midnight": "The same pieces apply until midnight.",
+        "daily_new_available": "A new daily challenge is available.",
+        "confirm_title": "End this attempt?",
+        "confirm_body": "Your score won't count toward your best",
+        "confirm_end": "End attempt",
+        "confirm_keep": "Keep playing",
+        "save_error": "Couldn't save the game",
+        "retry": "Try again",
+        "read_error": "Couldn't read the saved game",
+        "crash": "Something went wrong",
+        "restart": "Restart",
+        "board_sr": "8×8 board, {n} of 64 cells filled",
+        "tray_sr": "Pieces to place",
+        "piece_sr": "Piece: {n} {cells}, {color}",
+        "piece_role": "draggable piece",
+        "slot_empty_sr": "Placed",
+        "cells_one": "cell",
+        "cells_few": "cells",
+        "cells_many": "cells",
+        "bonus_badge": "+720",
+        "bonus_sr": "single-colour line, Flower bed +720",
+        "no_moves": "No room for any piece",
+        "no_fit_sr": "doesn't fit",
+        "over_reason": "No moves left — no piece fits",
+        "record_gap": "{n} short of your best",
+        "record_tied": "Best score tied",
+        "sound": "Sound effects",
+        "music": "Music",
+        "praise_2": "Great!",
+        "praise_3": "Wonderful!",
+        "praise_4": "Amazing!",
+        "praise_5": "Paradise!",
+        "praise_flowerbed": "Flower bed!",
+        "level": "Level {n}",
+        "over_level": "Level {n} · {name}",
+        "motifs": {
+          "blossom-wall": "Flower wall",
+          "lily-pond": "Lily pond",
+          "garden-dusk": "Dusk garden",
+          "dawn-meadow": "Dawn meadow",
+          "hedge": "Hedge",
+          "firefly-night": "Firefly night"
+        },
+        "colors": {
+          "poppy": "poppy",
+          "sun": "sunflower",
+          "leaf": "clover",
+          "drop": "cornflower",
+          "berry": "cherry blossom"
+        },
+        "journey_head": "Explore {l} lands and {g} gardens",
+        "journey_garden": "Garden {n} of {m} · {garden}",
+        "journey_sr": "Journey: {land}, garden {n} of {m} — {garden}. Play on.",
+        "scene_entry_sr": "Entering level {n} · {garden}",
+        "scene_level_sr": "On to level {n} · {garden}",
+        "pause_label": "Pause",
+        "pause_title": "Paused",
+        "pause_text": "Your game is saved. Your level and garden progress stay — come back whenever you like.",
+        "pause_text_daily": "Today's challenge is saved. Come back to it any time today.",
+        "pause_resume": "Keep playing",
+        "pause_home": "Home screen",
+        "can_sr": "Watering can: {n}",
+        "can_hint": "Tap a tile — the watering can waters it away. Tap the can again to finish.",
+        "card_can_gain": "+1 watering can",
+        "card_can_sub": "tap the can, then tiles",
+        "card_can_full": "Watering cans: {n} of {n}",
+        "card_can_full_sub": "use one first",
+        "tut_title": "Watering can",
+        "tut_1": "3 drops give you a watering can. You have 3 cans.",
+        "tut_2": "Tap the can — watering is on.",
+        "tut_3": "Tap a tile — the can waters it and the tile disappears.",
+        "tut_4": "Each tile uses one can.",
+        "tut_5": "Tap the can again to finish. 1 is left for later.",
+        "tut_again": "Show again",
+        "tut_play": "Play",
+        "lands": {
+          "spring-meadow": "Spring Meadow",
+          "summer-rose-garden": "Summer Rose Garden",
+          "golden-orchard": "Golden Orchard",
+          "frost-garden": "Frost Garden"
+        },
+        "land_titles": {
+          "spring-meadow": "Land of the Spring Meadow",
+          "summer-rose-garden": "Land of the Summer Rose Garden",
+          "golden-orchard": "Land of the Golden Orchard",
+          "frost-garden": "Land of the Frost Garden"
+        },
+        "gardens": {
+          "dawn-meadow": "Dawn meadow",
+          "blossom-wall": "Flower wall",
+          "lily-pond": "Lily pond",
+          "dusk-greenhouse": "Dusk greenhouse",
+          "rose-arch": "Rose arch",
+          "lavender-field": "Lavender field",
+          "hydrangea-fountain": "Hydrangea fountain",
+          "chamomile-hill": "Chamomile hill",
+          "apple-orchard": "Apple orchard",
+          "pumpkin-patch": "Pumpkin patch",
+          "dahlia-garden": "Dahlia garden",
+          "maple-grove": "Maple grove",
+          "snowdrop-glade": "Snowdrop glade",
+          "ice-pond": "Ice pond",
+          "holly-court": "Holly court",
+          "aurora-garden": "Aurora garden"
+        },
+        "meta_daily_saved": "Today's attempt · score {n}"
+      },
+      "scenarios": {
+        "home.first-run": {
+          "screen": "home",
+          "records": {
+            "classic": 0,
+            "daily": 0
+          },
+          "saved": null,
+          "notice": null,
+          "classicLevel": 1
+        },
+        "game.classic-start": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 20261110,
+          "board": [
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........"
+          ],
+          "tray": [
+            {
+              "shape": "t4-down",
+              "color": "poppy"
+            },
+            {
+              "shape": "square2",
+              "color": "drop"
+            },
+            {
+              "shape": "line3-h",
+              "color": "sun"
+            }
+          ],
+          "score": 0,
+          "drops": 0
+        },
+        "game.over-classic": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 1,
+          "board": [
+            "pdsl.bsd",
+            "lb.dpsl.",
+            "sdplb.bp",
+            ".bsdlpds",
+            "dlb.sp.l",
+            "sp.dlbsd",
+            "ldsbp.pl",
+            "d.spl.sd"
+          ],
+          "tray": [
+            {
+              "shape": "square3",
+              "color": "berry"
+            },
+            {
+              "shape": "line5-h",
+              "color": "sun"
+            },
+            {
+              "shape": "line5-v",
+              "color": "poppy"
+            }
+          ],
+          "score": 4080,
+          "drops": 2,
+          "over": {
+            "record": 18420,
+            "newRecord": false
+          }
+        },
+        "game.over-daily": {
+          "screen": "game",
+          "mode": "daily",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 1,
+          "board": [
+            "pdsl.bsd",
+            "lb.dpsl.",
+            "sdplb.bp",
+            ".bsdlpds",
+            "dlb.sp.l",
+            "sp.dlbsd",
+            "ldsbp.pl",
+            "d.spl.sd"
+          ],
+          "tray": [
+            {
+              "shape": "line5-v",
+              "color": "poppy"
+            },
+            {
+              "shape": "rect-3x2",
+              "color": "drop"
+            },
+            {
+              "shape": "line4-v",
+              "color": "poppy"
+            }
+          ],
+          "score": 2160,
+          "drops": 0,
+          "over": {
+            "record": 2980,
+            "newRecord": false,
+            "dailyInfo": "until-midnight"
+          }
+        },
+        "game.no-moves-classic": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 1,
+          "board": [
+            "pdsl.bsd",
+            "lb.dpsl.",
+            "sdplb.bp",
+            ".bsdlpds",
+            "dlb.sp.l",
+            "sp.dlbsd",
+            "ldsbp.pl",
+            "d.spl.sd"
+          ],
+          "tray": [
+            {
+              "shape": "square3",
+              "color": "berry"
+            },
+            {
+              "shape": "line5-h",
+              "color": "sun"
+            },
+            {
+              "shape": "rect-3x2",
+              "color": "drop"
+            }
+          ],
+          "score": 4080,
+          "drops": 0,
+          "noMoves": true
+        },
+        "game.pause": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 4471,
+          "board": [
+            "........",
+            ".....ss.",
+            "b....s..",
+            "bb..ddd.",
+            "ll.pp...",
+            "llpp.bb.",
+            "dsl.lbbl",
+            "pdsl.bsd"
+          ],
+          "tray": [
+            {
+              "shape": "square2",
+              "color": "drop"
+            },
+            {
+              "shape": "l4-b",
+              "color": "leaf"
+            },
+            {
+              "shape": "corner3-tl",
+              "color": "sun"
+            }
+          ],
+          "score": 2400,
+          "drops": 1,
+          "overlay": "pause"
+        },
+        "game.can-tutorial": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 4471,
+          "board": [
+            "........",
+            ".....ss.",
+            "b....s..",
+            "bb..ddd.",
+            "ll.pp...",
+            "llpp.bb.",
+            "dsl.lbbl",
+            "pdsl.bsd"
+          ],
+          "tray": [
+            {
+              "shape": "square2",
+              "color": "drop"
+            },
+            {
+              "shape": "l4-b",
+              "color": "leaf"
+            },
+            {
+              "shape": "corner3-tl",
+              "color": "sun"
+            }
+          ],
+          "score": 2400,
+          "drops": 1,
+          "cans": 1,
+          "tutorial": true
+        },
+        "game.full-watering": {
+          "screen": "game",
+          "mode": "classic",
+          "records": {
+            "classic": 18420,
+            "daily": 2980
+          },
+          "seed": 21,
+          "board": [
+            "........",
+            "........",
+            "........",
+            "l.......",
+            "........",
+            "........",
+            "pdsbl.pd",
+            "dspbl.sb"
+          ],
+          "tray": [
+            {
+              "shape": "line2-v",
+              "color": "drop"
+            },
+            {
+              "shape": "square2",
+              "color": "sun"
+            },
+            {
+              "shape": "line3-h",
+              "color": "berry"
+            }
+          ],
+          "score": 6400,
+          "drops": 2,
+          "move": {
+            "slot": 0,
+            "row": 6,
+            "col": 5
+          },
+          "step": "full",
+          "replay": true
+        }
+      },
+      "catalog": {
+        "records": {
+          "classic": 18420,
+          "daily": 2980
+        },
+        "board": [
+          "........",
+          "........",
+          "..b.....",
+          "..b.....",
+          "dd.bb...",
+          "lllllll.",
+          "spdsbpd.",
+          ".......d"
+        ],
+        "tray": [
+          {
+            "shape": "line2-v",
+            "color": "leaf"
+          },
+          {
+            "shape": "square2",
+            "color": "sun"
+          },
+          {
+            "shape": "corner5-tl",
+            "color": "berry"
+          }
+        ],
+        "drag": {
+          "slot": 0,
+          "row": 5,
+          "col": 7
+        },
+        "score": 4240,
+        "drops": 1,
+        "seed": 7
+      }
+    }
+  }
+}

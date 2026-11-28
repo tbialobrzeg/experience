@@ -1,0 +1,25 @@
+{
+  "about": "Mapa ogrodu „Różana brama” — ogród 1 krainy Letni Różany Ogród (5 poziomów, ogrod.html?garden=rose-arch). Obraz: assets/lands/garden-rose-arch.webp (2752×1536, z assets/generated/garden-rose-arch-v2.png, pochodzenie w .json, prompt assets/prompts/garden-rose-arch.txt, druga generacja), rysowany w polu 1376×768; współrzędne w pikselach tego pola (1 px pola = 2 px mapy 2K). Wejście: biała furtka w płotku na dole (entrance — start ogrodnika w progu), wyjście: biała furtka w żywopłocie u góry (exit). Jedna droga w kształcie S bez odnóg. maxStopDistance: jak Łąka o świcie. elements: at — środek miejsca; stop — postój (na drodze, gdy droga leży najwyżej 80 px 2K od mgły; inaczej po trawie); branch — punkt drogi, z którego ogrodnik schodzi na trawę; fog — elipsy mgły ciasno nad samym miejscem. walk / exitWalk: trasy przejść z bloom (tylko odcinki przechodzone pierwszy raz); exitThrough: kroki przez furtkę. Graf dróg i trasy: tmp/tasks/BLG-22/work/r73/swiat/summer/rose-arch/graph.json, plan.cjs; nakładka summer/rose-arch/trasy.png.",
+  "name": "Różana brama",
+  "size": [1376, 768],
+  "entrance": [688, 745],
+  "exit": [690, 60],
+  "exitThrough": [[690, 35], [690, 12]],
+  "maxStopDistance": {"px2K": 80, "pxField": 40, "measuredTo": "krawędź obszaru mgły miejsca (suma elips fog)", "rule": "Postój ogrodnika przy odsłanianym miejscu leży najwyżej 80 px mapy 2K od krawędzi mgły tego miejsca; najpierw najbliższy punkt ścieżki, a gdy i tak dalej — kilka kroków po trawie w stronę miejsca i powrót na ścieżkę przy następnym poziomie. Przyszłe mapy ogrodów: w prompcie każde miejsce przylega do ścieżki."},
+  "elements": [
+    {"n": 1, "name": "Rabata szkarłatnych róż w bukszpanie", "at": [278, 505], "stop": [494.5, 543], "branch": [698.5, 632.5], "stopDistance2K": 61, "fog": [[278, 505, 195, 105]]},
+    {"n": 2, "name": "Biały łuk różany", "at": [1160, 482], "stop": [1025, 470], "branch": [892, 457], "stopDistance2K": 61, "fog": [[1160, 482, 105, 135]]},
+    {"n": 3, "name": "Krąg róż piennych w donicach", "at": [595, 385], "stop": [746, 360.5], "branch": [746, 360.5], "stopDistance2K": 30, "fog": [[482, 350, 40, 58], [552, 370, 40, 58], [627, 392, 40, 58], [703, 408, 40, 60]]},
+    {"n": 4, "name": "Huśtawka ogrodowa wśród róż", "at": [1112, 212], "stop": [923, 300], "branch": [857, 401.5], "stopDistance2K": 61, "fog": [[1112, 212, 195, 130]]},
+    {"n": 5, "name": "Biała altana oplecona różami", "at": [250, 185], "stop": [429.5, 236.5], "branch": [574, 275], "stopDistance2K": 61, "fog": [[250, 185, 155, 170]]}
+  ],
+  "occluders": [],
+  "walk": {
+    "0-1": {"points": [[688, 745], [690, 725.5], [690.5, 705.5], [690.5, 687.5], [693.5, 669], [696, 651], [698.5, 632.5], [681.5, 625], [664.5, 617.5], [647.5, 610], [630.5, 602.5], [613.5, 595], [596.5, 588], [579.5, 580.5], [562.5, 573], [545.5, 565.5], [528.5, 558], [511.5, 550.5], [494.5, 543]], "bloom": [[0, 336]]},
+    "1-2": {"points": [[494.5, 543], [511.5, 550.5], [528.5, 558], [545.5, 565.5], [562.5, 573], [579.5, 580.5], [596.5, 588], [613.5, 595], [630.5, 602.5], [647.5, 610], [664.5, 617.5], [681.5, 625], [698.5, 632.5], [708.5, 616], [726.5, 608.5], [744.5, 606.5], [761.5, 598.5], [776.5, 588.5], [793, 577], [807, 566], [821, 554.5], [836, 541.5], [850, 528.5], [862, 514], [873.5, 499.5], [883, 483.5], [889.5, 467], [892, 457], [911, 459], [930, 460.5], [949, 462.5], [968, 464.5], [987, 466.5], [1006, 468], [1025, 470]], "bloom": [[223, 629]]},
+    "2-3": {"points": [[1025, 470], [1006, 468], [987, 466.5], [968, 464.5], [949, 462.5], [930, 460.5], [911, 459], [892, 457], [890.5, 438.5], [879.5, 422], [867, 408.5], [852, 398], [835, 391], [816, 385], [797, 379.5], [779, 375.5], [761.5, 370], [746, 360.5]], "bloom": [[134, 322]]},
+    "3-4": {"points": [[746, 360.5], [761.5, 370], [779, 375.5], [797, 379.5], [816, 385], [835, 391], [852, 398], [857, 401.5], [866.5, 387], [876, 372.5], [885.5, 358], [894.5, 343.5], [904, 329], [913.5, 314.5], [923, 300]], "bloom": [[119, 240]]},
+    "4-5": {"points": [[923, 300], [913.5, 314.5], [904, 329], [894.5, 343.5], [885.5, 358], [876, 372.5], [866.5, 387], [857, 401.5], [840.5, 393], [823.5, 387], [804.5, 382], [787, 377], [769, 373.5], [752, 365.5], [737, 353], [720, 345.5], [702, 343.5], [683.5, 341.5], [665.5, 338.5], [647.5, 331], [631, 324.5], [612.5, 320], [596.5, 309.5], [583, 298], [575, 283], [574, 275], [556, 270], [538, 265.5], [520, 260.5], [502, 256], [483.5, 251], [465.5, 246], [447.5, 241.5], [429.5, 236.5]], "bloom": [[233, 593]]}
+  },
+  "exitWalk": {"points": [[429.5, 236.5], [447.5, 241.5], [465.5, 246], [483.5, 251], [502, 256], [520, 260.5], [538, 265.5], [556, 270], [574, 275], [583.5, 259.5], [595, 245], [609, 233], [623.5, 222], [638, 211], [652, 199], [667, 187.5], [683, 176], [696, 161.5], [702, 144.5], [701.5, 125.5], [697, 106], [693.5, 88], [691, 70], [690, 60]], "bloom": [[150, 421]]}
+}

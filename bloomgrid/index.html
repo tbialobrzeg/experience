@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Bloomgrid — prototyp r8</title>
+<link rel="stylesheet" href="assets/bloomgrid.css?v=r8b">
+<script src="assets/bloomgrid-rules.js?v=r8b"></script>
+<script src="assets/bloomgrid-ui.js?v=r8b"></script>
+</head>
+<body class="bg-page">
+<div id="app"></div>
+<script>
+(async function () {
+  'use strict';
+  var h = BG.h, app = document.getElementById('app');
+  /* Stan = ekran + scenariusz z fixture (klucz: state_id bez sufiksu „.en”). Plansza, trójka, wynik, rekordy, poziom podróży i teksty pochodzą z fixture. */
+  var SCREEN = { home: 'screen.home', game: 'screen.game' };
+  var ALLOWED = ['mode', 'state', 'target', 'capture_scenario'];
+  var CAPTURE_SCENARIOS = {};
+
+  function fail(msg) {
+    document.body.className = 'bg-page';
+    app.replaceChildren(h('div', { 'class': 'bg-error', role: 'alert', 'data-prototype-error': 'true' }, 'Błąd renderu prototypu: ' + msg));
+    throw new Error(msg);
+  }
+  async function load(url) {
+    var r = await fetch(url, { cache: 'no-store' });
+    if (!r.ok) throw new Error(url + ' → HTTP ' + r.status);
+    return r.json();
+  }
+
+  var q = new URLSearchParams(location.search);
+  q.forEach(function (_, k) {
+    if (ALLOWED.indexOf(k) < 0) fail('nieznany parametr „' + k + '”');
+    if (q.getAll(k).length > 1) fail('parametr „' + k + '” podany więcej niż raz');
+  });
+
+  /* r8: świat podróży (assets/lands/world.json) i współrzędne 16 ogrodów (garden-<id>.json, razem ok. 90 KB) wczytywane przed renderem. */
+  var manifest, fixtures, world, GM = {};
+  try {
+    manifest = await load('prototype-manifest.json'); fixtures = await load('assets/fixtures.json'); world = await load('assets/lands/world.json');
+    await Promise.all(world.lands.reduce(function (a, l) { return a.concat(l.gardens); }, []).map(function (g) { return load(g.json).then(function (j) { GM[g.id] = j; }); }));
+  } catch (e) { fail('nie można wczytać manifestu, fixture albo świata podróży (' + e.message + '). Uruchom paczkę przez lokalny serwer HTTP — zob. README.md'); }
+
+  var noParams = Array.from(q.keys()).length === 0;
+  var mode = noParams ? 'user_preview' : q.get('mode');
+  if (mode !== 'capture' && mode !== 'user_preview') fail('nieznany lub brakujący tryb „' + mode + '”');
+  var stateId = q.get('state'), targetId = q.get('target');
+  if (mode === 'capture' && (!stateId || !targetId)) fail('mode=capture wymaga parametrów state i target');
+  if (mode === 'user_preview') { stateId = stateId || manifest.states[0].state_id; targetId = targetId || 'iphone-standard'; }
+  var st = manifest.states.filter(function (x) { return x.state_id === stateId; })[0];
+  if (!st) fail('nieznany stan „' + stateId + '”');
+  var tg = manifest.targets.filter(function (x) { return x.target_id === targetId; })[0];
+  if (!tg) fail('nieznany target „' + targetId + '”');
+  if (st.target_ids && st.target_ids.indexOf(targetId) < 0) fail('niedozwolona para stanu „' + stateId + '” i targetu „' + targetId + '”');
+  var scenario = q.get('capture_scenario');
+  if (scenario !== null) {
+    if (mode !== 'capture') fail('capture_scenario jest dozwolony tylko w mode=capture');
+    if (!CAPTURE_SCENARIOS[stateId] || CAPTURE_SCENARIOS[stateId].indexOf(scenario) < 0) fail('nieobsługiwany capture_scenario „' + scenario + '” dla stanu „' + stateId + '”');
+  }
+  var fx = fixtures.fixtures && fixtures.fixtures[st.fixture_id];
+  if (!fx) fail('fixture „' + st.fixture_id + '” nie istnieje w assets/fixtures.json');
+  var en = /\.en$/.test(stateId), key = stateId.replace(/\.en$/, '');
+  var sc = fx.scenarios && fx.scenarios[key];
+  if (!sc || !SCREEN[sc.screen]) fail('brak scenariusza „' + key + '” w fixture „' + st.fixture_id + '”');
+  document.documentElement.lang = fx.locale;
+
+  var geo = BG.geometry(tg);
+  var classic = sc.screen === 'game' && sc.mode === 'classic';
+  /* Tło sceny: ekran startowy — stałe (R-5.4); wyzwanie dnia — z daty ciągu (fixture daily_date_iso), jak w r7.4.
+     r8: gra klasyczna nie ma tła z kręgu motywów — ma mapę bieżącego ogrodu podróży (component.garden-backdrop). */
+  var background = sc.screen === 'home' ? BG.HOME_BACKGROUND : sc.mode === 'daily' ? BG.dailyBackground(fx.daily_date_iso) : null;
+  if (!classic && BG.BACKGROUNDS.indexOf(background) < 0) fail('brak albo nieznane tło sceny dla stanu „' + key + '” (' + background + ')');
+  var surface = h('div', {
+    'class': 'bg-surface ' + (geo.wide ? 'bg-wide' : 'bg-phone') + (geo.layout === 'landscape' ? ' bg-land' : '') + (tg.height > tg.width ? ' is-portrait' : ' is-landscape') + (mode === 'user_preview' ? ' bg-anim' : ''),
+    'data-background': background,
+    'data-layout': geo.layout,
+    'data-game-mode': sc.screen === 'game' ? sc.mode : null,
+    'data-element-id': 'element.product-work-surface',
+    'data-screen-id': SCREEN[sc.screen],
+    'data-state-id': stateId,
+    'data-target-id': targetId,
+    'data-fixture-id': st.fixture_id,
+    style: { width: tg.width + 'px', height: tg.height + 'px', '--pad-t': geo.sp.t + 'px', '--pad-b': geo.sp.b + 'px', '--pad-x': geo.padX + 'px',
+      '--score-gap': (geo.sp.s || 0) + 'px', '--tray-gap': (geo.sp.g || 0) + 'px', '--min-h': geo.minH + 'px', '--board-w': geo.boardW + 'px', '--side-w': (geo.sideW || 380) + 'px', '--content-w': (geo.wide ? 380 : geo.colW - 2 * geo.padX) + 'px', '--card-slot-h': (geo.cardSlotH || 216) + 'px' }
+  });
+
+  function urlFor(s, t) { var u = new URLSearchParams(); u.set('mode', 'user_preview'); u.set('state', s); u.set('target', t); return '?' + u.toString(); }
+  var toast = null, toastTimer = null;
+  function say(msg) {
+    if (!toast) return;
+    toast.textContent = msg; clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.textContent = ''; }, 3600);
+  }
+  var known = manifest.states.map(function (s) { return s.state_id; });
+  /* Nawigacja klikalnego prototypu (tylko user_preview): przejście do stanu paczki, w wersji językowej bieżącego stanu, gdy istnieje. */
+  var nav = {
+    live: mode === 'user_preview',
+    go: function (s) {
+      if (mode !== 'user_preview') return;
+      var target = en && known.indexOf(s + '.en') >= 0 ? s + '.en' : s;
+      if (known.indexOf(target) < 0) { say('Akcja → ' + s + ' (stan poza paczką)'); return; }
+      location.search = urlFor(target, targetId);
+    },
+    say: function (m) { if (mode === 'user_preview') say(m); }
+  };
+
+  /* ===== Podróż (r8) ===== */
+  function posOf(L) { return BG.journeyPos(world, L); }
+  function placeOf(pos) { var gm = GM[pos.garden.id], e = gm.elements[pos.revealed - 1]; return { img: pos.garden.img, at: e ? e.at : gm.entrance }; }
+  /* Stan prototypu z nową grą od poziomu L (Q418: nowa gra od progu najwyższego poziomu): game.journey-level-L, a gdy paczka go nie ma —
+     najbliższy niższy; poziom 1 to game.classic-start. */
+  function startStateFor(L) {
+    var best = 'game.classic-start', bl = 1;
+    known.forEach(function (s) { var m = /^game\.journey-level-(\d+)$/.exec(s); if (m && +m[1] <= L && +m[1] > bl) { bl = +m[1]; best = s; } });
+    return best;
+  }
+  /* Sceny przejścia na poziom L (ogrod.html): krok step bieżącego ogrodu; pierwszy poziom ogrodu — scena końca poprzedniego ogrodu
+     (krok 6; po 4. ogrodzie krainy to zmiana krainy) i wejście do nowego ogrodu (krok 1), które zaczyna się ostatnią klatką sceny końca. */
+  function scenesFor(L) {
+    var p = posOf(L);
+    if (p.step > 1 || L === 1) return [{ garden: p.garden.id, step: p.step }];
+    var b = posOf(L - 1);
+    return [{ garden: b.garden.id, step: 6, cross: b.gardenIndex === 3 }, { garden: p.garden.id, step: 1 }];
+  }
+  function sceneSrc(s) { return 'ogrod.html?garden=' + encodeURIComponent(s.garden) + '&embed=1&board=0&view=' + (geo.wide ? 'wide' : 'phone') + '&step=' + s.step; }
+  /* Ramka sceny w warstwie .bg-scene: czeka na gotowość ogrod.html (funkcje __ogScene, __ogPlayTail, __ogStill). */
+  function sceneFrame(box, s, title) {
+    var fr = h('iframe', { title: title, src: sceneSrc(s), tabindex: '-1' });
+    fr.style.visibility = 'hidden'; /* bez mignięcia strony ogrodu przed trybem osadzenia */
+    box.append(fr);
+    fr.ready = new Promise(function (res) {
+      fr.addEventListener('load', function () {
+        var tries = 0;
+        (function poll() { var w = fr.contentWindow; if (w && w.__ogStill && w.document.documentElement.getAttribute('data-prototype-ready') === 'true') return res(w); if (++tries < 150) setTimeout(poll, 100); else res(null); })();
+      });
+    });
+    return fr;
+  }
+  function sceneBox(id, kind, label) {
+    return h('div', { 'class': 'bg-scene', 'data-element-id': id, 'data-scene': kind, role: 'img', 'aria-label': label });
+  }
+  /* Wejście do poziomu (r8, pkt 3 briefu): końcówka przejścia tego poziomu — obraz z ogrodnikiem przy odsłoniętym miejscu wyłania się z czerni
+     (0,8 s), postój (1 s), napis miejsca (1,4 s), wygaszenie (0,5 s); potem gra. host: powierzchnia; done po wygaszeniu. */
+  function playEntry(host, L, done) {
+    var p = posOf(L), s = { garden: p.garden.id, step: p.step };
+    var box = sceneBox('element.game.level-entry', 'entry', BG.fmt(ctx.S.scene_entry_sr, { n: L, garden: BG.gardenName(ctx.S, p.garden) }));
+    box.setAttribute('data-garden', p.garden.id); box.setAttribute('data-level', String(L));
+    host.append(box);
+    var fr = sceneFrame(box, s, box.getAttribute('aria-label'));
+    fr.ready.then(function (w) {
+      if (!w) { box.remove(); done(); return; }
+      fr.style.visibility = 'visible';
+      /* Tomasz 2026-11-28: pierwszy poziom ogrodu (pierwsze wejście) — pełna scena wejścia przez drzwi; powrót do poziomu, w który
+         gracz już grał — tylko końcówka z ogrodnikiem. */
+      (s.step === 1 ? w.__ogScene(1) : w.__ogPlayTail(s.step)).then(function () { box.classList.add('is-out'); setTimeout(function () { box.remove(); done(); }, 500); });
+    });
+    return box;
+  }
+  /* Stała klatka sceny (capture): postój wejścia (tail) albo napis sceny (title). Zwraca obietnicę gotowości. */
+  function stillScene(host, id, kind, s, still, label) {
+    var box = sceneBox(id, kind, label);
+    box.setAttribute('data-garden', s.garden); box.setAttribute('data-step', String(s.step));
+    host.append(box);
+    var fr = sceneFrame(box, s, label);
+    return fr.ready.then(function (w) { if (!w) fail('scena ' + s.garden + ' krok ' + s.step + ' nie wczytała się'); w.__ogStill(s.step, still); fr.style.visibility = 'visible'; box.setAttribute('data-capture-frame', still); });
+  }
+
+  /* Ekran leży w przewijanym obszarze (r2: niskie okno przewija stronę); nakładki i przeciągany klocek leżą na powierzchni. */
+  var scroller = h('div', { 'class': 'bg-scroll' });
+  surface.append(scroller);
+  var ctx = { fx: fx, sc: sc, S: fx.strings, loc: fx.locale, geo: geo, nav: nav, surface: surface, root: scroller };
+  var pending = [];
+  var view = sc.screen === 'home' ? renderHome(surface, ctx) : renderGame(surface, ctx);
+
+  if (mode === 'capture') {
+    document.body.className = 'bg-capture';
+    app.append(surface);
+  } else {
+    if (noParams || q.get('mode') !== 'user_preview' || !q.get('state') || !q.get('target')) history.replaceState(null, '', urlFor(stateId, targetId));
+    var stage = h('div', { 'class': 'bg-stage' }, surface);
+    var box = h('div', { 'class': 'bg-stage-box' }, stage);
+    toast = h('div', { 'class': 'bg-toast', role: 'status', 'aria-live': 'polite', 'data-prototype-tool': 'preview-toast' });
+    var bar = BG.previewToolbar({
+      catalogHref: 'catalog.html?target=' + encodeURIComponent(targetId),
+      states: manifest.states.map(function (s) { return { state_id: s.state_id, screen_id: SCREEN[(fixtures.fixtures[s.fixture_id].scenarios[s.state_id.replace(/\.en$/, '')] || {}).screen] }; }),
+      stateId: stateId, targetId: targetId, noteStateId: stateId, targets: manifest.targets, replay: !!sc.replay || !!sc.entry || !!sc.tutorial,
+      onState: function (s) { location.search = urlFor(s, targetId); },
+      onTarget: function (t) { location.search = urlFor(stateId, t); }
+    });
+    app.append(h('div', { 'class': 'bg-preview' }, box), toast, bar);
+    var fit = function () {
+      var bh = bar.offsetHeight;
+      document.body.style.paddingBottom = bh + 'px';
+      toast.style.bottom = (bh + 10) + 'px';
+      var k = Math.min(1, (window.innerWidth - 32) / tg.width, (window.innerHeight - bh - 32) / tg.height);
+      k = Math.max(k, 0.1);
+      stage.style.transform = 'scale(' + k + ')';
+      box.style.width = Math.round(tg.width * k) + 'px';
+      box.style.height = Math.round(tg.height * k) + 'px';
+      if (view && view.layout) view.layout();
+    };
+    fit(); window.addEventListener('resize', fit);
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(bar);
+  }
+
+  await BG.preload();
+  if (view && view.images) await Promise.all(view.images.map(function (src) { var i = new Image(); i.src = src; return i.decode().catch(function () {}); }));
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  if (view && view.layout) view.layout();
+  await Promise.all(pending);
+  surface.setAttribute('data-prototype-ready', 'true');
+  if (mode === 'user_preview' && view && view.focus) view.focus();
+  if (mode === 'user_preview' && view && view.start) view.start();
+
+  /* screen.home (R-3.1, R-4.6); r8: mapa podróży zamiast obrazka (component.journey-map). */
+  function renderHome(surface, ctx) {
+    var S = ctx.S, loc = ctx.loc, sc = ctx.sc, wide = ctx.geo.wide;
+    var screen = h('div', { 'class': 'bg-screen bg-home' });
+    var rec = sc.records, L = sc.classicLevel || 1, savedL = sc.saved ? BG.levelOf(sc.saved.score) : null;
+    var metaRec = BG.fmt(S.meta_record, { n: BG.num(rec.classic, loc) });
+    var metaDaily = BG.fmt(S.meta_daily, { date: S.daily_date, n: BG.num(rec.daily, loc) });
+    var newState = startStateFor(L);
+    /* Kontynuuj: stan gry zapisanej na poziomie savedL — game.classic-resumed (poziom 4 z r7.4) albo stan podróży tego poziomu. */
+    var resumeState = savedL && savedL > 4 ? startStateFor(savedL) : 'game.classic-resumed';
+    /* Wejście do poziomu z ekranu startowego: końcówka przejścia (playEntry) nad ekranem startowym, potem stan gry. */
+    function enter(level, target) {
+      if (!ctx.nav.live) return;
+      if (surface.querySelector('.bg-scene')) return;
+      playEntry(surface, level, function () { ctx.nav.go(target); });
+    }
+    var jmap = BG.journeyMap({ world: world, level: L, S: S, elementId: 'element.home.journey-map', interactionId: 'interaction.home.journey-map',
+      expected: sc.saved ? 'jak „' + S.continue + '”: wejście do poziomu ' + savedL + ' (element.game.level-entry), potem game.classic-resumed' : 'jak „' + S.new_game + '”: wejście do poziomu ' + L + ' (element.game.level-entry), potem ' + newState,
+      onClick: function () { if (sc.saved) enter(savedL, resumeState); else enter(L, newState); } });
+    screen.append(h('div', { 'class': 'bg-home-top has-jmap' },
+      BG.wordmark({ elementId: 'element.home.wordmark', S: S, style: wide ? { '--wm-fs': '48px', '--mark': '60px' } : null }), jmap));
+    var actions = h('div', { 'class': 'bg-home-actions' });
+    if (sc.notice === 'read-error') actions.append(BG.alert({ variant: 'read-error', S: S, elementId: 'element.home.read-error' }));
+    if (sc.saved) actions.append(BG.menuButton({ elementId: 'element.home.continue', variant: 'primary', icon: 'resume', label: S.continue, meta: BG.fmt(S.meta_saved, { n: BG.num(sc.saved.score, loc) }),
+      interactionId: 'interaction.home.continue', action: 'tap', expected: 'wejście do poziomu ' + savedL + ' zapisanej gry (element.game.level-entry), potem game.classic-resumed: zapisana gra klasyczna (plansza, trójka, wynik, kropelki, Konewki, dalszy ciąg klocków; R-4.2)', onClick: function () { enter(savedL, resumeState); } }));
+    actions.append(BG.menuButton({ elementId: 'element.home.new-game', variant: sc.saved ? 'secondary' : 'primary', icon: 'play', label: S.new_game, meta: metaRec,
+      interactionId: 'interaction.home.new-game', action: 'tap', expected: 'wejście do poziomu ' + L + ' (element.game.level-entry), potem ' + newState + ': nowa gra od progu najwyższego poziomu (Q418)' + (sc.saved ? '; usuwa zapisaną grę bez potwierdzenia, rekord bez zmian (R-4.4)' : ''), onClick: function () { enter(L, newState); } }));
+    if (sc.dailySaved) metaDaily = BG.fmt(S.meta_daily_saved, { n: BG.num(sc.dailySaved.score, loc) });
+    actions.append(BG.menuButton({ elementId: 'element.home.daily', variant: 'secondary', icon: 'calendar', label: S.daily, meta: metaDaily,
+      interactionId: 'interaction.home.daily', action: 'tap', expected: 'navigate game.daily-start: od pierwszej trójki ciągu bieżącej daty (R-3.2, R-3.3); bez podróży', onClick: function () { ctx.nav.go('game.daily-start'); } }));
+    screen.append(wide ? h('div', { 'class': 'bg-home-mid' }, actions) : actions);
+    /* r5 (Q143): przełącznik dźwięku w prawym górnym rogu ekranu startowego. */
+    screen.append(h('div', { 'class': 'bg-home-sound' }, soundToggles(ctx, 'home')));
+    ctx.root.append(screen);
+    return { layout: function () { jmap.layout(); }, images: [jmap.pos.land.map.img] };
+  }
+
+  /* component.sound-toggle: dwa przełączniki obok siebie — „Muzyka” (element.<ekran>.music) i „Efekty” (element.<ekran>.sound); stan z fixture. */
+  function soundToggles(ctx, scope) {
+    var music = BG.soundToggle({ kind: 'music', elementId: 'element.' + scope + '.music', S: ctx.S, on: ctx.sc.music !== false, interactionId: 'interaction.' + scope + '.music-toggle', action: 'tap / klik',
+      expected: 'przełącza muzykę (aria-pressed true ↔ false, ikona nuty ↔ przekreślonej nuty); efekty bez zmian; ustawienie zostaje po przeładowaniu (ustawienia urządzenia), nie należy do zapisu gry',
+      inert: !ctx.nav.live,
+      onChange: function (on) { ctx.nav.say(on ? 'Muzyka włączona (prototyp nie odtwarza dźwięku)' : 'Muzyka wyciszona'); } });
+    var effects = BG.soundToggle({ kind: 'effects', elementId: 'element.' + scope + '.sound', S: ctx.S, on: ctx.sc.sound !== false, interactionId: 'interaction.' + scope + '.sound-toggle', action: 'tap / klik',
+      expected: 'przełącza efekty dźwiękowe (aria-pressed true ↔ false, ikona głośnika ↔ przekreślonego głośnika); muzyka bez zmian; ustawienie zostaje po przeładowaniu (ustawienia urządzenia), nie należy do zapisu gry',
+      inert: !ctx.nav.live,
+      onChange: function (on) { ctx.nav.say(on ? 'Efekty włączone (prototyp nie odtwarza dźwięku)' : 'Efekty wyciszone'); } });
+    return h('div', { 'class': 'bg-sound-pair' }, music, effects);
+  }
+
+  /* screen.game */
+  function renderGame(surface, ctx) {
+    var S = ctx.S, loc = ctx.loc, geo = ctx.geo, sc = ctx.sc, daily = sc.mode === 'daily';
+    var screen = h('div', { 'class': 'bg-screen' });
+    var overlay = null, crash = null, levelApi = null, scene = null;
+    function closeOverlay() { if (overlay) { overlay.remove(); overlay = null; } }
+    function openConfirm(focus) {
+      closeOverlay();
+      overlay = BG.dialog({ elementId: 'element.game.confirm', prefix: 'element.game.confirm.', S: S, row: geo.wide || geo.layout === 'landscape',
+        onKeep: function () { closeOverlay(); }, onEnd: function () { ctx.nav.go('home.with-records'); } });
+      surface.append(overlay);
+      if (focus) overlay.querySelector('[data-element-id="element.game.confirm.keep"]').focus();
+    }
+    /* Pauza (r8): panel component.panel; gra klasyczna — „Ekran główny” wraca z zapisaną grą; wyzwanie dnia — pyta jak wyjście. */
+    function openPause(focus, live) {
+      closeOverlay();
+      overlay = BG.pausePanel({ S: S, daily: daily, row: geo.wide || geo.layout === 'landscape',
+        onResume: function () { closeOverlay(); },
+        onHome: function () { ctx.nav.go(daily ? 'home.daily-in-progress' : 'home.resume-available'); } });
+      surface.append(overlay);
+      if (live) BG.fx.play(overlay.querySelector('.bg-card'), 'fx-panel', 250);
+      if (focus) overlay.querySelector('[data-element-id="element.game.pause.resume"]').focus();
+    }
+    var recordBefore = daily ? sc.records.daily : sc.records.classic;
+    function openOver(o, focus, live) {
+      closeOverlay();
+      endMarks();
+      var L = BG.levelOf(o.score), pos = posOf(L), again = daily ? 'game.daily-start' : startStateFor(BG.levelOf(Math.max(o.record || 0, o.score)));
+      overlay = BG.gameOverPanel({ elementId: 'element.game.over', prefix: 'element.game.over.', S: S, loc: loc, mode: sc.mode, score: o.score, record: o.record, recordBefore: recordBefore, newRecord: o.newRecord, dailyInfo: o.dailyInfo, row: geo.wide || geo.layout === 'landscape',
+        /* r8: „Poziom n · ogród” i kraina podróży (zamiast motywu r7). */
+        level: daily ? null : L, gardenName: daily ? null : BG.gardenName(S, pos.garden), landTitle: daily ? null : BG.landTitle(S, pos.land),
+        /* r7.3 (Q364, Q365): kropelki gry klasycznej przechodzą do następnej gry; wyzwanie dnia — bez przenoszenia. */
+        drops: daily ? 0 : (o.drops || 0),
+        againExpected: daily ? null : 'wejście do poziomu ' + BG.levelOf(Math.max(o.record || 0, o.score)) + ' (element.game.level-entry), potem ' + again + ': nowa gra od progu najwyższego poziomu (Q418); kropelki i Konewki przechodzą (Q364)',
+        onAgain: function () { if (daily) ctx.nav.go('game.daily-start'); else { closeOverlay(); playEntry(surface, BG.levelOf(Math.max(o.record || 0, o.score)), function () { ctx.nav.go(again); }); } },
+        onHome: function () { ctx.nav.go('home.with-records'); } });
+      surface.append(overlay);
+      /* Nagłówek pod panelem zgadza się z panelem: po nowym rekordzie pokazuje nowy rekord (R-4.1, R-3.4);
+         po podejściu zakończonym innego dnia nie pokazuje rekordu dnia (R-3.6). */
+      if (daily && o.dailyInfo === 'new-available') record.el.remove();
+      else if (o.newRecord) record.set(o.record);
+      var card = overlay.querySelector('.bg-card');
+      if (live) {
+        /* Q131: panel przez 300 ms nie przyjmuje kliknięć, więc stuknięcie, które skróciło krok, nie uruchamia przycisku panelu. */
+        card.inert = true; setTimeout(function () { card.inert = false; if (focus) overlay.querySelector('[data-element-id="element.game.over.play-again"]').focus(); }, 300);
+        if (BG.fx.reduced()) BG.fx.fade(card); else BG.fx.play(card, 'fx-panel', 250);
+        if (o.newRecord) BG.fx.rain(card, BG.fx.reduced());
+      } else if (focus) overlay.querySelector('[data-element-id="element.game.over.play-again"]').focus();
+    }
+    /* Q129: oznaczenie klocków trójki i przygaszenie planszy — tylko w chwili końca gry (krok końca i pod panelem końca). */
+    function endMarks() {
+      board.el.classList.add('is-ended');
+      tray.pieces.forEach(function (pe, i) {
+        if (!pe) return;
+        pe.setAttribute('data-variant', 'no-fit');
+        pe.setAttribute('aria-label', pe.getAttribute('aria-label').replace(/( — .*)?$/, ' — ' + S.no_fit_sr));
+        tray.slots[i].setAttribute('data-no-fit', 'true');
+        if (!tray.slots[i].querySelector('.bg-nofit-mark')) tray.slots[i].append(h('span', { 'class': 'bg-nofit-mark', 'aria-hidden': 'true' }, BG.icon('no-fit', 16)));
+      });
+    }
+    /* Krok końca gry (Q128, Q131): 1,5 s plansza i trójka z komunikatem nad trójką; stuknięcie, klik albo Esc pokazuje panel od razu.
+       r8: koniec gry dopiero, gdy żaden klocek się nie mieści i nie ma Konewek. W mode=capture stan game.no-moves-* zostaje na tym kroku. */
+    var step = null;
+    function openNoMoves(o, live) {
+      endMarks();
+      main.classList.add('is-ending');
+      step = BG.noMovesStep({ elementId: 'element.game.no-moves', S: S, interactionId: 'interaction.game.no-moves-skip', action: 'tap / klik / Escape',
+        expected: 'pokazuje panel końca gry od razu (bez czekania 1,5 s); to kliknięcie nie uruchamia przycisku panelu' });
+      screen.append(step);
+      placeStep();
+      if (!live) return;
+      if (BG.fx.reduced()) BG.fx.fade(step._msg); else BG.fx.play(step._msg, 'fx-msg', 300);
+      var done = false, timer;
+      var show = function (e) {
+        if (done) return; done = true;
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        clearTimeout(timer); document.removeEventListener('keydown', key, true);
+        step.remove(); step = null; main.classList.remove('is-ending');
+        openOver(o, true, true);
+      };
+      var key = function (e) { if (e.key === 'Escape') show(e); };
+      step.addEventListener('click', show);
+      document.addEventListener('keydown', key, true);
+      timer = setTimeout(function () { show(null); }, BG.MOTION.step);
+    }
+    function placeStep() {
+      if (!step) return;
+      var sr = screen.getBoundingClientRect(), k = sr.width / screen.offsetWidth || 1, tr = tray.el.getBoundingClientRect();
+      step._msg.style.left = ((tr.left - sr.left) / k) + 'px';
+      step._msg.style.width = (tr.width / k) + 'px';
+      step._msg.style.top = ((tr.top - sr.top) / k - 12) + 'px';
+    }
+    function blocked() { return !ctx.nav.live || !!overlay || !!crash || !!scene; }
+    var exit = BG.iconButton({
+      elementId: 'element.game.exit', label: S.exit_label, icon: 'home', interactionId: 'interaction.game.exit', action: 'tap',
+      /* Tomasz 2026-11-28: wyjście z wyzwania dnia nie kasuje podejścia — zapis jak w grze klasycznej, powrót tego samego dnia. */
+      expected: daily ? 'navigate home.daily-in-progress bez pytania; podejście wyzwania zapisane do powrotu tego samego dnia' : 'navigate home.resume-available bez pytania; gra zachowana do „' + S.continue + '” (R-3.5)',
+      onClick: function () { if (blocked()) return; ctx.nav.go(daily ? 'home.daily-in-progress' : 'home.resume-available'); }
+    });
+    /* r8: pauza (szkic Tomasza 2026-11-28) — pomarańczowa pigułka „Pauza” obok domu, w grze klasycznej i w wyzwaniu dnia. */
+    var pauseBtn = BG.iconButton({ elementId: 'element.game.pause', variant: 'pause', icon: 'pause', label: S.pause_label, text: S.pause_label, interactionId: 'interaction.game.pause', action: 'tap',
+      expected: 'open element.game.pause-panel (component.panel): „' + S.pause_resume + '” / „' + S.pause_home + '”' + (daily ? '' : '; gra zapisana, poziom i postęp w ogrodzie zostają') + ' (game.pause' + (daily ? '-daily' : '') + ')',
+      onClick: function () { if (blocked()) return; openPause(true, true); } });
+    var record = BG.scoreDisplay({ variant: 'record', label: daily ? S.record_daily : S.record, value: daily ? sc.records.daily : sc.records.classic, loc: loc, elementId: 'element.game.record' });
+    var score = BG.scoreDisplay({ variant: 'score', label: S.score, value: sc.score, loc: loc, elementId: 'element.game.score' });
+    score.el.style.setProperty('--score-fs', geo.wide ? '60px' : '40px');
+    /* r3 (Q107): gra klasyczna to tryb domyślny — bez nazwy trybu w nagłówku; nazwa i data tylko w wyzwaniu dnia (Q108).
+       r8: etykieta poziomu „Poziom n · ogród” (component.level-label). */
+    var centerEl = daily ? BG.modeLabel({ variant: 'daily', S: S, elementId: 'element.game.mode' }) : (levelApi = BG.levelLabel({ S: S, elementId: 'element.game.level', level: 1 })).el;
+    var head = h('header', { 'class': 'bg-game-head' }, h('div', { 'class': 'bg-head-left' }, exit, pauseBtn, soundToggles(ctx, 'game')),
+      geo.wide ? centerEl : null, record.el);
+    var levelRow = geo.wide ? null : h('div', { 'class': 'bg-level-row' }, centerEl);
+    var board = BG.board({ geo: geo, S: S, elementId: 'element.game.board', elementPrefix: 'element.game.board.' });
+    var tray = BG.tray({ geo: geo, S: S, elementId: 'element.game.tray' });
+    var strip = h('div', { 'class': 'bg-strip', style: { '--board-w': geo.boardW + 'px' } });
+    var saveWrap = null;
+    var scoreWrap = h('div', { 'class': 'bg-score-wrap' }, score.el);
+    if (sc.alert === 'save-error') {
+      saveWrap = h('div', { 'class': 'bg-save-wrap' + (geo.saveOver ? ' is-over' : '') }, BG.alert({ variant: 'save-error', S: S, line: geo.saveOver, elementId: 'element.game.save-error', interactionId: 'interaction.game.save-retry',
+        onAction: function () { if (!ctx.nav.live) return; saveWrap.remove(); ctx.nav.say('Symulacja: ponowny zapis udany — komunikat znika (R-4.5)'); } }));
+      if (geo.saveOver) { scoreWrap.append(saveWrap); saveWrap = null; }
+    }
+    var main, side = null;
+    var cardSlot = geo.wide ? h('div', { 'class': 'bg-card-slot' }) : null;
+    var cardLayer = geo.wide ? null : h('div', { 'class': 'bg-card-layer' });
+    if (geo.wide) {
+      screen.append(head);
+      main = h('div', { 'class': 'bg-game-main', style: { '--board-w': geo.boardW + 'px' } },
+        board.el, side = h('div', { 'class': 'bg-side' }, scoreWrap, strip, cardSlot, tray.el, saveWrap));
+    } else if (geo.layout === 'landscape') {
+      main = h('div', { 'class': 'bg-game-main', style: { '--board-w': geo.boardW + 'px' } },
+        board.el, side = h('div', { 'class': 'bg-side' }, head, levelRow, scoreWrap, strip, h('div', { 'class': 'bg-tray-wrap' }, tray.el), saveWrap));
+    } else {
+      screen.append(head, levelRow);
+      main = h('div', { 'class': 'bg-game-main', style: { '--board-w': geo.boardW + 'px' } },
+        h('div', { 'class': 'bg-play' }, scoreWrap, strip, board.el),
+        saveWrap, h('div', { 'class': 'bg-tray-wrap' }, tray.el));
+    }
+    screen.append(main);
+    if (cardLayer) screen.append(cardLayer);
+    /* Podpowiedź podlewania (r8): element.game.can-hint, widoczna tylko przy włączonej Konewce. */
+    var hint = h('div', { 'class': 'bg-can-hint', role: 'status', 'aria-live': 'polite', 'data-element-id': 'element.game.can-hint' });
+    screen.append(hint);
+    ctx.root.append(screen);
+    var merged = geo.layout === 'phone-merged', land = geo.layout === 'landscape';
+    function placeCard(el) {
+      if (geo.wide || !el.isConnected) return;
+      var sr = screen.getBoundingClientRect(), k = sr.width / screen.offsetWidth || 1;
+      var rel = function (n) { var r = n.getBoundingClientRect(); return { top: (r.top - sr.top) / k, bottom: (r.bottom - sr.top) / k, left: (r.left - sr.left) / k, width: r.width / k }; };
+      var hd = rel(head), an = rel(merged ? scoreWrap : strip), bd = rel(board.el), col = rel(land ? side : board.el);
+      var cw = land ? col.width : geo.colW - 2 * geo.padX;
+      el.style.maxWidth = cw + 'px';
+      var hgt = el.offsetHeight, w = el.offsetWidth, bottom = an.top - 6;
+      var top = bottom - hd.top >= hgt ? bottom - hgt : hd.top;
+      el.style.left = Math.round(col.left + col.width / 2 - w / 2) + 'px';
+      el.style.top = Math.round(top) + 'px';
+      var overB = !land && top + hgt > bd.top - 8;
+      el.classList.toggle('is-over-board', overB);
+      el.style.setProperty('--opaque-h', Math.max(0, Math.round(bd.top - 8 - top)) + 'px');
+      var sc2 = rel(score.el), cardBottom = top + hgt, cardLeft = col.left + col.width / 2 - w / 2;
+      var overlap = sc2.bottom > top && sc2.top < cardBottom && sc2.left < cardLeft + w && sc2.left + sc2.width > cardLeft;
+      var inside = sc2.top >= top && sc2.bottom <= cardBottom && sc2.left >= cardLeft && sc2.left + sc2.width <= cardLeft + w;
+      score.el.style.visibility = overlap && !inside ? 'hidden' : '';
+    }
+    if (cardLayer) new MutationObserver(function () { if (!cardLayer.querySelector('.bg-mcard')) score.el.style.visibility = ''; }).observe(cardLayer, { childList: true });
+
+    /* Poziom podróży (r8): etykieta, tło ogrodu (component.garden-backdrop) i paleta kafli krainy (data-land) z poziomu L. */
+    var backdrop = null;
+    function showLevel(L, fade) {
+      var pos = posOf(L);
+      levelApi.set(L, BG.gardenName(S, pos.garden), pos.garden.id, pos.land.id);
+      surface.setAttribute('data-land', pos.landKey);
+      surface.setAttribute('data-garden', pos.garden.id);
+      var bd = BG.gardenBackdrop({ pos: pos, gm: GM[pos.garden.id], width: tg.width, height: tg.height, wide: geo.wide, elementId: 'element.game.garden-backdrop' });
+      var old = backdrop; backdrop = bd;
+      surface.insertBefore(bd, surface.firstChild);
+      if (old) {
+        if (fade) { surface.insertBefore(old, bd.nextSibling); var ms = BG.fx.reduced() ? BG.MOTION.fade : BG.MOTION.crossfade; old.style.animationDuration = ms + 'ms'; old.classList.add('fx-bgfade'); setTimeout(function () { old.remove(); }, ms + 40); }
+        else old.remove();
+      }
+      return pos;
+    }
+    var recordShown = false;
+    function milestones(after, beforeScore, live) {
+      var m = { score: after };
+      if (!daily && BG.levelOf(after) > BG.levelOf(beforeScore)) {
+        var n = BG.levelOf(after), pn = posOf(n), pb = posOf(BG.levelOf(beforeScore));
+        m.level = { n: n, name: BG.gardenName(S, pn.garden), garden: pn.garden.id, from: placeOf(pb), to: placeOf(pn) };
+      }
+      if (!recordShown && recordBefore > 0 && after > recordBefore && beforeScore <= recordBefore) { m.record = true; if (live) recordShown = true; }
+      return m;
+    }
+
+    /* Stan gry z fixture; klatka ruchu (move) liczona regułami z położenia przed ruchem. r8: Konewki (cans) i trójka uzupełniana od razu
+       w obu trybach (Q425, Q429); kropelki i Konewki wyzwania dnia osobne od gry klasycznej (Q365). */
+    var state = { board: BGRules.parseBoard(sc.board), tray: sc.tray.slice(), score: sc.score, drops: sc.drops || 0, cans: sc.cans || 0 };
+    var view = {}, moveRes = null;
+    var replay = !!(ctx.nav.live && sc.replay && sc.move), stateBefore = state;
+    if (sc.move) {
+      var res = BGRules.play(state, sc.move.slot, sc.move.row, sc.move.col, BGRules.rng(sc.seed), { daily: daily, cans: true, refill: true });
+      moveRes = res;
+      state = res.state;
+      var ms0 = milestones(state.score, sc.score, false); ms0.empty = res.move.points.empty || 0; ms0.cansAfter = state.cans;
+      var steps0 = BG.stepsFor(res.move, ms0), want = sc.step || (steps0[0] && steps0[0].step);
+      var idx = steps0.map(function (x) { return x.step; }).indexOf(want), cur = steps0[idx];
+      if (cur) {
+        view.card = cur;
+        var dropsIdx = steps0.map(function (x) { return x.step; }).indexOf(steps0.some(function (x) { return x.step === 'full'; }) ? 'full' : 'drops');
+        view.drops = cur.step === 'full' ? 3 : (dropsIdx >= 0 && idx < dropsIdx ? res.move.points.dropsBefore : state.drops);
+        if (cur.step === 'full') view.fullWatering = true;
+        /* r8: tło i etykieta zmieniają się po scenie przejścia, więc w czasie karty „Nowy poziom” gra pokazuje jeszcze poprzedni poziom. */
+        var lvIdx = steps0.map(function (x) { return x.step; }).indexOf('level');
+        if (lvIdx >= idx) view.levelBefore = BG.levelOf(sc.score);
+        /* Konewka w pigułce: przed krokiem „Pełne podlanie!” zapas sprzed ruchu, od tego kroku — po ruchu. */
+        if (steps0.map(function (x) { return x.step; }).indexOf('full') > idx) state = Object.assign({}, state, { cans: sc.cans || 0 });
+      }
+    }
+    if (sc.drag) view.drag = sc.drag;
+    var level = view.levelBefore || BG.levelOf(state.score), images = [];
+    if (!daily) {
+      var p0 = showLevel(replay ? BG.levelOf(stateBefore.score) : level, false);
+      images.push(p0.garden.img);
+    }
+    function openTutorial() {
+      if (overlay) return;
+      var tut = BG.canTutorial({ S: S, host: surface, onClose: function () { overlay = null; } });
+      overlay = tut.el; tutApi = tut;
+    }
+    var tutApi = null;
+    /* Przejście poziomu w grze (r8, pkt 5 briefu): po karcie „Nowy poziom” plansza, trójka i wynik odpływają, gra pokazuje całą scenę
+       (ogrod.html: krok bieżącego ogrodu; pierwszy poziom ogrodu — koniec poprzedniego ogrodu albo zmiana krainy, potem wejście do nowego ogrodu),
+       a potem wraca z nowym tłem i etykietą; plansza, trójka i wynik bez zmian (Q428). */
+    function playLevelScene(lv, next) {
+      var list = scenesFor(lv.n), kind = list.length > 1 ? (list[0].cross ? 'land-change' : 'garden-end') : 'level';
+      var pn = posOf(lv.n);
+      scene = sceneBox('element.game.level-scene', kind, BG.fmt(S.scene_level_sr, { n: lv.n, garden: BG.gardenName(S, pn.garden) }));
+      scene.setAttribute('data-level', String(lv.n));
+      main.classList.add('is-scene'); if (levelRow) levelRow.classList.add('is-scene');
+      surface.append(scene);
+      var frames = list.map(function (s) { return sceneFrame(scene, s, scene.getAttribute('aria-label')); });
+      var i = 0;
+      (function run() {
+        var fr = frames[i], s = list[i];
+        fr.ready.then(function (w) {
+          frames.forEach(function (f) { f.style.visibility = f === fr ? 'visible' : 'hidden'; });
+          if (!w) return finish();
+          scene.setAttribute('data-step', String(s.step)); scene.setAttribute('data-garden', s.garden);
+          w.__ogScene(s.step).then(function () { if (++i < frames.length) run(); else finish(); });
+        });
+      })();
+      function finish() {
+        showLevel(lv.n, false);
+        main.classList.remove('is-scene'); if (levelRow) levelRow.classList.remove('is-scene');
+        scene.classList.add('is-out');
+        var sEl = scene; setTimeout(function () { sEl.remove(); if (scene === sEl) scene = null; next(); }, 500);
+      }
+    }
+    var game = BG.play({
+      geo: geo, S: S, loc: loc, state: replay ? stateBefore : state, seed: sc.seed, surface: screen, interactive: true, view: replay ? {} : view,
+      board: board, tray: tray, score: score, strip: strip,
+      ids: { piece: 'element.game.piece-', drag: 'interaction.game.drag-piece-', combo: 'element.game.combo', points: 'element.game.move-points', praise: 'element.game.praise',
+        card: 'element.game.move-card', level: 'element.game.level-up', record: 'element.game.new-record' },
+      card: { host: cardSlot || cardLayer, place: placeCard },
+      milestones: function (s, before) { var m = milestones(s.score, before, true); m.cansAfter = s.cans; return m; },
+      animate: ctx.nav.live, levels: !daily,
+      cans: true, refill: true,
+      onHint: function (m) { hint.textContent = m; },
+      /* Pierwsza Konewka: po karcie „Pełne podlanie!” samouczek na przykładowej planszy. */
+      /* Samouczek dopiero, gdy skończą się karty ruchu i liczenie punktów (Tomasz 2026-11-28: efekty się nie zasłaniają, każdy dochodzi do końca). */
+      onFirstCan: function () { var t0 = Date.now(), calm = 0; (function wait() {
+        var busy = game.busy || !!surface.querySelector('.bg-mcard') || !!scene;
+        calm = busy ? 0 : calm + 200;
+        if (calm < 800 && Date.now() - t0 < 30000) { setTimeout(wait, 200); return; }
+        openTutorial(); })(); },
+      blocked: blocked,
+      onLevelEnd: daily ? null : function (lv, next) { playLevelScene(lv, next); },
+      onOver: function (s) {
+        openNoMoves({ score: s.score, record: Math.max(recordBefore, s.score), newRecord: s.score > recordBefore, dailyInfo: 'until-midnight', drops: s.drops || 0 }, true);
+      }
+    });
+    /* Pokaz całości (pokaz.html): narzędzie prototypu — stan gry, ruch jak gracza i blokada (panel, scena, samouczek); tylko user_preview. */
+    if (ctx.nav.live) window.__bgGame = { state: function () { return game.state; }, busy: function () { return game.busy; }, play: function (m) { if (!blocked()) game.playMove(m); }, blocked: blocked };
+    if (sc.aiming) game.aim(true);
+    if (sc.overlay === 'confirm') openConfirm(false);
+    if (sc.overlay === 'pause') openPause(false, false);
+    if (sc.tutorial) { tutApi = BG.canTutorial({ S: S, host: surface, still: !ctx.nav.live, onClose: function () { overlay = null; } }); overlay = tutApi.el; }
+    if (sc.over) openOver({ score: sc.score, record: sc.over.record, newRecord: sc.over.newRecord, dailyInfo: sc.over.dailyInfo, drops: sc.drops || 0 }, false, false);
+    if (moveRes && moveRes.move.points.empty && !replay && view.card && view.card.step === 'points') tray.pieces.filter(Boolean).forEach(function (pe) { pe.style.visibility = 'hidden'; });
+    /* Wejście do poziomu (game.level-entry) i sceny przejścia (game.level-transition, -garden-end, -land-change): capture — stała klatka sceny
+       (postój wejścia / napis sceny); user_preview — wejście gra od razu, przejście po ruchu i kartach. */
+    var startFn = replay ? function () { setTimeout(function () { game.playMove(sc.move); }, 700); } : null;
+    if (sc.entry) {
+      if (ctx.nav.live) { scene = playEntry(surface, level, function () { scene = null; }); }
+      else { var pe0 = posOf(level); pending.push(stillScene(surface, 'element.game.level-entry', 'entry', { garden: pe0.garden.id, step: pe0.step }, 'tail', BG.fmt(S.scene_entry_sr, { n: level, garden: BG.gardenName(S, pe0.garden) }))); }
+    }
+    if (sc.scene && !ctx.nav.live) {
+      var nL = BG.levelOf(state.score), list0 = scenesFor(nL), pn0 = posOf(nL);
+      pending.push(stillScene(surface, 'element.game.level-scene', list0.length > 1 ? (list0[0].cross ? 'land-change' : 'garden-end') : 'level', list0[0], 'title', BG.fmt(S.scene_level_sr, { n: nL, garden: BG.gardenName(S, pn0.garden) })));
+    }
+    if (sc.noMoves) openNoMoves({ score: sc.score, record: Math.max(recordBefore, sc.score), newRecord: sc.score > recordBefore, dailyInfo: 'until-midnight', drops: sc.drops || 0 }, ctx.nav.live);
+    if (sc.alert === 'crash') {
+      crash = h('div', { 'class': 'bg-crash' }, BG.alert({ variant: 'crash', S: S, elementId: 'element.app.crash', interactionId: 'interaction.app.crash-restart',
+        onAction: function () { ctx.nav.go('home.resume-available'); } }));
+      surface.append(crash);
+    }
+    return {
+      images: images,
+      layout: function () { game.layout(); placeStep(); if (tutApi) tutApi.layout(); },
+      start: startFn,
+      focus: function () {
+        var f = surface.querySelector('[data-element-id="element.game.confirm.keep"], [data-element-id="element.game.over.play-again"], [data-element-id="element.game.pause.resume"]');
+        if (f) f.focus();
+      }
+    };
+  }
+})();
+</script>
+</body>
+</html>

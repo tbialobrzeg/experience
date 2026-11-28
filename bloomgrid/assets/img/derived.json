@@ -1,0 +1,761 @@
+{
+  "about": "Pochodzenie obrazów WebP ładowanych przez prototyp r3. Każdy plik jest wycinkiem obrazu z generatora (assets/generated/<źródło>.png, pochodzenie w assets/generated/<źródło>.json, prompt w assets/prompts/). Wycinek: prostokąt rect [x0, y0, x1, y1] w pikselach źródła; key=true usuwa białe tło połączone z krawędzią wycinka (przezroczystość); filter to filtr canvas zastosowany przed zmniejszeniem; potem zmniejszenie do size i kodowanie cwebp 1.6.0 (-m 6, -alpha_q 100) z jakością q.",
+  "tool": "Chromium canvas (wycinek, tło, filtr, zmniejszenie krokami o połowę) + cwebp 1.6.0",
+  "images": {
+    "tile-poppy.webp": {
+      "source": "tiles",
+      "rect": [
+        28,
+        44,
+        334,
+        360
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "key": true,
+      "q": 88
+    },
+    "tile-sun.webp": {
+      "source": "tiles",
+      "rect": [
+        366,
+        44,
+        672,
+        360
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "key": true,
+      "q": 88
+    },
+    "tile-leaf.webp": {
+      "source": "tiles",
+      "rect": [
+        706,
+        44,
+        1012,
+        360
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "key": true,
+      "q": 88,
+      "filter": "hue-rotate(60deg) brightness(0.7) saturate(1.1)",
+      "why_filter": "limonkowa koniczyna zlewała się ze słonecznikiem przy protanopii (ΔE76 8,8); szmaragd daje 14,4+ (Q99)"
+    },
+    "tile-drop.webp": {
+      "source": "tiles",
+      "rect": [
+        706,
+        408,
+        1012,
+        724
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "key": true,
+      "q": 88
+    },
+    "tile-berry.webp": {
+      "source": "tiles",
+      "rect": [
+        1044,
+        44,
+        1350,
+        360
+      ],
+      "size": [
+        128,
+        128
+      ],
+      "key": true,
+      "q": 88
+    },
+    "tile-poppy-s.webp": {
+      "source": "tiles-small",
+      "rect": [
+        30,
+        196,
+        306,
+        476
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "key": true,
+      "q": 90
+    },
+    "tile-sun-s.webp": {
+      "source": "tiles-small",
+      "rect": [
+        342,
+        196,
+        616,
+        476
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "key": true,
+      "q": 90
+    },
+    "tile-leaf-s.webp": {
+      "source": "tiles-small",
+      "rect": [
+        658,
+        196,
+        930,
+        476
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "key": true,
+      "q": 90
+    },
+    "tile-drop-s.webp": {
+      "source": "tiles-small",
+      "rect": [
+        968,
+        196,
+        1242,
+        476
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "key": true,
+      "q": 90
+    },
+    "tile-berry-s.webp": {
+      "source": "tiles-small",
+      "rect": [
+        1278,
+        196,
+        1554,
+        476
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "key": true,
+      "q": 90
+    },
+    "board-frame.webp": {
+      "source": "ui-kit",
+      "rect": [
+        666,
+        36,
+        1338,
+        732
+      ],
+      "size": [
+        336,
+        348
+      ],
+      "key": true,
+      "q": 88,
+      "note": "rama jako border-image, slice 22 px; pola na obrazie (7×7) nie są używane"
+    },
+    "cell-empty.webp": {
+      "source": "ui-kit",
+      "rect": [
+        717,
+        95,
+        790,
+        168
+      ],
+      "size": [
+        96,
+        96
+      ],
+      "key": false,
+      "q": 88
+    },
+    "btn-primary.webp": {
+      "source": "ui-kit",
+      "rect": [
+        40,
+        42,
+        458,
+        156
+      ],
+      "size": [
+        288,
+        78
+      ],
+      "key": true,
+      "q": 88
+    },
+    "btn-secondary.webp": {
+      "source": "ui-kit",
+      "rect": [
+        40,
+        174,
+        458,
+        288
+      ],
+      "size": [
+        288,
+        78
+      ],
+      "key": true,
+      "q": 88
+    },
+    "btn-danger.webp": {
+      "source": "ui-kit",
+      "rect": [
+        40,
+        304,
+        458,
+        410
+      ],
+      "size": [
+        288,
+        73
+      ],
+      "key": true,
+      "q": 88
+    },
+    "icon-home.webp": {
+      "source": "ui-kit",
+      "rect": [
+        502,
+        42,
+        624,
+        160
+      ],
+      "size": [
+        88,
+        88
+      ],
+      "key": true,
+      "q": 88
+    },
+    "card.webp": {
+      "source": "ui-kit",
+      "rect": [
+        494,
+        194,
+        630,
+        410
+      ],
+      "size": [
+        136,
+        216
+      ],
+      "key": true,
+      "q": 88
+    },
+    "slot.webp": {
+      "source": "ui-kit",
+      "rect": [
+        40,
+        428,
+        218,
+        608
+      ],
+      "size": [
+        178,
+        180
+      ],
+      "key": true,
+      "q": 88
+    },
+    "badge-combo.webp": {
+      "source": "ui-kit",
+      "rect": [
+        42,
+        628,
+        412,
+        724
+      ],
+      "size": [
+        222,
+        58
+      ],
+      "key": true,
+      "q": 88
+    },
+    "badge-coin.webp": {
+      "source": "ui-kit",
+      "rect": [
+        456,
+        632,
+        540,
+        722
+      ],
+      "size": [
+        56,
+        60
+      ],
+      "key": true,
+      "q": 88
+    },
+    "home-hero.webp": {
+      "source": "home-hero",
+      "rect": [
+        22,
+        84,
+        1354,
+        750
+      ],
+      "size": [
+        640,
+        320
+      ],
+      "key": true,
+      "q": 88
+    },
+    "daily-ribbon.webp": {
+      "source": "daily-ribbon",
+      "rect": [
+        54,
+        134,
+        1530,
+        536
+      ],
+      "size": [
+        492,
+        134
+      ],
+      "key": true,
+      "q": 88
+    },
+    "daily-sun-cap.webp": {
+      "source": "daily-sun-cap",
+      "rect": [
+        96,
+        96,
+        928,
+        928
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "key": true,
+      "q": 90
+    },
+    "daily-card.webp": {
+      "source": "daily-card",
+      "rect": [
+        18,
+        28,
+        1182,
+        868
+      ],
+      "size": [
+        388,
+        280
+      ],
+      "key": true,
+      "q": 88,
+      "note": "karta jako border-image, slice 42 px"
+    },
+    "petal-poppy.webp": {
+      "source": "petals",
+      "rect": [
+        72,
+        172,
+        404,
+        504
+      ],
+      "size": [
+        48,
+        48
+      ],
+      "key": true,
+      "q": 90
+    },
+    "petal-sun.webp": {
+      "source": "petals",
+      "rect": [
+        410,
+        170,
+        742,
+        502
+      ],
+      "size": [
+        48,
+        48
+      ],
+      "key": true,
+      "q": 90
+    },
+    "petal-leaf.webp": {
+      "source": "petals",
+      "rect": [
+        700,
+        170,
+        980,
+        450
+      ],
+      "size": [
+        48,
+        48
+      ],
+      "key": true,
+      "q": 90
+    },
+    "petal-drop.webp": {
+      "source": "petals",
+      "rect": [
+        980,
+        170,
+        1300,
+        490
+      ],
+      "size": [
+        48,
+        48
+      ],
+      "key": true,
+      "q": 90
+    },
+    "petal-berry.webp": {
+      "source": "petals",
+      "rect": [
+        1260,
+        170,
+        1540,
+        490
+      ],
+      "size": [
+        48,
+        48
+      ],
+      "key": true,
+      "q": 90
+    },
+    "bg-blossom-wall-desktop.webp": {
+      "source": "bg-blossom-wall-desktop",
+      "rect": [
+        0,
+        0,
+        1376,
+        768
+      ],
+      "size": [
+        1376,
+        768
+      ],
+      "key": false,
+      "q": 90
+    },
+    "bg-blossom-wall-phone.webp": {
+      "source": "bg-blossom-wall-phone",
+      "rect": [
+        0,
+        0,
+        768,
+        1376
+      ],
+      "size": [
+        768,
+        1376
+      ],
+      "key": false,
+      "q": 90
+    },
+    "bg-garden-dusk-desktop.webp": {
+      "source": "bg-garden-dusk-desktop",
+      "rect": [
+        0,
+        0,
+        1376,
+        768
+      ],
+      "size": [
+        1376,
+        768
+      ],
+      "key": false,
+      "q": 90
+    },
+    "bg-garden-dusk-phone.webp": {
+      "source": "bg-garden-dusk-phone",
+      "rect": [
+        0,
+        0,
+        768,
+        1376
+      ],
+      "size": [
+        768,
+        1376
+      ],
+      "key": false,
+      "q": 90
+    },
+    "bg-hedge-desktop.webp": {
+      "source": "bg-hedge-desktop",
+      "rect": [
+        0,
+        0,
+        1376,
+        768
+      ],
+      "size": [
+        1376,
+        768
+      ],
+      "key": false,
+      "q": 90
+    },
+    "bg-hedge-phone.webp": {
+      "source": "bg-hedge-phone",
+      "rect": [
+        0,
+        0,
+        768,
+        1376
+      ],
+      "size": [
+        768,
+        1376
+      ],
+      "key": false,
+      "q": 90
+    },
+    "bg-lily-pond-desktop.webp": {
+      "source": "bg-lily-pond-desktop-v2",
+      "rect": [
+        72,
+        92,
+        1274,
+        768
+      ],
+      "size": [
+        1202,
+        676
+      ],
+      "key": false,
+      "q": 90,
+      "why_rect": "r6: wariant v2 ma przy krawędziach brzeg papieru; wycinek 16:9 bez brzegu (sprawdzony wzrokowo i wykrywaniem krawędzi)"
+    },
+    "bg-lily-pond-phone.webp": {
+      "source": "bg-lily-pond-phone",
+      "rect": [
+        0,
+        0,
+        768,
+        1376
+      ],
+      "size": [
+        768,
+        1376
+      ],
+      "key": false,
+      "q": 90
+    },
+    "bg-dawn-meadow-desktop.webp": {
+      "source": "bg-dawn-meadow-desktop",
+      "rect": [
+        0,
+        0,
+        1376,
+        768
+      ],
+      "size": [
+        1376,
+        768
+      ],
+      "key": false,
+      "q": 90
+    },
+    "bg-dawn-meadow-phone.webp": {
+      "source": "bg-dawn-meadow-phone-v2",
+      "rect": [
+        0,
+        0,
+        768,
+        1376
+      ],
+      "size": [
+        768,
+        1376
+      ],
+      "key": false,
+      "q": 90,
+      "why_source": "r6: wariant v1 ma namalowaną białą ramkę (u góry do 459 px, po bokach do 256 px), v2 jest pełnym kadrem"
+    },
+    "bg-firefly-night-desktop.webp": {
+      "source": "bg-firefly-night-desktop",
+      "rect": [
+        0,
+        0,
+        1376,
+        768
+      ],
+      "size": [
+        1376,
+        768
+      ],
+      "key": false,
+      "q": 90
+    },
+    "bg-firefly-night-phone.webp": {
+      "source": "bg-firefly-night-phone",
+      "rect": [
+        0,
+        0,
+        768,
+        1376
+      ],
+      "size": [
+        768,
+        1376
+      ],
+      "key": false,
+      "q": 90
+    },
+    "plant-1.webp": {
+      "source": "plant-1-sprout",
+      "content_box": [
+        185,
+        427,
+        743,
+        1051
+      ],
+      "pot_center_x": 463,
+      "scale": 0.13168,
+      "offset": [
+        5.1,
+        4.47
+      ],
+      "size": [
+        132,
+        144
+      ],
+      "pot_width_out": 52.3,
+      "key": true,
+      "q": 90
+    },
+    "plant-3.webp": {
+      "source": "plant-3-bud",
+      "content_box": [
+        209,
+        98,
+        746,
+        1064
+      ],
+      "pot_center_x": 466,
+      "scale": 0.14685,
+      "offset": [
+        -2.43,
+        -13.39
+      ],
+      "size": [
+        132,
+        144
+      ],
+      "pot_width_out": 52.3,
+      "key": true,
+      "q": 90
+    },
+    "plant-4.webp": {
+      "source": "plant-4-flower",
+      "content_box": [
+        166,
+        61,
+        744,
+        1115
+      ],
+      "pot_center_x": 456,
+      "scale": 0.12845,
+      "offset": [
+        7.49,
+        -0.34
+      ],
+      "size": [
+        132,
+        144
+      ],
+      "pot_width_out": 52.3,
+      "key": true,
+      "q": 90
+    },
+    "plant-3-big.webp": {
+      "source": "plant-3-bud",
+      "content_box": [
+        209,
+        98,
+        746,
+        1064
+      ],
+      "pot_center_x": 466,
+      "scale": 0.39504,
+      "offset": [
+        -8.09,
+        -37.71
+      ],
+      "size": [
+        352,
+        384
+      ],
+      "pot_width_out": 140.6,
+      "key": true,
+      "q": 90
+    },
+    "plant-4-big.webp": {
+      "source": "plant-4-flower",
+      "content_box": [
+        166,
+        61,
+        744,
+        1115
+      ],
+      "pot_center_x": 456,
+      "scale": 0.34554,
+      "offset": [
+        18.61,
+        -2.62
+      ],
+      "size": [
+        352,
+        384
+      ],
+      "pot_width_out": 140.6,
+      "key": true,
+      "q": 90
+    },
+    "plant-5-big.webp": {
+      "source": "plant-5-gold",
+      "content_box": [
+        181,
+        36,
+        746,
+        1126
+      ],
+      "pot_center_x": 464,
+      "scale": 0.34385,
+      "offset": [
+        16.63,
+        -4.51
+      ],
+      "size": [
+        352,
+        384
+      ],
+      "pot_width_out": 140.6,
+      "key": true,
+      "q": 90
+    }
+  },
+  "r7_plant": "Roślina Podlewania (r7): zamiast wycinka rect cały obraz źródła; białe tło połączone z krawędzią -> przezroczystość (jak key), potem każdy obraz w swojej skali scale (szerokość doniczki w pasie 90–110 px nad dnem = 34,6 px wyniku we wszystkich stopniach), środek doniczki w środku ramki 88×96 (2× ramki 44×48 CSS), dno 1 px nad dolną krawędzią; offset to położenie lewego górnego rogu źródła w wyniku. Skrypt: tmp/r6-build/plant-derive2.cjs; cwebp 1.6.0 -q 90 -m 6 -alpha_q 100.",
+  "r7_3_plant": "r7.3: roślina Podlewania ponownie wycięta z tych samych oryginałów (bez nowych wywołań generatora) tą samą metodą co r7_plant, w ramce 132×144 (2× ramki 66×72 CSS, mac-wide 65×73 → 66×72) oraz ostre obrazy powiększonego kwiatka wskaźnika w święcie pełnego podlania plant-3…5-big.webp 352×384 (pąk, kwiat, złoty kwiat; 2× ramki 176×192). Skrypt: tmp/tasks/BLG-22/work/r73/plant-derive73.cjs (argumenty: szerokość, wysokość, przyrostek); cwebp 1.6.0 -q 90 -m 6 -alpha_q 100 (webp.sh). Po decyzji Q355–Q362 (kropelki) używane są tylko plant-1, plant-3, plant-4 (kwiatek 0/1/2 kropelki) i plant-3…5-big (rozkwit w święcie); plant-2, plant-5 i plant-wilt usunięte (oryginały z pochodzeniem zostają w assets/generated/)."
+}

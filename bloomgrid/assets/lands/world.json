@@ -1,0 +1,63 @@
+{
+  "about": "Świat podróży Bloomgrid (BLG-22, etap 1 „silnik świata”, 2026-11-28; Q432–Q436): 4 krainy × 4 ogrody × 5 poziomów. Kolejność krain i ogrodów to kolejność podróży; po ostatnim ogrodzie krainy następny jest pierwszy ogród następnej krainy. Kraina: id, name, map (img — obraz mapy krainy rysowany w polu 1376×768; json — plik z gęstymi punktami dróg w polu path), paths (dodatkowe drogi tej mapy zapisane tutaj, gdy plik mapy jest wspólny ze starszym szkicem), entrancePath (od wejścia krainy do pierwszego ogrodu), exitPath (od ostatniego ogrodu do wyjścia krainy), decorFog (mgła nad miejscami mapy krainy, które nie są ogrodami podróży). Ogród: id (ogrod.html?garden=<id>), name, json i img (mapa ogrodu — plik garden-<id>.json w formacie garden-dawn-meadow.json; bez niego strona pokazuje „ogród w budowie”), at (środek ogrodu na mapie krainy), stop (punkt drogi krainy, gdzie ogrodnik staje przed ogrodem), fog (elipsy mgły nad ogrodem na mapie krainy), pathIn (klucze dróg mapy krainy od poprzedniego ogrodu do tego, sklejane po kolei), opcjonalnie LS i LG (skala i lewy górny róg mapy ogrodu w polu mapy krainy w scenach wejścia i wyjścia; domyślnie 0,19 i drzwi wejścia ogrodu na końcu door), door (kroki ogrodnika na mapie krainy od stop do drzwi ogrodu; domyślnie 4 kroki z stop ku at), exitThrough (kroki przez bramę wyjścia ogrodu; domyślnie z garden-<id>.json), intro (opis strony). Instrukcja dodawania ogrodu: tmp/tasks/BLG-22/work/r73/swiat/jak-dodac-ogrod.md.",
+  "lands": [
+    {
+      "id": "spring-meadow",
+      "name": "Wiosenna Łąka",
+      "map": {"img": "assets/lands/map-spring-meadow-v8.webp", "json": "assets/lands/map-spring-meadow-v6.json"},
+      "paths": {"in": [[14, 704], [48, 694], [82, 684], [114, 672], [140, 662]]},
+      "entrancePath": ["in"],
+      "exitPath": ["5-6", "6-7"],
+      "decorFog": [[1135, 365, 175, 95], [1010, 405, 70, 48], [1180, 280, 110, 50]],
+      "gardens": [
+        {"id": "dawn-meadow", "name": "Łąka o świcie", "json": "assets/lands/garden-dawn-meadow.json", "img": "assets/lands/garden-dawn-meadow.webp", "at": [130, 690], "stop": [140, 662], "fog": [], "pathIn": ["in"], "LS": 0.19, "LG": [9, 620], "exitThrough": [[688, 100], [689.5, 90]]},
+        {"id": "blossom-wall", "name": "Kwietna ściana", "json": "assets/lands/garden-blossom-wall.json", "img": "assets/lands/garden-blossom-wall.webp", "at": [470, 500], "stop": [468, 614], "fog": [[485, 478, 88, 52]], "pathIn": ["1-2"], "LS": 0.19, "LG": [358.5, 437.4], "door": [[468, 614], [476, 601], [484, 588], [490, 576]], "intro": "Drugi ogród krainy: stary ogród za ceglanym murem z różami, w porannym świetle, z 5 miejscami od bliskich do dalekich: stary mur z pnącymi różami, kaskada glicynii nad bramą (krótką odnogą drogi), schody z donicami tulipanów, furtka obrośnięta groszkiem pachnącym (drugą odnogą) i ławka pod różową magnolią. Pierwsze przejście zaczyna się dokładnie tam, gdzie kończy się Łąka o świcie: ogrodnik na mapie krainy idzie do drzwi w murze, kamera zniża się, a mapa ogrodu rośnie bez cięcia; ogrodnik wchodzi drzwiami na dole. Dalej jak na Łące: marsz drogą i trawą (3–7 s), obrót przodem, uniesiona ręka, mgła rozwiewa się nad miejscem, ręka w dół, napis; postój najwyżej ok. 80 px mapy 2K od mgły miejsca, kwiaty tylko na nowych odcinkach. Ostatnie przejście: wyjście furtą u góry i droga po mapie krainy do Stawu z liliami. Mapa: assets/lands/garden-blossom-wall.webp, współrzędne i trasy: assets/lands/garden-blossom-wall.json."},
+        {"id": "lily-pond", "name": "Staw z liliami", "json": "assets/lands/garden-lily-pond.json", "img": "assets/lands/garden-lily-pond.webp", "at": [660, 390], "stop": [880, 388], "fog": [[625, 380, 115, 80], [550, 410, 75, 55], [690, 340, 75, 45], [600, 330, 100, 45]], "pathIn": ["2-3"]},
+        {"id": "dusk-greenhouse", "name": "Szklarnia o zmroku", "json": "assets/lands/garden-dusk-greenhouse.json", "img": "assets/lands/garden-dusk-greenhouse.webp", "at": [1170, 110], "stop": [1135, 185], "fog": [[1200, 95, 110, 70]], "pathIn": ["3-4", "4-5"]}
+      ]
+    },
+    {
+      "id": "summer-rose-garden",
+      "name": "Letni Różany Ogród",
+      "map": {"img": "assets/lands/map-summer-rose-garden.webp", "json": "assets/lands/map-summer-rose-garden.json"},
+      "paths": {"1-2": [[328, 593], [342.5, 581], [351, 564.5], [367.5, 556], [387.5, 561], [406.5, 557], [423.5, 547.5], [440, 560]], "2-3": [[440, 560], [427, 545.5], [429.5, 528], [444.5, 513.5], [458.5, 501], [469.5, 486.5], [484.5, 475], [503.5, 473.5], [523.5, 469], [542, 460], [558, 451.5], [574.5, 443.5], [592, 438.5], [610, 434.5], [628.5, 433.5], [647.5, 435.5], [666, 439.5], [690, 449]], "3-5": [[690, 449], [702.5, 445.5], [720.5, 448.5], [739.5, 449.5], [759, 449.5], [779, 445], [798, 440.5], [817.5, 437.5], [832.5, 427.5], [843.5, 411], [852, 393], [855, 374.5], [856, 355], [867.5, 340], [884.5, 331], [901, 323], [917.5, 315.5], [936, 306.5], [954.5, 297.5], [972, 292], [989.5, 287], [1007.5, 283], [1026, 279.5], [1045, 277], [1063, 271.5], [1081.5, 263.5], [1099.5, 255], [1112, 238.5], [1115.5, 220.5], [1123.5, 202], [1138.5, 191.5], [1156.5, 186], [1170, 179]], "5-x": [[1170, 179], [1196, 186], [1222, 182], [1248, 172], [1270, 158], [1283.5, 138], [1301, 141.5], [1319, 143.5], [1338, 142], [1356, 138.5], [1374, 120]]},
+      "entrancePath": ["0-1"],
+      "exitPath": ["5-x"],
+      "decorFog": [[1070, 410, 150, 80], [700, 110, 110, 80]],
+      "gardens": [
+        {"id": "rose-arch", "name": "Różana brama", "json": "assets/lands/garden-rose-arch.json", "img": "assets/lands/garden-rose-arch.webp", "at": [250, 510], "stop": [328, 593], "fog": [[210, 515, 95, 55], [300, 445, 55, 30]], "pathIn": ["0-1"]},
+        {"id": "lavender-field", "name": "Lawendowe pole", "json": "assets/lands/garden-lavender-field.json", "img": "assets/lands/garden-lavender-field.webp", "at": [610, 560], "stop": [440, 560], "fog": [[610, 560, 150, 80]], "pathIn": ["1-2"]},
+        {"id": "hydrangea-fountain", "name": "Fontanna hortensji", "json": "assets/lands/garden-hydrangea-fountain.json", "img": "assets/lands/garden-hydrangea-fountain.webp", "at": [700, 355], "stop": [690, 449], "fog": [[700, 355, 110, 70]], "pathIn": ["2-3"], "door": [[690, 449], [690, 442], [690, 435], [690, 429]]},
+        {"id": "chamomile-hill", "name": "Rumiankowe wzgórze", "json": "assets/lands/garden-chamomile-hill.json", "img": "assets/lands/garden-chamomile-hill.webp", "at": [1130, 190], "stop": [1170, 179], "fog": [[1120, 100, 140, 50]], "pathIn": ["3-5"], "door": [[1170, 179], [1175, 173], [1180, 168], [1183, 164]]}
+      ]
+    },
+    {
+      "id": "golden-orchard",
+      "name": "Złoty Sad",
+      "map": {"img": "assets/lands/map-golden-orchard.webp", "json": "assets/lands/map-golden-orchard.json"},
+      "entrancePath": ["0-1"],
+      "exitPath": ["4-x"],
+      "decorFog": [],
+      "gardens": [
+        {"id": "apple-orchard", "name": "Jabłoniowy sad", "json": "assets/lands/garden-apple-orchard.json", "img": "assets/lands/garden-apple-orchard.webp", "at": [400, 500], "stop": [520, 636], "fog": [[400, 500, 170, 105]], "pathIn": ["0-1"]},
+        {"id": "pumpkin-patch", "name": "Dyniowe pole", "json": "assets/lands/garden-pumpkin-patch.json", "img": "assets/lands/garden-pumpkin-patch.webp", "at": [830, 470], "stop": [660, 545], "fog": [[840, 470, 150, 100]], "pathIn": ["1-2"]},
+        {"id": "dahlia-garden", "name": "Ogród dalii", "json": "assets/lands/garden-dahlia-garden.json", "img": "assets/lands/garden-dahlia-garden.webp", "at": [650, 250], "stop": [875, 300], "fog": [[650, 250, 150, 90]], "pathIn": ["2-3"]},
+        {"id": "maple-grove", "name": "Klonowy zagajnik", "json": "assets/lands/garden-maple-grove.json", "img": "assets/lands/garden-maple-grove.webp", "at": [1050, 160], "stop": [855, 205], "fog": [[1060, 160, 170, 105]], "pathIn": ["3-4"]}
+      ]
+    },
+    {
+      "id": "frost-garden",
+      "name": "Szronowy Ogród",
+      "map": {"img": "assets/lands/map-frost-garden.webp", "json": "assets/lands/map-frost-garden.json"},
+      "entrancePath": ["0-1"],
+      "exitPath": ["4-x"],
+      "decorFog": [],
+      "gardens": [
+        {"id": "snowdrop-glade", "name": "Polana przebiśniegów", "json": "assets/lands/garden-snowdrop-glade.json", "img": "assets/lands/garden-snowdrop-glade.webp", "at": [440, 530], "stop": [300, 628], "fog": [[440, 530, 150, 85]], "pathIn": ["0-1"]},
+        {"id": "ice-pond", "name": "Lodowy staw", "json": "assets/lands/garden-ice-pond.json", "img": "assets/lands/garden-ice-pond.webp", "at": [600, 370], "stop": [750, 510], "fog": [[600, 365, 170, 88]], "pathIn": ["1-2"]},
+        {"id": "holly-court", "name": "Ostrokrzewowy dziedziniec", "json": "assets/lands/garden-holly-court.json", "img": "assets/lands/garden-holly-court.webp", "at": [880, 290], "stop": [955, 438], "fog": [[880, 290, 110, 105]], "pathIn": ["2-3"]},
+        {"id": "aurora-garden", "name": "Zorzowy ogród", "json": "assets/lands/garden-aurora-garden.json", "img": "assets/lands/garden-aurora-garden.webp", "at": [1180, 170], "stop": [1075, 250], "fog": [[1190, 160, 130, 85]], "pathIn": ["3-4"]}
+      ]
+    }
+  ]
+}

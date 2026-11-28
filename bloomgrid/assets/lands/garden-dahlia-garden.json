@@ -1,0 +1,25 @@
+{
+  "about": "Mapa ogrodu „Ogród dalii” — ogród 3 krainy Złoty Sad (5 poziomów, szkic ogrod.html?garden=dahlia-garden). Obraz: assets/lands/garden-dahlia-garden.webp (2752×1536, z assets/generated/garden-dahlia-garden.png, pochodzenie w .json, prompt assets/prompts/garden-dahlia-garden.txt), rysowany w polu 1376×768; współrzędne w pikselach tego pola (1 px pola = 2 px mapy 2K). Wejście: wiklinowa furtka na dole (entrance — start ogrodnika w progu), wyjście: kuta brama w murze z winobluszczem u góry (exit). Droga: jedna, w kształcie S, bez odnóg. maxStopDistance: jak Łąka o świcie. elements: at — środek miejsca; stop — postój (na drodze, gdy droga leży najwyżej 80 px 2K od mgły; inaczej po trawie jak Łąka v3); branch — punkt drogi, z którego ogrodnik schodzi na trawę (przy postoju na drodze to sam postój); fog — elipsy mgły ciasno nad samym miejscem. walk / exitWalk: trasy przejść z bloom (kwiaty tylko na odcinkach przechodzonych pierwszy raz); exitThrough: kroki przez bramę wyjścia. Graf dróg i trasy: tmp/tasks/BLG-22/work/r73/swiat/autumn/dahlia-garden/graph.json, plan.cjs; nakładka trasy.png w tym katalogu.",
+  "name": "Ogród dalii",
+  "size": [1376, 768],
+  "entrance": [640, 765],
+  "exit": [765, 60],
+  "exitThrough": [[768, 35], [770, 10]],
+  "maxStopDistance": {"px2K": 80, "pxField": 40, "measuredTo": "krawędź obszaru mgły miejsca (suma elips fog)", "rule": "Postój ogrodnika przy odsłanianym miejscu leży najwyżej 80 px mapy 2K od krawędzi mgły tego miejsca; najpierw najbliższy punkt ścieżki, a gdy i tak dalej — kilka kroków po trawie w stronę miejsca i powrót na ścieżkę przy następnym poziomie. Przyszłe mapy ogrodów: w prompcie każde miejsce przylega do ścieżki."},
+  "elements": [
+    {"n": 1, "name": "Rabata pomponowych dalii", "at": [250, 495], "stop": [524.5, 533.5], "branch": [690.5, 646.5], "stopDistance2K": 61, "fog": [[250, 495, 255, 100]]},
+    {"n": 2, "name": "Oczko wodne z zawilcami", "at": [1150, 575], "stop": [934.5, 525.5], "branch": [850, 471.5], "stopDistance2K": 61, "fog": [[1110, 575, 160, 95], [1290, 560, 90, 150]]},
+    {"n": 3, "name": "Wysokie dalie na tyczkach ze wstążkami", "at": [645, 370], "stop": [814.5, 291], "branch": [838.5, 267.5], "stopDistance2K": 61, "fog": [[645, 370, 155, 165]]},
+    {"n": 4, "name": "Mur w płomiennym winobluszczu z ławką", "at": [1170, 330], "stop": [942, 350], "branch": [890, 360], "stopDistance2K": 61, "fog": [[1170, 330, 200, 110]]},
+    {"n": 5, "name": "Korona dalii ze świecącą złotą dalią", "at": [318, 215], "stop": [531.5, 189], "branch": [728, 150], "stopDistance2K": 61, "fog": [[318, 215, 185, 160]]}
+  ],
+  "occluders": [],
+  "walk": {
+    "0-1": {"points": [[640, 765], [643.5, 745.5], [647, 726], [653.5, 709], [661.5, 692.5], [670.5, 676.5], [680.5, 661.5], [690.5, 646.5], [675.5, 636.5], [660.5, 626], [645, 616], [630, 605.5], [615, 595], [600, 585], [585, 574.5], [570, 564.5], [554.5, 554], [539.5, 544], [524.5, 533.5]], "bloom": [[0, 331]]},
+    "1-2": {"points": [[524.5, 533.5], [539.5, 544], [554.5, 554], [570, 564.5], [585, 574.5], [600, 585], [615, 595], [630, 605.5], [645, 616], [660.5, 626], [675.5, 636.5], [690.5, 646.5], [703, 631], [715.5, 616.5], [728.5, 601.5], [743, 587.5], [757.5, 574], [772, 560], [785, 547], [797.5, 534.5], [810.5, 521.5], [823.5, 506], [836, 491], [848, 475], [850, 471.5], [864.5, 480.5], [878.5, 489.5], [892.5, 498.5], [906.5, 507.5], [920.5, 516.5], [934.5, 525.5]], "bloom": [[201, 538]]},
+    "2-3": {"points": [[934.5, 525.5], [920.5, 516.5], [906.5, 507.5], [892.5, 498.5], [878.5, 489.5], [864.5, 480.5], [850, 471.5], [860.5, 455], [871, 438], [878.5, 420], [886, 402], [888, 384], [889.5, 366], [886, 346.5], [880.5, 327.5], [871.5, 310], [860.5, 293.5], [848, 277.5], [838.5, 267.5], [826.5, 279.5], [814.5, 291]], "bloom": [[100, 362]]},
+    "3-4": {"points": [[814.5, 291], [826.5, 279.5], [838.5, 267.5], [851, 280.5], [862.5, 296.5], [873.5, 313.5], [881.5, 331.5], [887, 350.5], [890, 360], [907.5, 356.5], [924.5, 353.5], [942, 350]], "bloom": [[141, 194]]},
+    "4-5": {"points": [[942, 350], [924.5, 353.5], [907.5, 356.5], [890, 360], [884.5, 341], [878.5, 322], [868, 305], [857, 288.5], [845.5, 275], [833, 261.5], [820.5, 248.5], [807, 236], [794, 223.5], [780.5, 211], [767, 198], [754, 185.5], [742.5, 171.5], [732.5, 156.5], [728, 150], [710, 153.5], [692.5, 157], [674.5, 160.5], [656.5, 164], [638.5, 167.5], [621, 171.5], [603, 175], [585, 178.5], [567, 182], [549.5, 185.5], [531.5, 189]], "bloom": [[151, 523]]}
+  },
+  "exitWalk": {"points": [[531.5, 189], [549.5, 185.5], [567, 182], [585, 178.5], [603, 175], [621, 171.5], [638.5, 167.5], [656.5, 164], [674.5, 160.5], [692.5, 157], [710, 153.5], [728, 150], [732, 132], [739, 115.5], [750, 101.5], [758, 85.5], [763, 68], [765, 60]], "bloom": [[200, 299]]}
+}

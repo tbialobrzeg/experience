@@ -1,0 +1,19 @@
+{
+  "about": "Mapa krainy 1 „Wiosenna Łąka” (szkic A2; trwały element świata — także ekran podróży w kroku A4). Obraz: assets/lands/map-spring-meadow.webp (z assets/generated/map-spring-meadow.png, 1376×768, pochodzenie w .json, prompt assets/prompts/map-spring-meadow.txt). Współrzędne w pikselach obrazu 1376×768, odczytane z siatki na obrazie w powiększeniu 2× (tmp/tasks/BLG-22/work/r73/a2b/grid.cjs, przeróbka 2: wszystkie odcinki). places: punkt miejsca (środek ogrodu) i stop: punkt na ścieżce, gdzie ogrodnik staje przy ogrodzie. path: łamana punktów na malowanej ścieżce między kolejnymi ogrodami (animacja wygładza ją krzywą Catmulla-Roma). Mostek przy stawie prowadzi na wodę, nie do polany; polana świetlików jest osiągalna tylko północną ścieżką od łąki, więc odcinek 5 → 6 wraca przez rozwidlenie, mur i łąkę. Przy mapie w większej rozdzielczości współrzędne mnoży się przez skalę (kompozycja ta sama). Przeróbka 3: scena używa assets/lands/map-spring-meadow-v3.webp (żywsza mapa z generatora, wzorzec układu v2 → v1); układ miejsc i ścieżek ten sam, współrzędne bez zmian (sprawdzone na klatkach marszu i pauzy).",
+  "size": [1376, 768],
+  "places": [
+    { "n": 1, "motif": "dawn-meadow", "name": "Łąka o świcie", "at": [170, 650], "stop": [215, 512] },
+    { "n": 2, "motif": "blossom-wall", "name": "Kwietna ściana", "at": [450, 500], "stop": [445, 578] },
+    { "n": 3, "motif": "lily-pond", "name": "Staw z liliami", "at": [690, 405], "stop": [842, 328] },
+    { "n": 4, "motif": "hedge", "name": "Żywopłot (labirynt)", "at": [1160, 410], "stop": [962, 503] },
+    { "n": 5, "motif": "garden-dusk", "name": "Ogród o zmroku", "at": [1180, 170], "stop": [1132, 222] },
+    { "n": 6, "motif": "firefly-night", "name": "Noc świetlików (polana)", "at": [650, 110], "stop": [700, 170] }
+  ],
+  "path": {
+    "1-2": { "points": [[215, 512], [240, 542], [285, 566], [335, 580], [390, 588], [445, 578]] },
+    "2-3": { "points": [[445, 578], [490, 615], [575, 650], [650, 652], [710, 625], [760, 575], [810, 540], [875, 530], [940, 520], [975, 500], [950, 470], [900, 452], [882, 405], [887, 355], [875, 330], [842, 328]] },
+    "3-4": { "points": [[842, 328], [875, 322], [892, 350], [884, 400], [900, 452], [935, 490], [962, 503]] },
+    "4-5": { "points": [[962, 503], [935, 490], [900, 452], [884, 400], [892, 350], [905, 318], [955, 290], [1030, 265], [1080, 242], [1132, 222]] },
+    "5-6": { "points": [[1132, 222], [1080, 242], [1030, 265], [955, 290], [905, 318], [892, 350], [884, 400], [900, 452], [935, 500], [875, 530], [810, 540], [760, 575], [710, 625], [650, 652], [575, 650], [490, 615], [445, 578], [390, 588], [335, 580], [285, 566], [240, 542], [212, 505], [195, 450], [205, 400], [240, 350], [300, 335], [370, 335], [440, 325], [500, 305], [550, 295], [650, 275], [730, 255], [748, 225], [715, 200], [700, 170]] }
+  }
+}

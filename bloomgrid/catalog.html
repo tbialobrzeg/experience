@@ -1,0 +1,975 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Bloomgrid — katalog komponentów r8</title>
+<link rel="stylesheet" href="assets/bloomgrid.css?v=r8b">
+<script src="assets/bloomgrid-rules.js?v=r8b"></script>
+<script src="assets/bloomgrid-ui.js?v=r8b"></script>
+<style>
+body.cat-body{margin:0;background:#E4E2DA;font-family:var(--font);color:var(--ink)}
+.bg-cat{max-width:1240px;margin:0 auto;padding:32px 24px 80px;background:var(--paper)}
+.bg-cat.is-framed{box-shadow:0 0 0 1px var(--line),0 8px 30px rgba(40,34,20,.12)}
+.bg-cat.is-narrow{padding:24px 8px 48px}
+.bg-cat.is-narrow .cat-grid{grid-template-columns:minmax(0,1fr)}
+.bg-cat.is-narrow .cat-spm-box{padding:14px 16px}
+.cat-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;padding-bottom:20px;border-bottom:2px solid var(--line)}
+.cat-head h1{margin:0;font-size:30px;line-height:1.15}
+.cat-head p{margin:6px 0 0;color:var(--ink-2);font-size:15px;max-width:66ch;text-wrap:pretty}
+.cat-tools{display:flex;gap:6px;align-items:center;font-size:14px}
+.cat-tools button{font:inherit;font-weight:700;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.cat-tools button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.cat-toc{display:flex;flex-wrap:wrap;gap:6px 14px;margin:16px 0 8px;font:13px var(--mono)}
+.cat-toc a{color:var(--green-d)}
+.cat-sec{padding:36px 0;border-bottom:1px solid var(--line);scroll-margin-top:12px}
+.cat-sec > h2{margin:0;font:700 13px var(--mono);color:var(--green);letter-spacing:.02em}
+.cat-sec > h3{margin:4px 0 6px;font-size:24px;line-height:1.2}
+.cat-sem{margin:0 0 20px;color:var(--ink-2);font-size:16px;max-width:72ch;text-wrap:pretty}
+.cat-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
+@media (max-width:900px){.cat-grid{grid-template-columns:minmax(0,1fr)}}
+.cat-spec{margin:0;display:grid;gap:14px;font-size:14.5px;line-height:1.45}
+.cat-spec dt{font:700 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2)}
+.cat-spec dd{margin:2px 0 0;text-wrap:pretty}
+.cat-spec code,.cat-sem code,.cat-table code{font:12.5px var(--mono);background:#F0EBDC;padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.cat-spec ul{margin:2px 0 0;padding-left:18px}
+.cat-specimens{display:flex;flex-wrap:wrap;gap:18px;min-width:0}
+.cat-spm{display:flex;flex-direction:column;gap:8px;min-width:0;max-width:100%}
+.cat-spm-box{position:relative;max-width:100%;min-width:0;overflow-x:auto;display:flex;align-items:center;justify-content:center;padding:22px;border-radius:14px;background:linear-gradient(180deg,#F3EAD3,#E2D6B8);min-height:96px}
+.cat-spm-label{font:11.5px var(--mono);color:var(--ink-2);display:flex;gap:6px;flex-wrap:wrap;align-items:baseline}
+.cat-spm-label b{font-weight:700;color:var(--ink);background:var(--card);border:1px solid var(--line);padding:1px 6px;border-radius:5px}
+.cat-wide{flex-basis:100%;width:100%}.cat-wide .cat-spm-box{width:100%}
+.cat-table{width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.4}
+.cat-table th,.cat-table td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.cat-table th{font:700 11px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2)}
+.cat-table-wrap{overflow-x:auto;max-width:100%}
+.cat-swatch{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;text-align:center}
+.cat-swatch-cell{--cell:56px}
+.cat-cellrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.cat-shapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:10px;width:100%}
+.cat-shape{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:92px;padding:8px 4px;border-radius:12px;background:rgba(255,255,255,.6);font:10.5px var(--mono);color:var(--ink-2)}
+.cat-dragbox{position:relative}
+.cat-finger{position:absolute;width:44px;height:44px;border-radius:50%;background:rgba(34,48,30,.18);border:2px solid rgba(34,48,30,.45);transform:translate(-50%,-50%);pointer-events:none}
+.cat-finger-label{position:absolute;transform:translate(-100%,0);font:11px var(--mono);color:var(--ink-2);white-space:nowrap}
+.cat-demo{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px;border-radius:18px;background:linear-gradient(180deg,#F3EAD3,#E2D6B8)}
+.cat-demo .bg-strip{width:var(--board-w)}
+.cat-demo .bg-tray{width:min(100%,var(--tray-w))}
+.cat-stack{display:flex;flex-direction:column;gap:12px;width:min(100%,361px)}
+.cat-replay{margin-top:18px;font:700 13px var(--font);padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.cat-replay:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.cat-strip{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;width:100%}
+.cat-cardbox{position:relative;width:100%;display:flex;justify-content:center}
+.cat-note{font-size:13.5px;color:var(--ink-2);margin:8px 0 0}
+.cat-spec{grid-template-columns:minmax(0,1fr)}
+.cat-mc{display:grid;grid-template-columns:minmax(0,361px) minmax(0,380px);gap:24px 40px;align-items:start;justify-content:start}
+.bg-cat.is-narrow .cat-mc{grid-template-columns:minmax(0,1fr)}
+.cat-mc-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.cat-mc-title{font:700 12px var(--mono);color:var(--ink-2)}
+.cat-mc-row{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:14px;background:linear-gradient(180deg,#F3EAD3,#E2D6B8);min-width:0}
+.cat-mc-label{font:11.5px var(--mono);color:var(--ink-2)}
+.cat-mc-box{display:flex;justify-content:center;width:100%}
+.cat-mc-box .bg-mcard{max-width:100%}
+.cat-mc-play{margin-left:6px;font:700 11px var(--mono);padding:1px 8px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.cat-mc-box .bg-mcard{position:relative}
+.cat-spm-box .bg-mcard{max-width:100%}
+.cat-spm-box .bg-mcard .bg-praise{white-space:normal}
+</style>
+</head>
+<body class="cat-body">
+<div class="bg-cat" id="cat"></div>
+<script>
+(async function () {
+  'use strict';
+  var h = BG.h, root = document.getElementById('cat');
+  var fixtures, manifest, W, GMs = {};
+  try { fixtures = await (await fetch('assets/fixtures.json', { cache: 'no-store' })).json(); manifest = await (await fetch('prototype-manifest.json', { cache: 'no-store' })).json();
+    /* r8: świat podróży i współrzędne ogrodów (okazy mapy podróży, tła ogrodu, mgły, karty 8). */
+    W = await (await fetch('assets/lands/world.json', { cache: 'no-store' })).json();
+    await Promise.all(W.lands.reduce(function (a, l) { return a.concat(l.gardens); }, []).map(function (g) { return fetch(g.json, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { GMs[g.id] = j; }); })); }
+  catch (e) { root.append(h('div', { 'class': 'bg-error', role: 'alert' }, 'Nie można wczytać assets/fixtures.json lub prototype-manifest.json — uruchom przez lokalny serwer HTTP (README.md).')); return; }
+  var lang = 'default';
+  var cq = new URLSearchParams(location.search);
+  var ctg = manifest.targets.filter(function (t) { return t.target_id === cq.get('target'); })[0] || manifest.targets.filter(function (t) { return t.target_id === 'mac-wide'; })[0];
+  var cUrl = function (t) { var u = new URLSearchParams(); u.set('target', t); return '?' + u.toString(); };
+  if (cq.get('target') !== ctg.target_id) history.replaceState(null, '', cUrl(ctg.target_id));
+  root.style.maxWidth = Math.min(1240, ctg.width) + 'px';
+  if (ctg.width < 1240) root.classList.add('is-framed');
+  if (ctg.width < 900) root.classList.add('is-narrow');
+  var cbar = BG.previewToolbar({
+    catalogHref: cUrl(ctg.target_id), catalogCurrent: true,
+    backHref: 'index.html?mode=user_preview&state=' + encodeURIComponent(manifest.states[0].state_id) + '&target=' + encodeURIComponent(ctg.target_id),
+    targetId: ctg.target_id, noteStateId: 'catalog', targets: manifest.targets,
+    onTarget: function (t) { location.search = cUrl(t); }
+  });
+  document.body.append(cbar);
+  var cfit = function () { document.body.style.paddingBottom = cbar.offsetHeight + 'px'; };
+  cfit(); window.addEventListener('resize', cfit);
+  if (window.ResizeObserver) new ResizeObserver(cfit).observe(cbar);
+  await BG.preload();
+
+  function spm(label, note, node, opts) {
+    opts = opts || {};
+    return h('div', { 'class': 'cat-spm' + (opts.wide ? ' cat-wide' : ''), 'data-catalog-variant': label },
+      h('div', { 'class': 'cat-spm-box', style: opts.boxStyle || null }, node),
+      h('div', { 'class': 'cat-spm-label' }, h('b', {}, label), note || null));
+  }
+  /* r5: przycisk „Odtwórz” przy animacji — narzędzie katalogu (data-prototype-tool), nie UI produktu. */
+  function replayBtn(fn, label) {
+    return h('button', { type: 'button', 'class': 'cat-replay', 'data-prototype-tool': 'catalog-replay', onclick: fn }, '▶ ' + (label || 'Odtwórz'));
+  }
+  function spec(rows) { return h('dl', { 'class': 'cat-spec' }, rows.map(function (r) { return [h('dt', { html: r[0] }), h('dd', { html: r[1] })]; })); }
+  function table(head, rows) {
+    return '<div class="cat-table-wrap"><table class="cat-table"><thead><tr>' + head.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+  }
+  function section(id, title, sem, specRows, specimens) {
+    return h('section', { 'class': 'cat-sec', id: id, 'data-catalog-component': id },
+      h('h2', {}, id), h('h3', {}, title), h('p', { 'class': 'cat-sem', html: sem }),
+      h('div', { 'class': 'cat-grid' }, spec(specRows), h('div', { 'class': 'cat-specimens' }, specimens)));
+  }
+  function geoCell(cell) { var gap = 3, pad = 6; return { cell: cell, gap: gap, pad: pad, boardW: 8 * cell + 9 * gap + 2 * pad }; }
+  function cellBox(o, size) { var w = h('div', { style: { '--cell': (size || 52) + 'px', position: 'relative' } }, BG.cell(o)); return w; }
+  var narrow = ctg.width < 900;
+  /* r8: poziom podróży → nazwa ogrodu i wpis karty 8 (wycinki map ogrodów). */
+  var later = [];
+  function placeOf(L) { var p = BG.journeyPos(W, L), e = GMs[p.garden.id].elements[p.revealed - 1]; return { img: p.garden.img, at: e ? e.at : GMs[p.garden.id].entrance }; }
+  function lvObj(L, S) { var p = BG.journeyPos(W, L); return { n: L, name: BG.gardenName(S, p.garden), garden: p.garden.id, from: placeOf(Math.max(1, L - 1)), to: placeOf(L) }; }
+  var specCell = narrow ? 26 : 30;
+
+  function render() {
+    var fx = fixtures.fixtures[lang], S = fx.strings, loc = fx.locale, C = fx.catalog;
+    document.documentElement.lang = loc;
+    root.replaceChildren();
+    root.append(h('header', { 'class': 'cat-head' },
+      h('div', {}, h('h1', {}, 'Bloomgrid — katalog komponentów'),
+        h('p', {}, 'Rewizja r8 „Podróż przez krainy” (baza r7.4 + zaakceptowane szkice, Q418–Q436): 4 krainy × 4 ogrody × 5 poziomów; ekran startowy z mapą podróży (component.journey-map); wejście do poziomu i sceny przejścia poziomu, końca ogrodu i zmiany krainy w grze (sekcja scene); tło gry klasycznej z mapy ogrodu z mgłą (component.garden-backdrop) zamiast kręgu motywów; kafle krainy (foundation.land-palettes); etykieta „Poziom n · ogród”; Konewka w pigułce Podlewania zamiast +480 (component.combo-badge.with-can, karta 9, samouczek) i trójka uzupełniana od razu; pauza (component.panel). Jeden element = jeden komponent (sekcja reuse): wspólne okno, jedna konewka, jedna mgła, jeden ogrodnik. ' +
+          'Rewizja r7.4 (Q394–Q402): punktacja i poziomy jak w aplikacji od 2026-11-20 — X = 80, położenie bez linii 0 punktów, k linii naraz X·3^(k−1), linia jednego koloru +9X (720), Pełne podlanie +6X (480), Pusta grządka max(12X, 6X × poziom) albo 25X w wyzwaniu dnia, poziom = 1 + ⌊wynik / 800⌋; wyniki stanów z danych aplikacji; usunięty stan game.level-up-no-clear; wygląd bez zmian. ' +
+          'Rewizja r7.3 (Q339–Q362): Podlewanie to kropelki za zbicie kilku linii naraz (3 kropelki = „Pełne podlanie!” i +480 od r7.4); komunikaty ruchu w kolejce, jedna karta naraz (punkty → kropelki albo Pełne podlanie → rekord → poziom); korekta Q366: osiem kart z własną ilustracją, kolorem, animacją, dźwiękiem i czasem 2–3,4 s, bez efektów poza kartą; drabina pochwał z liczby linii naraz. Wcześniej w r7.3 (Q339–Q354): jeden sposób komunikatów chwilowych — karta ruchu (component.move-card: pochwała, punkty z pełnym rozbiciem, nowy poziom, nowy rekord) zamiast osobnej pochwały nad planszą, dopisków punktów i plakietki awansu na wyniku; święto pełnego podlania (component.full-watering) przy Podlewaniu ×6; większa roślina Podlewania i większe odstępy wynik–Podlewanie–karta; „+500” zamiast „×2” na linii jednego koloru. ' +
+          'Rewizja r7 (Q232–Q234): przełączniki „Muzyka” i „Efekty”; na telefonach etykieta poziomu w wierszu pod nagłówkiem; drabina czterech pochwał według siły ruchu; Podlewanie (roślina i krople) zamiast „Seria ×c”; Kolorowa rabata; święto Pustej grządki +2500 (sekcje component.sound-toggle, component.combo-badge, foundation.motion z „Odtwórz”). Z r6 (Q147–Q153, Q175, Q176, Q184, Q185): poziomy gry klasycznej — krąg sześciu motywów tła, etykieta poziomu w nagłówku, plakietka awansu i przenikanie tła, poziom w panelu końca; bez stuknij-stuknij (Q185); przycisk „' + S.to_home + '” w panelu końca (Q184); stany po ruchu bez ramki czyszczenia; deszcz płatków przez całą wysokość karty. Z r5 (Q128–Q143, Q162): krok końca gry z komunikatem i oznaczeniem trójki, panel końca z powodem i różnicą do rekordu, przełącznik dźwięku, animacje z przyciskami „Odtwórz” (foundation.motion). Z r4 (Q111–Q114): tekst wyśrodkowany w poziomie wszędzie; na mac-wide wspólna siatka (przycisk domu i rekord na krawędziach planszy i tacki, wynik, seria i punkty na osi środkowego slotu), większy przycisk domu i rekord; sloty tacki bez szwów. Z r3: nowy wygląd z grafik rastrowych (Q96, Q102–Q106) — kafle z kwiatami, drewniana skrzynia planszy, przyciski i panele z obrazów, trzy ilustrowane tła sceny. Zachowanie, układ, stany, komponenty i publiczne ID bez zmian względem r2. Każdy komponent pokazuje przeznaczenie, warianty, konfiguracje, stany interakcji, rolę i nazwę dostępną, kontrakt akcji (action → expected_effect) w każdym kontekście oraz różnice responsywne. Okazy renderuje ten sam runtime co index.html (assets/bloomgrid-ui.js, reguły w assets/bloomgrid-rules.js). Teksty z fixture „' + lang + '”.')),
+      h('div', { 'class': 'cat-tools', 'data-prototype-tool': 'catalog-fixture' }, 'fixture:',
+        ['default', 'english'].map(function (f) { return h('button', { type: 'button', 'aria-pressed': f === lang ? 'true' : 'false', onclick: function () { lang = f; render(); } }, f); }))));
+    var ids = ['komunikaty', 'component.journey-map', 'component.garden-backdrop', 'foundation.land-palettes', 'component.place-fog', 'component.gardener', 'component.watering-can-icon', 'component.combo-badge.with-can', 'element.game.can-tutorial', 'component.panel', 'scene', 'reuse', 'foundation.palette', 'component.board-cell', 'component.board', 'component.piece', 'component.piece-tray', 'component.score-display', 'component.combo-badge', 'component.move-card', 'component.move-points', 'component.mode-label', 'component.level-label', 'component.icon-button', 'component.menu-button', 'component.button', 'component.wordmark', 'component.dialog', 'component.game-over-panel', 'component.alert', 'component.sound-toggle', 'component.no-moves-step', 'foundation.motion', 'responsive', 'states-plan'];
+    root.append(h('nav', { 'class': 'cat-toc' }, ids.map(function (i) { return h('a', { href: '#' + i }, i); })));
+
+    /* r7.3 (Q366–Q368): Komunikaty chwilowe — osiem treści jednej karty (component.move-card) w dwóch rozmiarach, obok siebie,
+       bez reszty ekranu. Do pokazania Tomaszowi; capture: data-element-id="specimen.move-cards", karty specimen.move-card.<nr>-<rozmiar>. */
+    (function () {
+      var Pk = function (place, k, mono, empty) { var lines = BGRules.X * Math.pow(3, k - 1); return { place: 0, cleared: k, lines: lines, full: 0, mono: mono || 0, empty: empty || 0, total: lines + (mono || 0) + (empty || 0) }; };
+      var items = [
+        /* r7.4 (Q394–Q402): liczby z reguł punktacji (X = 80; linie X·3^(k−1), Kolorowa rabata +9X, Pusta grządka max(12X, 6X × poziom), rekord wielokrotnością X); wygląd kart bez zmian. */
+        ['1', 'punkty', { points: Pk(0, 1) }],
+        ['2', 'punkty z pochwałą', { praise: 'wonderful', points: Pk(3, 3) }],
+        ['3', 'Kolorowa rabata', { praise: 'flowerbed', points: Pk(0, 1, 720) }],
+        ['4', 'Pusta grządka', { points: Pk(0, 2, 0, 960) }],
+        ['5', 'kropelki', { step: 'drops', gain: 2 }],
+        ['7', 'nowy rekord', { step: 'record', score: 18480 }],
+        /* r8: karta 8 z nazwą ogrodu i wycinkami map ogrodów; karta 9 (Pełne podlanie → +1 Konewka) zastępuje kartę 6 „+480”. */
+        ['8', 'nowy poziom', { step: 'level', level: lvObj(8, S) }],
+        ['9', 'Pełne podlanie → Konewka', { step: 'full', count: 1, cansGain: 1 }],
+        ['9', 'Pełne podlanie, zapas pełny', { step: 'full', count: 1, cansGain: 0 }]];
+      /* Korekta Q366 (zaakceptowana: „ładne, niech będą i użyjmy w grze”): karty z runtime gry (BG.moveCard) — ten sam wygląd co w stanach gry.
+         Domyślnie klatka szczytowa (do zrzutu); „▶” odtwarza wejście i efekt karty (klasa is-play przez data-duration-ms). */
+      var card = function (it, size) {
+        var nr = it[0], o = it[2], id = 'specimen.move-card.' + nr + '-' + size;
+        return BG.moveCard({ S: S, loc: loc, step: o.step || 'points', praise: o.praise || null, points: o.points, gain: o.gain, dropsAfter: o.dropsAfter, count: o.count, score: o.score, level: o.level, cansGain: o.cansGain,
+          ids: { card: id + (o.cansGain === 0 ? '-full' : ''), praise: id + '.head', points: id + '.num', drops: id + '.head', full: id + '.head', level: id + '.head', record: id + '.head' } });
+      };
+      var play = function (el) { el.classList.remove('is-play'); void el.offsetWidth; el.classList.add('is-play'); clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('is-play'); }, +el.getAttribute('data-duration-ms')); };
+      var col = function (size) {
+        var wide = size === 'mac-wide';
+        return h('div', { 'class': 'cat-mc-col ' + (wide ? 'bg-wide' : 'bg-phone') },
+          h('div', { 'class': 'cat-mc-title' }, wide ? 'mac-wide (gniazdo 380 px)' : 'telefon (do 361 px)'),
+          items.map(function (it) {
+            var el = card(it, size);
+            return h('div', { 'class': 'cat-mc-row' },
+              h('span', { 'class': 'cat-mc-label' }, it[0] + ' · ' + it[1] + ' · ' + el.getAttribute('data-sound') + ' · ' + (+el.getAttribute('data-duration-ms') / 1000).toLocaleString('pl-PL') + ' s ',
+                h('button', { type: 'button', 'class': 'cat-mc-play', 'data-prototype-tool': 'catalog-replay', 'aria-label': 'Odtwórz kartę ' + it[0], onclick: function () { play(el); } }, '▶')),
+              h('div', { 'class': 'cat-mc-box', style: { maxWidth: (wide ? 380 : 361) + 'px' } }, el));
+          }));
+      };
+      var cols = h('div', { 'class': 'cat-mc', 'data-element-id': 'specimen.move-cards' }, col('phone'), col('mac-wide'));
+      root.append(h('section', { 'class': 'cat-sec', id: 'komunikaty', 'data-catalog-component': 'komunikaty' },
+        h('h2', {}, 'komunikaty'), h('h3', {}, 'Komunikaty chwilowe — osiem kart (r7.3, korekta Q366; r8: karta 9 zamiast 6, karta 8 z ogrodem)'),
+        h('p', { 'class': 'cat-sem', html: 'Zaakceptowane przez Tomasza („ładne, niech będą i użyjmy w grze”) i użyte w stanach gry — te same karty rysuje runtime gry (<a href="#component.move-card">component.move-card</a>). Wspólne: jedno miejsce nad planszą (mac-wide: gniazdo w kolumnie), jedna karta naraz w kolejce, czas na przeczytanie, ta sama ramka (kremowa karta, obrys 2 px, cień) i te same fonty i rozmiary (nagłówek 22 / 26 px, liczba 32 / 42 px, podpis 13 / 15 px). Własne: ilustracja obok tekstu, kolor, animacja wejścia i efekt, dźwięk z R-6.1. Karty 1–4 to warianty karty punktów ruchu — ruch pokazuje dokładnie jedną (R-2.9: Pusta grządka, Kolorowa rabata, pochwała z liczby linii, zwykłe punkty). Ilustracje to własne SVG i istniejące obrazy (kafle, płatki, rośliny, tła), bez nowych wywołań generatora. Domyślnie stała klatka szczytowa; „▶” odtwarza kartę. W etykiecie: dźwięk i czas karty.' }),
+        h('div', { 'class': 'cat-tools', 'data-prototype-tool': 'catalog-replay-all', style: { margin: '0 0 14px' } }, h('button', { type: 'button', onclick: function () { [].forEach.call(cols.querySelectorAll('.bg-mcard'), play); } }, '▶ Odtwórz wszystkie')),
+        cols));
+    })();
+
+    /* ===== r8 „Podróż przez krainy”: nowe komponenty i mapa użycia komponentów (jeden element = jeden komponent katalogu) ===== */
+    (function () {
+      var gwrap = function (node, w, hgt, cls) { return h('div', { 'class': (cls || 'bg-phone') + ' bg-surface is-portrait', style: { position: 'relative', width: w + 'px', height: hgt + 'px', overflow: 'hidden', borderRadius: '10px', '--content-w': w + 'px' } }, node); };
+      /* component.journey-map */
+      var maps = [[1, 'poziom 1 — pierwsze uruchomienie'], [7, 'poziom 7 — środek ogrodu 2'], [21, 'poziom 21 — początek nowej krainy'], [68, 'poziom 68 — ostatnia kraina']].map(function (x) {
+        var m = BG.journeyMap({ world: W, level: x[0], S: S, elementId: 'catalog.journey-map.' + x[0] });
+        later.push(function () { m.layout(); });
+        return spm(x[1], BG.journeyPos(W, x[0]).garden.id, h('div', { style: { width: '360px', maxWidth: '100%' } }, m));
+      });
+      root.append(section('component.journey-map', 'Mapa podróży — ekran startowy (r8)',
+        'Zamiast obrazka ekranu startowego (r7: <code>home-hero</code>): mapa krainy, w której gracz jest, z najwyższego osiągniętego poziomu (Q418–Q423). Pasek „' + BG.fmt(S.journey_head, { l: 4, g: 16 }) + '”, mapa krainy (<code>assets/lands/map-*.webp</code>), znaki ogrodów, ogrodnik (<a href="#component.gardener">component.gardener</a>), mgła przyszłych ogrodów (<a href="#component.place-fog">component.place-fog</a> <code>land</code> — te same obłoki co w scenach), nazwa krainy, „Ogród n z 4 · nazwa”, 5 kropek poziomów ogrodu i 4 kółka krain.',
+        [['Pozycja', 'Poziom L → kraina ⌊(L−1)/20⌋, ogród ⌊(L−1)/5⌋ mod 4, ukończone poziomy ogrodu (L−1) mod 5 (<code>BG.journeyPos</code>). Ogrody przed bieżącym: złoty znak z kwiatem (<code>is-done</code>); bieżący: żółty znak z pulsującym kołem (w capture bez pulsu), ogrodnik na postoju ogrodu (klatka 3 — ręka w górze); dalsze: mgła krainy i „?”.'],
+         ['Kropki i krainy', 'Kropki: ukończone poziomy ogrodu złote, bieżący biały z obwódką, dalsze szare. Kółka krain: przebyte i bieżąca pełne (bieżąca z obwódką), dalsze przygaszone (35%).'],
+         ['Interakcja', table(['kontekst', 'action', 'expected_effect'], [['<code>element.home.journey-map</code> (<code>interaction.home.journey-map</code>)', 'tap / klik', 'jak „' + S.continue + '”, gdy jest zapisana gra, inaczej jak „' + S.new_game + '”: wejście do poziomu (<a href="#scene">element.game.level-entry</a>), potem stan gry']])],
+         ['Rola i nazwa dostępna', 'Przycisk z nazwą „' + BG.fmt(S.journey_sr, { land: BG.landTitle(S, W.lands[0]), n: 2, m: 4, garden: BG.gardenName(S, W.lands[0].gardens[1]) }) + '”. Stany: domyślny, hover (kursor ręki), focus (obwódka focus-visible przeglądarki), wciśnięty.'],
+         ['Responsywność', 'Szerokość kolumny menu do 400 px (mac-wide 560 px), proporcje mapy 1376:768; niskie okna (iphone-se): mapa kurczy się przed przyciskami; phone-landscape: 300 px bez paska „Odkrywaj…”. Szczegóły: <code>responsive-spec.md</code>, sekcja r8.'],
+         ['Stany', '<code>home.first-run</code> (1), <code>home.resume-available</code> (4), <code>home.journey-level-7</code>, <code>home.with-records</code> (24), <code>home.journey-level-21</code>, <code>home.journey-level-68</code>.']],
+        maps));
+
+      /* component.garden-backdrop */
+      var bdSpm = [[7, 'Kwietna ściana, poziom 7 (2 miejsca odkryte)'], [24, 'Różana brama, poziom 24 (4 odkryte)'], [48, 'Dyniowe pole, poziom 48'], [68, 'Lodowy staw, poziom 68']].map(function (x) {
+        var p = BG.journeyPos(W, x[0]);
+        return spm(x[1], 'kadr telefonu 196×426 (pół iphone-standard)', gwrap(BG.gardenBackdrop({ pos: p, gm: GMs[p.garden.id], width: 196, height: 426, wide: false, elementId: 'catalog.backdrop.' + x[0] }), 196, 426));
+      });
+      root.append(section('component.garden-backdrop', 'Tło gry klasycznej — mapa ogrodu (r8, Q435)',
+        'Zastępuje krąg motywów r6–r7 (tła <code>bg-*</code>, nazwy „Żywopłot” itd.) w grze klasycznej. Mapa bieżącego ogrodu (<code>assets/lands/garden-&lt;id&gt;.webp</code>) wokół ostatnio odsłoniętego miejsca, mgła (<a href="#component.place-fog">component.place-fog</a> <code>place</code>) nad miejscami jeszcze nieodkrytymi, przygaszenie ku brzegom. Wyzwanie dnia i ekran startowy mają tła jak w r7.4.',
+        [['Kadr', 'Telefon: mapa w wysokości 1,5 ekranu; komputer: w szerokości 1,5 ekranu; ostatnio odsłonięte miejsce w środku, kadr nie wychodzi poza mapę.'],
+         ['Odsłonięte miejsca', 'Na poziomie L odsłonięte miejsca 1 … (L−1) mod 5 + 1 bieżącego ogrodu — wejście do poziomu odsłania jego miejsce (scena ogrodu, krok (L−1) mod 5 + 1).'],
+         ['Zmiana', 'Po scenie przejścia poziomu (<a href="#scene">element.game.level-scene</a>) gra wraca z nowym tłem i etykietą; stare tło nie przenika (scena je zakrywa).'],
+         ['DOM', '<code>element.game.garden-backdrop</code>, <code>data-garden</code>, <code>data-land</code>, <code>data-revealed</code>; bez roli (dekoracja, <code>aria-hidden</code>). Powierzchnia gry ma <code>data-land</code> (spring | summer | autumn | winter) i <code>data-garden</code>.']],
+        bdSpm));
+
+      /* Palety krain */
+      var landKeys = [['spring', 'Wiosenna Łąka'], ['summer', 'Letni Różany Ogród'], ['autumn', 'Złoty Sad'], ['winter', 'Szronowy Ogród']];
+      root.append(section('foundation.land-palettes', 'Kafle krain (r8, Q424)',
+        'Pięć kluczy kolorów (<code>data-color</code>) bez zmian; kraina zmienia kwiat kafla: wiosna — kafle r7 (mak, słonecznik, koniczyna, chaber, kwiat wiśni), lato — róża, lilia tygrysia, rumianek, lawenda, hortensja; jesień — dalia, chryzantema, rudbekia, aster, zawilec; zima — gwiazda betlejemska, przebiśnieg, ciemiernik, krokus, jaśmin zimowy (<code>assets/lands/tile-&lt;pora&gt;-&lt;kwiat&gt;.webp</code>, szkic A1). Kafle dotyczą planszy, trójki i przeciąganego klocka w grze klasycznej (<code>data-land</code> powierzchni); wyzwanie dnia ma kafle wiosny.',
+        [['Wybór', 'Kraina z poziomu (component.garden-backdrop). Mały kafel trójki to ten sam obraz w krainach 2–4.']],
+        landKeys.map(function (k) { return spm(k[1], '<code>data-land=' + k[0] + '</code>', h('div', { 'data-land': k[0], 'class': 'cat-cellrow' }, BGRules.COLORS.map(function (c) { return cellBox({ elementId: 'catalog.land.' + k[0] + '.' + c, color: c }, 48); }))); })));
+
+      /* component.place-fog */
+      var gm1 = GMs['blossom-wall'];
+      var fogBox = function (variant, blobs, img, cx, cy) { var cam = h('div', { style: { position: 'absolute', left: (120 - cx) + 'px', top: (90 - cy) + 'px', width: '1376px', height: '768px', backgroundImage: 'url(' + img + ')', backgroundSize: '100% 100%' } }); blobs.forEach(function (b) { cam.append(BG.fog(b, variant)); }); return h('div', { style: { position: 'relative', width: '240px', height: '180px', overflow: 'hidden', borderRadius: '10px' } }, cam); };
+      var e3 = gm1.elements[2], lg = W.lands[0].gardens[2];
+      root.append(section('component.place-fog', 'Mgła miejsca (r8)',
+        'Jedna mgła zamiast trzech kopii ze szkiców (<code>.lt-fog</code>/<code>.lt-mfog</code> w scenach, <code>.bg-gmap-fog</code> na tle gry, <code>.bg-jmap-fog</code> na mapie podróży). Obłok w polu mapy 1376×768: <code>BG.fog([cx, cy, rx, ry], wariant)</code>; współrzędne obłoków z danych ogrodów i krain (<code>garden-&lt;id&gt;.json</code> <code>elements[].fog</code>, <code>world.json</code> <code>gardens[].fog</code>, <code>decorFog</code>).',
+        [['Warianty', '<ul><li><code>place</code> — nieodkryte miejsce na mapie ogrodu: gęsta, z białą poświatą (sceny ogrodu, tło gry)</li><li><code>land</code> — ogród albo miejsce na mapie krainy: lżejsza, bez poświaty (sceny krainy i zmiany krainy, mapa podróży)</li></ul>'],
+         ['Ruch', 'Tylko w scenach: dryf i rozwianie po uniesieniu ręki ogrodnika (ogrod.html). Na tle gry i mapie podróży mgła stoi.'],
+         ['Użycie', 'component.garden-backdrop, component.journey-map, sceny ogrod.html (przejście poziomu, koniec ogrodu, zmiana krainy).']],
+        [spm('place', 'Kwietna ściana, miejsce 3', fogBox('place', e3.fog, W.lands[0].gardens[1].img, e3.at[0], e3.at[1])),
+         spm('land', 'mapa Wiosennej Łąki, ogród 3', fogBox('land', lg.fog || [], W.lands[0].map.img, lg.at[0], lg.at[1]))]));
+
+      /* component.gardener */
+      root.append(section('component.gardener', 'Ogrodnik (r8)',
+        'Jedna postać w scenach (<code>.lt-walker</code> ze szkiców) i na mapie podróży (<code>.bg-jmap-gardener</code> ze szkiców): <code>BG.gardener()</code>. Arkusze: <code>assets/lands/gardener-walk.webp</code> (marsz, 6 klatek) i <code>gardener-turn.webp</code> (0 bokiem, 1 w pół obrotu, 2 przodem, 3 z ręką w górze); cień pod stopami. Sposób chodzenia bez zmian (Tomasz: „wystarczająco ok”).',
+        [['Warianty', '<code>scene</code> — klatki ustawia scena (marsz, obrót, ręka); <code>still</code> — stała klatka postoju (<code>frame</code> 0–3).'],
+         ['Rozmiar', 'Pole 38×92 px mapy ogrodu; na mapie podróży 0,6 tej wielkości w stałym rozmiarze ekranowym, stopy na postoju ogrodu.'],
+         ['Rola', 'W scenach <code>role="img"</code> „ogrodnik”; na mapie podróży bez nazwy (opisuje ją nazwa przycisku mapy).']],
+        [0, 1, 2, 3].map(function (f) { return spm('still · frame ' + f, ['bokiem', 'w pół obrotu', 'przodem', 'ręka w górze'][f], h('div', { style: { position: 'relative', width: '60px', height: '100px' } }, BG.gardener({ frame: f }))); })));
+
+      /* component.watering-can-icon i Konewka w pigułce */
+      var canRow = function (n, pressed, id) { var b = BG.canButton({ count: n, pressed: pressed, S: S, elementId: id, inert: false }); return BG.comboBadge({ drops: 1, S: S, elementId: id + '.combo', can: b }); };
+      root.append(section('component.watering-can-icon', 'Konewka — ikona (r8)',
+        'Jedna konewka (<code>BG.canIcon</code>) zamiast czterech rysunków ze szkiców (przycisk Konewki, konewka nad polem, samouczek, karta 9) i karty 5 r7.3. Parametry: klasa miejsca użycia (rozmiar, przechylenie), napis na brzuścu (<code>plus</code>: „+1” w karcie 9).',
+        [['Użycie', '<ul><li>przycisk Konewki <code>element.game.watering-can</code> (w <a href="#component.combo-badge">component.combo-badge</a> <code>with-can</code>), 32×22 px, przy podlewaniu przechylony −22°</li><li>konewka nad podlewanym polem (<code>BG.fx.pour</code>, 1,9 pola, przechyla się do 28°) — w grze i w samouczku</li><li>karta 5 „kropelki” (52% ilustracji, 18°) i karta 9 „Pełne podlanie!” (74%, z „+1”)</li></ul>']],
+        [spm('ikona', '64×46', h('div', { style: { width: '96px' }, html: BG.canIcon() })), spm('z „+1”', 'karta 9', h('div', { style: { width: '96px' }, html: BG.canIcon({ plus: '+1' }) }))]));
+
+      root.append(section('component.combo-badge.with-can', 'Podlewanie z Konewką (r8, Q425)',
+        'Wariant <code>with-can</code> pigułki <a href="#component.combo-badge">component.combo-badge</a> (szkic Konewki: jeden element): kwiatek, kropelki, strzałka i przycisk Konewki ×N (<code>element.game.watering-can</code>). Pełne podlanie (3 kropelki) daje Konewkę zamiast +480; zapas najwyżej 3. Jedna Konewka czyści jedno wybrane zajęte pole, bez punktów i kropelek. Konewka jest w grze klasycznej i w wyzwaniu dnia; Konewki i kropelki wyzwania osobne (Q365); gry klasycznej przechodzą do następnej gry (Q364). Koniec gry dopiero, gdy żaden klocek się nie mieści i nie ma Konewek.',
+        [['Stany przycisku', '<ul><li>zapas 0 — nieaktywny (szary, 55%)</li><li>zapas 1–3 — „×N”, hover jaśniejszy</li><li>podlewanie włączone — <code>aria-pressed="true"</code>, złote tło, niebieska poświata, ikona przechylona; plansza z obwódką, zajęte pola z jasną obwódką, podpowiedź <code>element.game.can-hint</code> „' + S.can_hint + '”</li><li>przybyła Konewka — podskok 700 ms (<code>fx-can-gain</code>)</li></ul>'],
+         ['Interakcja', table(['kontekst', 'action', 'expected_effect'], [['<code>element.game.watering-can</code> (<code>interaction.game.watering-can</code>)', 'tap / klik', 'włącza albo wyłącza podlewanie (aria-pressed)'], ['pole planszy przy włączonym podlewaniu', 'tap / klik', 'zużywa jedną Konewkę: konewka nad polem, krople, kółko wody, rozkwit, pole puste; bez punktów i kropelek; przy 0 Konewek podlewanie się wyłącza'], ['puste pole przy włączonym podlewaniu', 'tap / klik', 'krótkie drgnięcie pola, Konewka zostaje'], ['chwycenie klocka przy włączonym podlewaniu', 'drag', 'wyłącza podlewanie, przeciąganie jak zwykle']])],
+         ['Rola i nazwa dostępna', 'Przycisk przełączający „' + BG.fmt(S.can_sr, { n: 2 }) + '” z <code>aria-pressed</code>; podpowiedź w regionie <code>role="status"</code>.'],
+         ['Stany', '<code>game.classic-resumed</code> (0), <code>game.watering-can-1</code>, <code>game.watering-can-3</code>, <code>game.watering-can-aiming</code>.']],
+        [spm('zapas 0', 'nieaktywny', canRow(0, false, 'catalog.can.0')), spm('zapas 1', '', canRow(1, false, 'catalog.can.1')), spm('zapas 3', 'najwięcej', canRow(3, false, 'catalog.can.3')), spm('podlewanie włączone', 'aria-pressed=true', canRow(2, true, 'catalog.can.on'))]));
+
+      /* Samouczek Konewki */
+      var tutHost = h('div', { 'class': 'bg-phone bg-surface is-portrait', style: { position: 'relative', width: '393px', maxWidth: '100%', height: '600px', overflow: 'hidden', borderRadius: '10px', background: '#2A2014' } });
+      var tut = BG.canTutorial({ S: S, host: tutHost, still: true });
+      later.push(function () { tut.layout(); });
+      root.append(section('element.game.can-tutorial', 'Samouczek Konewki (r8)',
+        'Przy pierwszej Konewce, po karcie 9: okno (<a href="#component.panel">component.panel</a>) z przykładową planszą 4×4 (<code>component.board-cell</code>), pigułką z Konewką ×3 (<a href="#component.combo-badge.with-can">with-can</a>) i ręką: stuknięcie Konewki, dwa pola zbite (<code>BG.fx.pour</code>), wyłączenie Konewki — ok. 10,6 s; przyciski <a href="#component.button">component.button</a> przygaszone (35%) do końca pokazu.',
+        [['Podpisy', '<ol><li>' + S.tut_1 + '</li><li>' + S.tut_2 + '</li><li>' + S.tut_3 + '</li><li>' + S.tut_4 + '</li><li>' + S.tut_5 + '</li></ol>'],
+         ['Interakcja', table(['element', 'action', 'expected_effect'], [['<code>element.game.can-tutorial.replay</code> „' + S.tut_again + '”', 'tap', 'odtwarza pokaz od początku'], ['<code>element.game.can-tutorial.play</code> „' + S.tut_play + '”', 'tap / Escape', 'zamyka samouczek; gra trwa, podlewanie wyłączone']])],
+         ['capture', '<code>game.can-tutorial</code>: stała klatka po pierwszym polu — „' + S.tut_4 + '”, ×2, podlewanie włączone, ręka nad drugim polem, przyciski widoczne.']],
+        [spm('stała klatka', 'game.can-tutorial', tutHost, { wide: true })]));
+
+      /* component.panel: pauza */
+      var pauseC = BG.pausePanel({ S: S, daily: false, scrim: false });
+      var pauseD = BG.pausePanel({ S: S, daily: true });
+      root.append(section('component.panel', 'Okno — wspólne (r8)',
+        'Jedno okno nad ekranem: zasłona, karta z ramą z obrazu (<code>card.webp</code>, w wyzwaniu dnia <code>daily-card.webp</code>), tytuł, treść i przyciski <a href="#component.button">component.button</a>. Z niego są zbudowane: <a href="#component.dialog">component.dialog</a>, <a href="#component.game-over-panel">component.game-over-panel</a>, panel pauzy (<code>element.game.pause-panel</code>) i samouczek Konewki. Szkic pauzy pożyczał klasy samouczka (<code>.bg-tut-card</code>, <code>.bg-tut-btn</code>) — usunięte.',
+        [['Pauza', 'Przycisk <code>element.game.pause</code> (<a href="#component.icon-button">component.icon-button</a> <code>pause</code>) obok domu w grze klasycznej i w wyzwaniu dnia. Panel: tytuł „' + S.pause_title + '”, tekst gry klasycznej „' + S.pause_text + '”, wyzwania dnia „' + S.pause_text_daily + '”.'],
+         ['Interakcja', table(['element', 'action', 'expected_effect'], [['<code>element.game.pause</code>', 'tap', 'otwiera panel pauzy'], ['<code>element.game.pause.resume</code> „' + S.pause_resume + '”', 'tap / Escape', 'zamyka panel; gra trwa bez zmian'], ['<code>element.game.pause.home</code> „' + S.pause_home + '”', 'tap', 'gra klasyczna: <code>home.resume-available</code> (gra zapisana); wyzwanie dnia: dialog „' + S.confirm_title + '”']])],
+         ['Rola', '<code>role="dialog"</code>, <code>aria-modal</code>, nazwa z tytułu, opis z treści; dialog końca podejścia — <code>alertdialog</code>.'],
+         ['Responsywność', 'Jak component.dialog: karta do 380 px (mac-wide 460 px), przyciski w kolumnie, na mac-wide i w poziomie obok siebie.'],
+         ['Stany', '<code>game.pause</code>, <code>game.pause.en</code>, <code>game.pause-daily</code>, <code>game.can-tutorial</code>, <code>game.daily-exit-confirm</code>, <code>game.over-*</code>.']],
+        [spm('pauza — gra klasyczna', 'bez zasłony', pauseC), spm('pauza — wyzwanie dnia', 'karta wyzwania', h('div', { 'data-game-mode': 'daily', style: { position: 'relative', width: '360px', height: '330px' } }, pauseD))]));
+
+      /* Sceny w grze */
+      root.append(section('scene', 'Sceny podróży w grze (r8)',
+        'Sceny z <code>ogrod.html</code> (zaakceptowane szkice, bez zmian sposobu chodzenia i map) gra pokazuje na całej powierzchni, na czarnym tle, w trybie osadzenia bez przykładowej planszy sceny (<code>board=0</code>). Przegląd wszystkich scen: <a href="podroz.html">podroz.html</a> („Podróż (sceny)” w pasku podglądu).',
+        [['Wejście do poziomu', '<code>element.game.level-entry</code> (<code>data-scene="entry"</code>): z ekranu startowego (mapa, „' + S.continue + '”, „' + S.new_game + '”) i z „' + S.play_again + '” — końcówka przejścia poziomu: wyłonienie z czerni 0,8 s, postój 1 s, napis miejsca 1,4 s, wygaszenie 0,5 s, potem gra. Stan <code>game.level-entry</code>; capture — klatka postoju.'],
+         ['Przejście poziomu', '<code>element.game.level-scene</code>: po karcie „' + S.card_level_head + '” plansza, trójka i wynik odpływają (0,4 s), gra pokazuje całą scenę: krok bieżącego ogrodu (<code>data-scene="level"</code>); na pierwszy poziom ogrodu — koniec poprzedniego ogrodu (<code>garden-end</code>) albo zmiana krainy po 4. ogrodzie (<code>land-change</code>), a po nich wejście do nowego ogrodu (krok 1, zaczyna się ostatnią klatką sceny końca). Kolejka kart czeka; gra wraca z nowym tłem, etykietą i kaflami krainy; plansza, trójka i wynik bez zmian (Q428). Stany <code>game.level-transition</code>, <code>game.garden-end</code>, <code>game.land-change</code>; capture — napis sceny.'],
+         ['Responsywność', 'Sceny mają dwa kadry: mac-wide 1440×900 i telefon 393×852; inne targety skalują kadr do mieszczenia się (czarne pasy).'],
+         ['Rola', '<code>role="img"</code> z nazwą „' + BG.fmt(S.scene_level_sr, { n: 8, garden: BG.gardenName(S, W.lands[0].gardens[1]) }) + '”; scena nie przyjmuje gestów gry.']],
+        []));
+
+      /* Mapa użycia komponentów */
+      var uses = [
+        ['component.panel', 'component.dialog, component.game-over-panel, element.game.pause-panel, element.game.can-tutorial'],
+        ['component.button', 'dialog, panel końca gry, pauza, samouczek (przyciski okien)'],
+        ['component.combo-badge', 'pasek gry (classic i daily), samouczek Konewki; wariant with-can z przyciskiem Konewki'],
+        ['component.watering-can-icon', 'przycisk Konewki, BG.fx.pour (gra, samouczek), karta 5, karta 9'],
+        ['component.place-fog', 'component.garden-backdrop, component.journey-map, sceny ogrod.html (ogród, kraina, zmiana krainy)'],
+        ['component.gardener', 'component.journey-map, sceny ogrod.html'],
+        ['component.board-cell', 'plansza, klocek, trójka, samouczek, katalog palet'],
+        ['component.board, component.piece-tray, component.piece', 'ekran gry, sceny ogrod.html (przykładowa plansza strony scen; w grze ukryta, board=0), demo katalogu'],
+        ['component.icon-button', 'wyjście (home) i pauza (pause) w nagłówku gry'],
+        ['component.level-label', 'nagłówek gry klasycznej (Poziom n · ogród)'],
+        ['component.move-card', 'kolejka kart gry, katalog (komunikaty)']];
+      root.append(section('reuse', 'Mapa użycia komponentów (r8)',
+        'Wymaganie Tomasza do r8: element pokazany na kilku ekranach albo w kilku rozmiarach to jeden komponent katalogu z wariantami; złożone elementy składa się z tych samych komponentów niskiego poziomu.',
+        [['Użycie', table(['komponent', 'gdzie'], uses.map(function (u) { return ['<code>' + u[0] + '</code>', u[1]]; }))]], []));
+    })();
+
+    /* Podstawy: kolory i symbole */
+    var colorRows = [['poppy', 'mak — 4 szerokie okrągłe płatki, ciemny środek', '#D44624', '3,84', '#D91D08', 'tile-poppy'], ['sun', 'słonecznik — wieniec wąskich płatków, duży brązowy środek', '#F4BB3D', '9,81', '#D89F2E', 'tile-sun'], ['leaf', 'koniczyna — 4 liście w kształcie serca', '#22A663', '5,47', '#0DA86F', 'tile-leaf'], ['drop', 'chaber — kolczasta gwiazda płatków', '#3C74C3', '3,65', '#4770C4', 'tile-drop'], ['berry', 'kwiat wiśni — kwiaty o 5 płatkach z wcięciem', '#E1339C', '4,21', '#B743A7', 'tile-berry']];
+    root.append(section('foundation.palette', 'Kafle z kwiatami, tła sceny i oprawa',
+      'Pięć kolorów klocków (R-1.3), każdy z własnym kwiatem na każdym polu, na planszy i w trójce (R-1.9, Q27, Q103). Kwiat, a nie barwa, jest pierwszym rozróżnieniem: kolory dają się odróżnić bez widzenia barw (WCAG 1.4.1); para mak–kwiat wiśni różni się sylwetką (4 okrągłe płatki z ciemnym środkiem kontra gromada kwiatów o 5 płatkach z wcięciem). Klucze kolorów w kodzie i DOM (<code>data-color</code>) bez zmian. Jeden jasny wygląd niezależnie od trybu ciemnego systemu (Q32, Q101).',
+      [['Kolory i kwiaty (Q103)', table(['klucz', 'kwiat', 'lico : puste'], colorRows.map(function (r) { return ['<code>' + r[0] + '</code>', r[1], '<code>' + r[2] + '</code> ' + r[3] + ':1']; })) + '<p>Obrazy: <code>assets/img/tile-&lt;klucz&gt;.webp</code>, mały kafel <code>tile-&lt;klucz&gt;-s.webp</code>. Lico = mediana obrazu poza kwiatem.</p>'],
+       ['Kontrola dostępności (Q99, Q102)', 'Puste pole: obraz wgłębienia w ziemi przyciemniony do 62% (mediana <code>#2F140B</code>); lico każdego kafla ma z nim ≥ 3:1 (najmniej chaber 3,65). Symulacja Machado 2009 (pełne nasilenie), najmniejsza różnica par ΔE76 lica: protanopia 14,4 (chaber–wiśnia), deuteranopia 30,0, tritanopia 17,6 (mak–wiśnia); kwiatów: 18,2 / 17,7 / 25,6. Mak–kwiat wiśni: lico 71,2 / 62,2 / 17,6, kwiat 49,2 / 41,2 / 59,1. Kontur kwiatu na najjaśniejszym połysku ≥ 3,7:1. Kafel koniczyny ma przesunięty odcień (szmaragd zamiast limonki), bo limonka zlewała się ze słonecznikiem przy protanopii (ΔE 8,8).'],
+       ['Mały rozmiar (Q102)', 'W trójce (pole 15–20 px) kafel uproszczony: jeden duży kwiat z grubym konturem, bez drobnych płatków i iskier (<code>assets/img/tile-*-s.webp</code>). Plansza (pole ≥ 36 px) i przeciągany klocek używają pełnego kafla.'],
+       ['Tła sceny (Q98, Q104)', 'Trzy ilustracje: <code>blossom-wall</code> (mur z kwitnącą wiśnią), <code>garden-dusk</code> (ogród o zmierzchu z latarniami), <code>hedge</code> (żywopłot z różami). Ekran startowy: zawsze <code>blossom-wall</code>. Gra klasyczna: tło losowane przy każdej nowej grze (w prototypie wynik losowania zapisany w scenariuszu stanu). Wyzwanie dnia: tło z daty ciągu — numer dnia od 1970-01-01 modulo 3 w kolejności blossom-wall, garden-dusk, hedge (10 listopada 2026: <code>garden-dusk</code>). Kadr 9:16 dla powierzchni wyższej niż szeroka, 16:9 dla pozostałych; cover, zakotwiczenie u dołu.'],
+       ['Krąg motywów poziomów', 'r8: usunięty z gry klasycznej (był r6–r7.4: 6 teł <code>bg-*</code> po kolei z poziomu). Gra klasyczna ma mapę ogrodu podróży (<a href="#component.garden-backdrop">component.garden-backdrop</a>); tła <code>bg-dawn-meadow</code>, <code>bg-lily-pond</code>, <code>bg-firefly-night</code> usunięte z paczki.'],
+       ['Oprawa', 'Plansza to drewniana skrzynia z mosiężnymi gwoździami (<code>assets/img/board-frame.webp</code>, border-image wychodzący 8 / 10 px poza planszę), ziemia <code>#5E321B</code> między polami. Przyciski, sloty trójki, karta dialogu, plakietka serii, plakietka „×2” i przycisk wyjścia to obrazy z tego samego zestawu. Tekst na tle sceny leży na kremowej tabliczce (<code>rgba(255,246,226,.92)</code>, tekst <code>#2A1C10</code>). Czcionka systemowa zaokrąglona (<code>ui-rounded</code>, fallback system-ui), cyfry o stałej szerokości.'],
+       ['Ruch (r5)', 'Animacje tylko po interakcji, opis i przyciski „Odtwórz” w sekcji <a href="#foundation.motion">foundation.motion</a>. W <code>mode=capture</code> stany pokazują jedną stałą klatkę.']],
+      [spm('5 kolorów', 'pole 56 px', h('div', { 'class': 'cat-cellrow' }, BGRules.COLORS.map(function (c) {
+        return h('div', { 'class': 'cat-swatch' }, cellBox({ elementId: 'catalog.palette.' + c, color: c }, 56), h('span', {}, h('code', {}, c)), h('span', {}, S.colors[c]));
+      }))),
+       spm('skala szarości', 'kontrola bez barw', h('div', { 'class': 'cat-cellrow', style: { filter: 'grayscale(1)' } }, BGRules.COLORS.map(function (c) { return cellBox({ elementId: 'catalog.palette.gray.' + c, color: c }, 44); }))),
+       spm('pole 15 px', 'najmniejszy rozmiar (trójka, mobile-compact): kafel uproszczony', h('div', { 'class': 'cat-cellrow bg-small-tiles' }, BGRules.COLORS.map(function (c) { return cellBox({ elementId: 'catalog.palette.small.' + c, color: c }, 15); }))),
+       spm('tła sceny — ekran startowy i wyzwanie dnia', 'r8: gra klasyczna ma tło ogrodu (component.garden-backdrop); kadr 9:16 i 16:9', h('div', { 'class': 'cat-cellrow' }, BG.BACKGROUNDS.map(function (b) {
+         return h('div', { 'class': 'cat-swatch' }, h('div', { style: { display: 'flex', gap: '6px' } },
+           h('div', { style: { width: '54px', height: '96px', borderRadius: '6px', background: 'url(assets/img/bg-' + b + '-phone.webp) center/cover' } }),
+           h('div', { style: { width: '128px', height: '72px', borderRadius: '6px', background: 'url(assets/img/bg-' + b + '-desktop.webp) center/cover' } })), h('span', {}, h('code', {}, b)), h('span', {}, S.motifs[b]));
+       })))]));
+
+    /* component.board-cell */
+    var pb = { 'class': 'cat-cellrow' };
+    root.append(section('component.board-cell', 'Pole planszy',
+      'Jedno z 64 pól planszy; ta sama oprawa rysuje pola klocka. Pole samo nie ma akcji — gest przyjmuje <code>component.piece</code>. Podświetlenia opisują skutek położenia trzymanego klocka (R-1.4).',
+      [['Warianty', '<ul><li><code>empty</code> — puste: wgłębienie w ziemi (<code>assets/img/cell-empty.webp</code>, przyciemnione do 62%)</li><li><code>filled</code> × 5 kolorów (<code>data-color</code>) — błyszczący kafel z kwiatem koloru (<code>assets/img/tile-&lt;color&gt;.webp</code>; w trójce wersja uproszczona <code>-s</code>)</li></ul>'],
+       ['Modyfikatory podglądu', '<ul><li><code>preview=place</code> — pole, które zajmie trzymany klocek: kafel klocka przykryty 45% koloru pustego pola, biała obwódka 2 px</li><li><code>line=clear</code> — pole linii, którą położenie wyczyści: jasna zasłona i podwójna obwódka ciągła (jasna <code>#FFF1B8</code> 2 px + ciemna <code>#1A1008</code> 1 px, ≥ 4:1 na każdym polu)</li><li><code>line=bonus</code> — pole linii jednego koloru (premia R-2.4): ukośne białe paski i przerywana jasna obwódka na ciemnym pasie; plakietka „' + S.bonus_badge + '” (złota moneta) leży poza polami (<code>component.board</code>, Q59); wyróżnienie nie tylko kolorem (Q25)</li><li><code>clearing</code> — czyszczenie po położeniu: jasny błysk i zmniejszanie do zera (320 ms); w capture stała klatka: rozjaśniony kafel, skala 0,86</li></ul>'],
+       ['Konfiguracje', 'Rozmiar <code>--cell</code>; kafel wypełnia pole (narożniki przezroczyste); puste pole zaokrąglone 20% boku. Pole na przecięciu czyszczonego rzędu i kolumny należy do obu linii (R-1.6) — wariant <code>bonus</code> ma pierwszeństwo przed <code>clear</code>.'],
+       ['Stany interakcji', 'Brak (pole nie jest fokusowalne ani klikalne).'],
+       ['Rola i nazwa dostępna', 'Brak własnej roli; stan planszy opisuje nazwa <code>component.board</code>.'],
+       ['Responsywność', 'Bok 36 / 40 / 42 / 46 / 64 px (mobile-compact / iphone / android / mobile-large / mac-wide). W trójce 15–20 px.']],
+      [spm('empty · filled', '', h('div', pb, cellBox({ elementId: 'catalog.cell.empty' }), BGRules.COLORS.map(function (c) { return cellBox({ elementId: 'catalog.cell.' + c, color: c }); }))),
+       spm('preview=place', 'pole docelowe klocka „' + S.colors.leaf + '”', h('div', pb, cellBox({ elementId: 'catalog.cell.place' }, 52))),
+       spm('line=clear', 'pole zajęte i pole docelowe', h('div', pb, cellBox({ elementId: 'catalog.cell.clear-filled', color: 'drop', line: 'clear' }), cellBox({ elementId: 'catalog.cell.clear-place', line: 'clear' }))),
+       spm('line=bonus', 'linia jednego koloru', h('div', pb, cellBox({ elementId: 'catalog.cell.bonus-filled', color: 'leaf', line: 'bonus' }), cellBox({ elementId: 'catalog.cell.bonus-place', line: 'bonus' }))),
+       spm('clearing', 'klatka capture', h('div', pb, cellBox({ elementId: 'catalog.cell.clearing', color: 'sun', clearing: true })))]));
+    /* Ustaw podgląd „place” w okazach (kolor klocka bez wypełnienia). */
+    ['catalog.cell.place', 'catalog.cell.clear-place', 'catalog.cell.bonus-place'].forEach(function (id) {
+      var el = root.querySelector('[data-element-id="' + id + '"]');
+      el.setAttribute('data-preview', 'place'); el.setAttribute('data-color', 'leaf');
+    });
+
+    /* component.board */
+    var g1 = geoCell(specCell);
+    var demoBoard = BGRules.parseBoard(C.board);
+    function boardSpm(id, view, boardArr) {
+      var b = BG.board({ geo: g1, S: S, elementId: id, elementPrefix: id + '.' });
+      b.render(boardArr || demoBoard, view || {});
+      return b;
+    }
+    var dragP = C.tray[C.drag.slot], dragSh = BGRules.shape(dragP.shape);
+    var an = BGRules.analyze(demoBoard, dragSh, dragP.color, C.drag.row, C.drag.col);
+    var cleared = BGRules.play({ board: demoBoard, tray: C.tray, score: C.score, drops: C.drops }, C.drag.slot, C.drag.row, C.drag.col, BGRules.rng(C.seed));
+    function dragSpecimen(touch) {
+      var b = boardSpm('catalog.board.drag-' + (touch ? 'touch' : 'mouse'), { preview: an, previewColor: dragP.color });
+      var pitch = g1.cell + g1.gap, ox = g1.pad + g1.gap, lift = touch ? Math.max(44, g1.cell + 8) : 0;
+      var gh = BG.piece({ piece: dragP, cell: g1.cell, gap: g1.gap, S: S, elementId: null, variant: 'dragging' });
+      var gx = ox + C.drag.col * pitch, gy = ox + C.drag.row * pitch;
+      var box = h('div', { 'class': 'cat-dragbox', style: { width: g1.boardW + 'px', height: g1.boardW + (touch ? 0 : 0) + 'px' } }, b.el, gh);
+      gh.style.left = gx + 'px'; gh.style.top = gy + 'px';
+      var w = dragSh.w * g1.cell + (dragSh.w - 1) * g1.gap, hh = dragSh.h * g1.cell + (dragSh.h - 1) * g1.gap;
+      if (touch) {
+        var fxp = gx + w / 2, fyp = gy + hh + lift;
+        box.append(h('span', { 'class': 'cat-finger', 'aria-hidden': 'true', style: { left: fxp + 'px', top: fyp + 'px' } }));
+        box.append(h('span', { 'class': 'cat-finger-label', style: { left: (fxp + 22) + 'px', top: (fyp + 24) + 'px' } }, 'palec · ' + lift + ' px pod klockiem'));
+        box.style.paddingBottom = '0';
+      }
+      return box;
+    }
+    root.append(section('component.board', 'Plansza 8×8',
+      'Grządka 8×8 pól (R-1.1). Przyjmuje upuszczany klocek; podczas przeciągania pokazuje skutek położenia: pola do zajęcia, linie do wyczyszczenia i linie z premią jednego koloru (R-1.4). Nad miejscem, w którym klocek się nie mieści, i poza planszą nic nie jest podświetlone (Q24).',
+      [['Warianty', '<ul><li><code>idle</code> — stan planszy</li><li><code>preview</code> — trzymany klocek nad miejscem, w którym się mieści: modyfikatory pól z <code>component.board-cell</code> i plakietka „' + S.bonus_badge + '” dla każdej linii jednego koloru. Plakietka nie zasłania żadnego pola (Q59): dla rzędu zaczyna się na prawej ramce na wysokości rzędu i wystaje do 14 px poza planszę; dla kolumny stoi nad górną ramką nad kolumną i wystaje do 10 px ponad planszę (22×18 px)</li><li><code>no-fit</code> — klocek nad zajętymi polami albo poza planszą: wygląd jak <code>idle</code></li><li><code>clearing</code> — po położeniu: plansza z klockiem, czyszczone pola w wariancie <code>clearing</code>, plakietki linii z premią; potem plansza po czyszczeniu</li></ul>'],
+       ['Konfiguracje', 'Plansza (<code>board</code>, 64 pola), widok (<code>preview</code> | <code>clearing</code>). Wymiar: 8·pole + 9·odstęp 3 px (4 px na mac-wide) + 2·rama 6 px (8 px).'],
+       ['Wygląd (r3)', 'Drewniana skrzynia z obrazu (<code>assets/img/board-frame.webp</code>) rysowana jako border-image: obejmuje ramę 6 / 8 px i wychodzi 8 / 10 px poza planszę (border-image-outset, bez wpływu na układ), boki rozciągane (<code>stretch</code>; r4 — w r3 <code>round</code> zostawiał widoczne złącza powtórzeń na środku boków); w wyzwaniu dnia (Q108) na ramie złota listwa 2 px z ciemnym obrysem i złote słońca w narożnikach (<code>daily-sun-cap.webp</code>, 22 / 30 px) — tylko na ramie, co najmniej 9 px od pierwszego pola, więc nie mylą się z obwódką linii ani z plakietką; ziemia między polami <code>#5E321B</code>; cień pod skrzynią. Plakietka „' + S.bonus_badge + '” to złota moneta (<code>badge-coin.webp</code>), tekst <code>#3A2405</code> (≥ 7:1).'],
+       ['Wyznaczenie miejsca', 'Lewy górny róg rysowanego klocka zaokrąglany do najbliższego pola siatki (przyciąganie). Na dotyku klocek jest rysowany nad palcem, a miejsce wyznaczają pola pod narysowanym klockiem, nie pod palcem (R-1.8). Mysz: klocek zachowuje punkt chwytu względem kursora.'],
+       ['Stany interakcji', 'Plansza nie ma własnej akcji; upuszczenie opisuje <code>component.piece</code>. Na planszy <code>touch-action: none</code> — przeciąganie nie przewija strony.'],
+       ['Rola i nazwa dostępna', '<code>role="img"</code>, nazwa „' + BG.fmt(S.board_sr, { n: 23 }) + '” (liczba z bieżącej planszy). Plakietka „' + S.bonus_badge + '” ma tekst dla czytnika „' + S.bonus_sr + '”.'],
+       ['Responsywność', 'Szerokość 327 / 359 / 375 / 407 / 564 px (mobile-compact / iphone / android / mobile-large / mac-wide); na telefonach wyśrodkowana w kolumnie, na mac-wide w lewej kolumnie (zob. <a href="#responsive">responsywność</a>).']],
+      [spm('idle', 'fixture catalog.board', boardSpm('catalog.board.idle').el),
+       spm('preview', 'klocek „' + S.colors.leaf + '” 1×2 nad r6–r7 c8: rząd 6 jednego koloru (×2) i rząd 7 do wyczyszczenia', boardSpm('catalog.board.preview', { preview: an, previewColor: dragP.color }).el),
+       spm('daily · preview', 'wyzwanie dnia (Q108): złota listwa i złote słońca w narożnikach ramy; podgląd, linie i „' + S.bonus_badge + '” bez zmian', h('div', { 'data-game-mode': 'daily' }, boardSpm('catalog.board.daily-preview', { preview: an, previewColor: dragP.color }).el)),
+       spm('no-fit', 'kwadrat 2×2 nad zajętymi polami: bez podświetlenia', boardSpm('catalog.board.no-fit').el),
+       spm('clearing', 'klatka po położeniu', boardSpm('catalog.board.clearing', { clearing: cleared.move.clearedCells, bonusLines: cleared.move.lines }, cleared.move.placedBoard).el),
+       spm('preview · dotyk', 'R-1.8: klocek nad palcem', dragSpecimen(true), { boxStyle: { paddingBottom: '64px', paddingTop: '22px' } }),
+       spm('preview · mysz', 'punkt chwytu zachowany', dragSpecimen(false))]));
+
+    /* component.piece */
+    var pieceRows = [['Kontekst', 'action', 'expected_effect'],
+      ['<code>screen.game</code>, oba tryby; klocek w trójce (<code>element.game.piece-1…3</code>, <code>interaction.game.drag-piece-1…3</code>)', 'naciśnięcie (dotyk albo przycisk myszy)', 'klocek powiększa się do rozmiaru pól planszy; dotyk: rysowany nad palcem (odstęp max(44 px, pole + 8 px)), mysz: punkt chwytu zachowany; slot pokazuje bladą sylwetkę (<code>lifted</code>)'],
+      ['jw.', 'przeciąganie nad miejscem, w którym klocek się mieści', 'plansza w wariancie <code>preview</code>: pola do zajęcia, linie do wyczyszczenia, linie jednego koloru z „' + S.bonus_badge + '”'],
+      ['jw.', 'przeciąganie nad zajętymi polami albo poza planszą', 'nic nie jest podświetlone (Q24)'],
+      ['jw.', 'puszczenie tam, gdzie się mieści', 'klocek na podświetlonych polach, wynik +1 za pole (R-2.1); gdy linie: czyszczenie, <code>component.move-points</code> i ewentualnie <code>component.combo-badge</code>; slot pusty; po trzecim klocku nowa trójka (R-1.1); gdy żaden pozostały klocek się nie mieści — koniec gry (<code>game.over-*</code>) po 450 ms'],
+      ['jw.', 'puszczenie gdzie indziej, przerwanie wskaźnika', 'klocek wraca do slotu; plansza i wynik bez zmian (R-1.5)']];
+    var allShapes = h('div', { 'class': 'cat-shapes' }, BGRules.SHAPES.map(function (sh, i) {
+      return h('div', { 'class': 'cat-shape' }, BG.piece({ piece: { shape: sh.id, color: BGRules.COLORS[i % 5] }, cell: 12, gap: 2, S: S, elementId: 'catalog.piece.shape-' + sh.id, variant: 'static' }), sh.id);
+    }));
+    root.append(section('component.piece', 'Klocek',
+      'Klocek z trójki do przeciągnięcia na planszę. Jeden z 37 kształtów (R-1.2) w jednym z 5 kolorów; bez obrotu i odbicia. Klocek, który nigdzie się nie mieści, w trakcie gry nie jest oznaczony — można go chwycić, a po puszczeniu wraca (Q26). Wyjątek r5 (Q129): w chwili końca gry klocki trójki dostają wariant <code>no-fit</code>.',
+      [['Warianty', '<ul><li><code>tray</code> — w trójce, pola 15–21 px</li><li><code>lifted</code> — w trójce podczas przeciągania: przezroczystość 22%</li><li><code>dragging</code> — przeciągany: pola w rozmiarze pól planszy, cień, ponad interfejsem</li><li><code>static</code> — bez interakcji (okazy, panel końca gry nie używa)</li></ul>'],
+       ['Wariant no-fit (r5, Q129)', 'Tylko w chwili końca gry (krok końca i pod panelem końca), nigdy w trakcie gry: klocek wyszarzony i przygaszony (grayscale 0,85, brightness 0,72), slot z ukośnym kreskowaniem i znakiem przekreślonego koła (<code>#7A1E0E</code> na kremowym kółku) w prawym górnym rogu. Nazwa dostępna z dopiskiem „ — ' + S.no_fit_sr + '”. Bez interakcji (warstwa kroku końca przejmuje stuknięcia).'],
+       ['Konfiguracje', '<code>shape</code> (37 ID poniżej), <code>color</code> (5).'],
+       ['Stany interakcji', 'hover (tylko kursor): rozjaśnienie i cień; kursor <code>grab</code> / <code>grabbing</code>. Brak <code>disabled</code> (Q26). r5: animacje po położeniu nie blokują nowego chwycenia (Q136). Nie jest przełącznikiem.'],
+       ['Rola i nazwa dostępna', '<code>role="img"</code>, <code>aria-roledescription</code> „' + S.piece_role + '”, nazwa „' + BG.fmt(S.piece_sr, { n: 4, cells: BG.cellsWord(4, S), color: S.colors.poppy }) + '”. Tylko przeciąganie, bez drogi dwoma dotknięciami i bez klawiatury — świadome odstępstwo od WCAG 2.5.7 i 2.1.1 (Q22); klocek nie jest fokusowalny.'],
+       ['Interakcja (r6)', 'Dotknięcie lub wciśnięcie w slocie podnosi klocek; tylko przeciąganie (dotyk) albo przeciąganie i niesienie (mysz). Moment podniesienia, pole chwytu, niesienie i blokadę przewijania wdraża Wykonawca według decyzji Q182, Q185, Q186, Q187 i R-1.10, R-1.11; prototyp pokazuje przeciąganie jak w r5.'],
+       ['Interakcje', table(pieceRows[0], pieceRows.slice(1))],
+       ['Responsywność', 'Pole w trójce: 15 / 17 / 18 / 20 / 18 px (mobile-compact / iphone / android / mobile-large / mac-wide), odstęp 2 px. Przeciągany: jak pole planszy. Odstęp nad palcem: 44 / 48 / 50 / 54 px (mobile-compact / iphone / android / mobile-large).']],
+      [spm('tray', '', h('div', { 'class': 'cat-cellrow', style: { alignItems: 'center', gap: '20px' } }, C.tray.map(function (p, i) { return BG.piece({ piece: p, cell: 18, gap: 2, S: S, elementId: 'catalog.piece.tray-' + (i + 1), variant: 'static' }); }))),
+       spm('lifted', '', (function () { var p = BG.piece({ piece: C.tray[1], cell: 18, gap: 2, S: S, elementId: 'catalog.piece.lifted', variant: 'lifted' }); return p; })()),
+       spm('dragging', 'rozmiar pola planszy 40 px', (function () { var p = BG.piece({ piece: C.tray[2], cell: 40, gap: 3, S: S, elementId: 'catalog.piece.dragging', variant: 'static' }); p.style.filter = 'drop-shadow(0 10px 12px rgba(40,24,10,.32))'; return p; })()),
+       spm('no-fit', 'tylko w chwili końca gry (Q129)', (function () {
+         var gN = BG.geometry(narrow ? { width: Math.min(393, ctg.width - 40), height: 800 } : { width: 393, height: 852 });
+         var tN = BG.tray({ geo: gN, S: S, elementId: 'catalog.piece.no-fit-tray' }); tN.el.style.width = (3 * gN.slotPx + 2 * gN.slotGap) + 'px';
+         tN.render(C.tray, function (p, i) { return BG.piece({ piece: p, cell: gN.pc, gap: gN.pg, S: S, elementId: 'catalog.piece.no-fit-' + (i + 1), variant: 'no-fit' }); });
+         tN.slots.forEach(function (s) { s.setAttribute('data-no-fit', 'true'); s.append(h('span', { 'class': 'bg-nofit-mark', 'aria-hidden': 'true' }, BG.icon('no-fit', 16))); });
+         return tN.el;
+       })()),
+       spm('37 kształtów', 'ID kształtu = data-shape', allShapes, { wide: true })]));
+
+    /* component.piece-tray */
+    /* Okazy trójki w rozmiarze iphone-standard; w wąskim katalogu w rozmiarze, który mieści się w ramce okazu (r5: w r4 wychodziły poza ramkę). */
+    var gT = BG.geometry(narrow ? { width: Math.min(393, ctg.width - 40), height: 800 } : { width: 393, height: 852 });
+    function traySpm(id, trayArr) { var t = BG.tray({ geo: gT, S: S, elementId: id }); t.render(trayArr, function (p, i) { return BG.piece({ piece: p, cell: gT.pc, gap: gT.pg, S: S, elementId: id + '.piece-' + (i + 1), variant: 'static' }); }); t.el.style.width = (3 * gT.slotPx + 2 * gT.slotGap) + 'px'; return t.el; }
+    root.append(section('component.piece-tray', 'Trójka klocków',
+      'Trzy sloty z klockami do wyboru (R-1.1). Położony klocek zostawia pusty slot; nową trójkę gra daje dopiero po położeniu wszystkich trzech, w dowolnej kolejności.',
+      [['Warianty slotu', '<ul><li><code>filled</code> — klocek wyśrodkowany w slocie</li><li><code>empty</code> — klocek położony: przygaszone tło i przerywany znak w środku</li></ul>'],
+       ['Konfiguracje', '3 sloty, każdy mieści klocek do 5×5 pól. Kolejność slotów stała w trakcie trójki.'],
+       ['Wygląd (r4)', 'Slot to kremowy panel z jednego obrazu rozciągniętego na cały slot (<code>assets/img/slot.webp</code>, bez 9-slice); trzy sloty mają tę samą całkowitą szerokość i stoją na całkowitych pozycjach (iphone 111 px / odstęp 14, mobile-compact 100 / 14, android i mac-wide 118 / 13, mobile-large, tablet-narrow i phone-landscape 128 / 12), więc różnią się tylko stanem. Pusty slot przygaszony do 62%. Klocki w slocie używają uproszczonych kafli (<code>tile-*-s.webp</code>).'],
+       ['Stany interakcji', 'Brak własnych; interakcje mają klocki.'],
+       ['Rola i nazwa dostępna', '<code>role="group"</code>, nazwa „' + S.tray_sr + '”; pusty slot ma tekst dla czytnika „' + S.slot_empty_sr + '”.'],
+       ['Responsywność', 'Telefony: pełna szerokość treści, 3 kolumny, odstęp 12 px, wysokość slotu 101 / 111 / 116 / 126 px (mobile-compact / iphone / android / mobile-large). mac-wide: 380 px w prawej kolumnie, slot 116 px.']],
+      [spm('3 filled', '', traySpm('catalog.tray.full', C.tray)),
+       spm('1 empty', 'po położeniu pierwszego klocka', traySpm('catalog.tray.one-placed', [null, C.tray[1], C.tray[2]])),
+       spm('2 empty', '', traySpm('catalog.tray.two-placed', [null, C.tray[1], null]))]));
+
+    /* component.score-display */
+    function scoreSpm(id, variant, label, n, fs) { var s = BG.scoreDisplay({ variant: variant, label: label, value: n, loc: loc, elementId: id }); if (fs) s.el.style.setProperty('--score-fs', fs); return s.el; }
+    root.append(section('component.score-display', 'Wynik i rekord',
+      'Liczba z etykietą: wynik bieżącej gry i rekord trybu (R-4.1). Separator tysięcy według języka gry, do 7 cyfr (R-2.5): w PL liczby 4-cyfrowe bez separatora, od 10 000 twarda spacja (norma CLDR); w EN przecinek od 1 000.',
+      [['Warianty', '<ul><li><code>score</code> — „' + S.score + '”, cyfry 40 px (telefony) / 60 px (mac-wide), wyśrodkowane</li><li><code>record</code> — w nagłówku po prawej: „' + S.record + '” (klasyczny) albo „' + S.record_daily + '” (wyzwanie dnia), etykieta 12 px i cyfry 17 px (telefony) albo 14 / 22 px (mac-wide, Q113), tekst wyśrodkowany w tabliczce (Q111); na mac-wide prawa krawędź na prawej krawędzi kolumny tacki (Q112)</li></ul><p>mac-wide (Q112): <code>score</code> wyśrodkowany na osi środkowego slotu tacki, pod nim seria i punkty ruchu na tej samej osi.</p>'],
+       ['Konfiguracje', '<code>label</code>, <code>value</code> (0–9 999 999), język.'],
+       ['Wygląd (r3)', 'Tekst <code>#2A1C10</code> (etykieta <code>#5A4630</code>) na kremowej tabliczce pod tekstem (przy każdym tle sceny, także czarnym pod tabliczką: tekst ≥ 12,8:1, etykieta ≥ 6,9:1); tabliczka nie zmienia rozmiaru elementu. Na mac-wide tabliczka leży pod cyframi i sięga pod etykietę. Ta sama tabliczka jest pod nazwą trybu, punktami ruchu i znakiem.'],
+       ['Zachowanie', 'Wynik zmienia się od razu po położeniu klocka. W trakcie gry rekord w nagłówku pokazuje wartość sprzed bieżącej gry. Po końcu gry nagłówek pod panelem zgadza się z panelem: przy nowym rekordzie pokazuje nowy rekord (R-4.1, R-3.4); po podejściu do wyzwania zakończonym innego dnia rekordu w nagłówku nie ma (R-3.6).'],
+       ['Stany interakcji', 'Brak.'],
+       ['Rola i nazwa dostępna', 'Zwykły tekst (etykieta + liczba), bez regionu live.'],
+       ['Responsywność', 'Cyfry o stałej szerokości (<code>tabular-nums</code>); 7 cyfr z separatorami mieści się na 360 px.']],
+      [spm('score', '0', scoreSpm('catalog.score.zero', 'score', S.score, 0)),
+       spm('score', '4 cyfry', scoreSpm('catalog.score.four', 'score', S.score, 6210)),
+       spm('score', '7 cyfr', scoreSpm('catalog.score.max', 'score', S.score, 9999999)),
+       spm('record', '', scoreSpm('catalog.record.classic', 'record', S.record, C.records.classic)),
+       spm('record', 'wyzwanie dnia', scoreSpm('catalog.record.daily', 'record', S.record_daily, C.records.daily))]));
+
+    /* component.combo-badge */
+    root.append(section('component.combo-badge', 'Podlewanie — kwiatek i kropelki (r7.3, Q355–Q359)',
+      'Kwiatek rośnie za zbicie kilku linii naraz: ruch, który czyści L linii, daje L − 1 kropelek (1 linia: 0, 2: 1, 3: 2, 4: 3…). Kropelki zbierają się między ruchami i nigdy nie znikają; w grze klasycznej przechodzą też do następnej gry (Q364, stan <code>game.classic-start-drops</code>, wiersz na panelu końca), a wyzwanie dnia ma własny kwiatek od zera w każdym podejściu (Q365) — puste ruchy nic nie zabierają, kwiatek nie więdnie. 3 kropelki = nagroda: święto „' + S.full_watering + '” (<a href="#component.full-watering">component.full-watering</a>) i premia +500; potem kwiatek startuje od nowa, a nadmiar przechodzi dalej (2 + 3 = nagroda i 2 zostają). Usunięte (Q362): licznik ×2…×6, kropelki jako „życia”, więdnięcie po 3 pustych ruchach, premia serii 50·c. Widoczny zawsze w grze, także przy 0 kropelek.',
+      [['Stopnie (data-drops / data-stage)', '<ul><li>0 kropelek — kiełek (<code>plant-1</code>), trzy puste krople</li><li>1 kropelka — pąk (<code>plant-3</code>), jedna pełna</li><li>2 kropelki — kwiat (<code>plant-4</code>), dwie pełne</li><li>3 — tylko w święcie: trzy pełne, kwiat rozkwita w złoty</li></ul>Stan czytelny bez koloru: liczba pełnych kropli (puste mają przerywany obrys) i kształt kwiatka. Bez „×c”.'],
+       ['Wygląd', 'r7.3 (Q345): kremowa pigułka 32 px (mac-wide 38 px) z brązowym obrysem; roślina w terakotowej doniczce wystaje nad pigułkę, w stałej ramce 56×61 px na telefonach (r7.2: 44×48; przy treści węższej niż 335 px szerokość = treść − 279 px, mobile-compact 49×53, żeby przy wyniku 9 999 999 zostały ≥ 2 px do tabliczki wyniku), 66×72 na mac-wide (r7.2: 50×56, +32% wysokości), zwarty 38×42 (<code>phone-merged</code>), 44×48 w <code>landscape</code> (tymczasowo, BLG-20); zawsze nad paskiem, nigdy nad planszą. Roślina rośnie w obrazie, doniczka ma tę samą szerokość we wszystkich stopniach. Kropelki 13×17 px (mac-wide 15×19). Grafika z generatora (r7), wycinki r7.3: <code>assets/img/plant-1.webp</code>, <code>plant-3.webp</code>, <code>plant-4.webp</code>, 132×144 px (2× ramki 66×72), w stylu kafli.'],
+       ['Zachowanie', 'Kropelki zmieniają się, gdy w kolejce komunikatów zaczyna się krok kwiatka (karta „' + BG.dropsLabel(S, 1) + '” albo „' + S.full_watering + '”): nowy stopień — skok i rozbłysk (300 ms). Przy 3 kropelkach, przez czas karty 6 „' + S.full_watering + '” (3000 ms), ten kwiatek rośnie od dna doniczki (telefony 2×, mac-wide 1,35×), rozkwita (pąk → kwiat → złoty kwiat, obrazy <code>plant-3…5-big.webp</code>) i świeci, potem wraca do kiełka (albo stopnia nadmiaru); zachodzi na kartę i nagłówek, „×c” nie ma (Q366, Q367: bez osobnych warstw święta). reduced-motion: tylko przezroczystość.'],
+       ['Stany interakcji', 'Brak.'],
+       ['Rola i nazwa dostępna', 'Tekst dla czytnika: „' + BG.fmt(S.watering_sr, { d: 1 }) + '”; przyrost ogłasza karta ruchu (<code>component.move-card</code>, krok kropelek).'],
+       ['Responsywność', 'Telefony: po lewej w pasku 54 px nad planszą (r7.3; było 44 px), prawa część paska jest pusta (punkty są w karcie ruchu); mac-wide: w kolumnie pod wynikiem, 24 px pod nim (prześwit roślina–wynik 28 px), 24 px nad gniazdem karty ruchu. <code>phone-merged</code>: wariant zwarty w wierszu wyniku jak w r7 (tymczasowo, BLG-20). r7.3: wariant zwarty na pasku telefonu (<code>is-tight</code>) usunięty — nie ma już dopisków obok pigułki.']],
+      [spm('stopnie', '0, 1, 2 kropelki, rozmiar targetu ' + ctg.target_id, h('div', { 'class': 'cat-cellrow ' + (ctg.width >= 1024 ? 'bg-wide' : 'bg-phone'), style: { gap: '18px', alignItems: 'flex-end', paddingTop: '30px' } }, [0, 1, 2].map(function (d) { return BG.comboBadge({ drops: d, S: S, elementId: 'catalog.combo.' + d }); }))),
+       spm('Odtwórz', 'kiełek → pąk → kwiat → (3 kropelki) święto w miniaturze → znowu kiełek', (function () {
+         var host = h('div', { 'class': ctg.width >= 1024 ? 'bg-wide' : 'bg-phone', style: { height: '120px', display: 'flex', alignItems: 'flex-end', paddingLeft: '40px' } });
+         var cur = null, show = function (d, anim) { var old = host.firstChild, os = old ? old.getAttribute('data-stage') : null; cur = BG.comboBadge({ drops: d, S: S, elementId: 'catalog.combo.play' }); host.replaceChildren(cur); if (anim && os !== cur.getAttribute('data-stage')) BG.fx.grow(cur, BG.fx.reduced()); };
+         show(0, false);
+         return h('div', {}, host, replayBtn(function () {
+           show(0, false);
+           setTimeout(function () { show(1, true); }, 600); setTimeout(function () { show(2, true); }, 1300);
+           setTimeout(function () { show(3, false); var t = []; var rs = BG.fwPill(cur, BG.fx.reduced() ? 'reduced' : 'anim', t, 3000); setTimeout(function () { rs(); show(0, true); }, 3000); }, 2000);
+         }, 'Odtwórz Podlewanie'));
+       })())]));
+
+    /* r7.3: component.move-card (Q339–Q343, Q347, Q348, Q352, Q353) */
+    var wideCat = ctg.width >= 1024;
+    function cardSpm(id, o) {
+      var c = BG.moveCard({ S: S, loc: loc, step: o.step || 'points', praise: o.praise || null, points: o.points, gain: o.gain, count: o.count, score: o.score, level: o.level || null,
+        ids: { card: id, praise: id + '.praise', points: id + '.points', drops: id + '.drops', full: id + '.full', level: id + '.level', record: id + '.record' } });
+      c.style.position = 'relative';
+      if (o.cls) c.classList.add(o.cls);
+      return h('div', { 'class': wideCat ? 'bg-wide' : 'bg-phone', style: { display: 'flex', justifyContent: 'center', width: '100%', maxWidth: (wideCat ? 380 : 361) + 'px' } }, c);
+    }
+    var P = function (place, k, full, mono, empty) { var lines = BGRules.X * Math.pow(3, k - 1); /* r7.4: położenie bez linii 0 punktów (place pomijane) */ return { place: 0, cleared: k, lines: lines, full: full || 0, mono: mono || 0, empty: empty || 0, total: lines + (full || 0) + (mono || 0) + (empty || 0) }; };
+    root.append(section('component.move-card', 'Karta komunikatu chwilowego (r7.3)',
+      'Jedyny komponent komunikatów chwilowych (Q366, korekta Q366): jedno miejsce nad planszą (mac-wide: gniazdo w kolumnie), wspólna ramka i typografia, po lewej ilustracja, po prawej trzy wiersze — nagłówek, duża liczba, podpis drobnym drukiem; pusty wiersz się nie pokazuje. Osiem kart (<code>data-art</code> 1–8) ma własną ilustrację, kolor, wejście i efekt, dźwięk (<code>data-sound</code>) i czas (<code>data-duration-ms</code>) — okazy w sekcji <a href="#komunikaty">Komunikaty chwilowe</a>. Komunikaty ruchu idą po kolei, jedna karta naraz (Q356, Q360), najwyżej 4 na ruch: (1) jedna karta punktów — 1 punkty, 2 pochwała, 3 Kolorowa rabata albo 4 Pusta grządka (pierwszeństwo R-2.9); (2) 5 „' + BG.dropsLabel(S, 1) + '” / „' + BG.dropsLabel(S, 2) + '” albo 6 „' + S.full_watering + '”; (3) 7 „' + S.new_record + '”; (4) 8 „' + S.card_level_head + '” — zawsze na końcu. Gra się nie zatrzymuje (wyjątek: pauza trójki przy Pustej grządce, Q241); komunikaty następnego ruchu dołączają na koniec kolejki. Poza kartą nie ma efektów komunikatów: usunięte osobny napis i warstwy święta pełnego podlania, napis „Pusta grządka! +N” i płatki na planszy i przez cały ekran; zostaje rozkwit kwiatka wskaźnika w czasie karty 6.',
+      [['Wiersze', '<ul><li>ilustracja (<code>.mcx-art</code>, dekoracja <code>aria-hidden</code>): kwadrat 76 px (mac-wide 100 px) po lewej, zaokrąglenie 16 px, tło w kolorze karty</li><li>nagłówek (<code>.bg-mcard-head</code>): 22 px / 900 (mac-wide 26 px) w kolorze karty, do lewej, zawija się w wyrównane wiersze; publiczne ID zależnie od treści: <code>element.game.praise</code> (pochwała, Kolorowa rabata, Pusta grządka; <code>component.praise</code>, <code>data-variant</code>), <code>element.game.drops-gain</code>, <code>element.game.full-watering</code>, <code>element.game.new-record</code>, <code>element.game.level-up</code></li><li>duża liczba (<code>.bg-mcard-num</code>): 32 px / 900 <code>var(--green-d)</code> (mac-wide 42 px); przy punktach <code>element.game.move-points</code> (<code>component.move-points</code>) — przyrost wyniku bez premii „Pełne podlanie” (ta ma własną kartę „+500”, Q366)</li><li>podpis (<code>.bg-mcard-sub</code>): 13 px / 700 <code>#5A4630</code> (mac-wide 15 px) — co gracz zrobił, bez rachunku pól (Q368)</li></ul>'],
+       ['Karty (korekta Q366)', '<div class="cat-table-wrap"><table class="cat-table"><tr><th>nr</th><th>treść</th><th>ilustracja · kolor</th><th>wejście i efekt (is-play)</th><th>dźwięk (R-6.1)</th><th>czas w przykładzie</th></tr>'
+         + [['1', 'punkty', 'pięć kafli kwiatów na pasie ziemi · zieleń', 'kafle podskakują po kolei, świetlny błysk wzdłuż pasa', 'line (bez czyszczenia: place)', '2,0 s'],
+            ['2', 'pochwała', 'złota rozeta ze wstążkami na promieniach, gwiazdki według szczebla (1–3; Rajski ogród także płatki) · złoto, obwódka rośnie ze szczeblem', 'rozeta wskakuje z obrotem, promienie się obracają, gwiazdki po kolei', 'praise-great / -wonderful / -amazing / -paradise', '2,4 s'],
+            ['3', 'Kolorowa rabata', 'łuk pięciu kwiatów wiśni w różowej poświacie · malina', 'kwiaty wyrastają po kolei, złota smuga, iskry', 'flower-bed', '3,3 s'],
+            ['4', 'Pusta grządka', 'mini-plansza w ramie, płatki na polach; girlanda na ramce karty, płatki opadają przez kartę · złoto, mocna poświata', 'płatki rozkwitają falą od środka, płatki spadają, girlanda rozkwita', 'empty-garden', '3,4 s'],
+            ['5', 'kropelki', 'konewka nad pąkiem w doniczce, licznik kropelek po ruchu (z 3) · błękit', 'konewka się przechyla, dwie krople lecą, nowa kropla w liczniku wskakuje', 'watering-drop', '2,8 s'],
+            ['6', 'Pełne podlanie', 'złoty kwiat na złotych promieniach, rozbłysk płatków, girlanda na ramce · złoto', 'pąk → kwiat → złoty kwiat, rozbłysk płatków, girlanda', 'watering-grow', '3,0 s'],
+            ['7', 'nowy rekord', 'złoty puchar z gwiazdą w wieńcu laurowym, konfetti z płatków · złoto i brąz', 'puchar wskakuje, błysk przez puchar, konfetti opada', 'new-record', '2,0 s'],
+            ['8', 'nowy poziom', 'okno w łuku z miniaturą tła nowego poziomu · zieleń', 'ogród poprzedniego poziomu przechodzi w nowy (odsłanianie od dołu), iskry', 'level-up', '3,0 s']].map(function (r) { return '<tr><td>' + r.join('</td><td>') + '</td></tr>'; }).join('') + '</table></div>'],
+       ['Oprawa', 'Wspólna: kremowa karta, obrys 2 px (Pusta grządka i Pełne podlanie 2,5 px złoty), cień, zaokrąglenie 20 px (mac-wide 24 px), ilustracja po lewej, tekst do lewej. Kolor karty: tło pod ilustracją, obrys i poświata (tabela wyżej). Telefony: padding 10 / 16 px, min. wysokość 104 px, szerokość treści do 361 px; mac-wide: 12 / 20 px, min. 128 px, do 380 px.'],
+       ['Kiedy', '<ul><li>punkty — tylko ruch z czyszczeniem (r7.4, Q394–Q402: położenie bez linii daje 0 punktów, więc ruch bez linii nie ma karty punktów, awansu ani rekordu)</li><li>kropelki — ruch czyści 2+ linie (L − 1 kropelek); przy 3 zebranych kropelkach „' + S.full_watering + '” / „+' + BG.num(6 * BGRules.X, loc) + '” / „' + S.card_full_sub + '” zamiast kart kropelek, a kwiatek wskaźnika w tym czasie rozkwita</li><li>„' + S.new_record + '” raz na grę, w ruchu przekroczenia rekordu trybu sprzed gry; przy rekordzie 0 — bez (Q352); w wyzwaniu dnia tylko, gdy podejście liczy się do rekordu dnia (R-3.6)</li><li>„' + S.card_level_head + '” — tylko gra klasyczna; razem z kartą przenika tło i zmienia się etykieta poziomu</li></ul>'],
+       ['Zachowanie', 'Czas karty (korekta Q366): tyle, ile trzeba na przeczytanie — max(2000, 1200 + 40 ms × liczba znaków treści), zaokrąglony do 100 ms; karty 4, 6 i 8 co najmniej 3000 ms (w przykładach 2,0–3,4 s; <code>data-duration-ms</code>). Wejście 250 ms (10 px w górę, skala 0,94 → 1; nagłówek wchodzi 350 ms od 100 ms), efekt ilustracji do ok. 1,6 s, postój w klatce szczytowej, zanik w ostatnich 300 ms, potem następna karta. Kropelki w pigułce zmieniają się z początkiem karty kropelek; w czasie karty 6 kwiatek wskaźnika rozkwita (tyle co karta). Pusta grządka: nowa trójka dopiero po 1900 ms (Q241, wyjątek od Q136; także przy reduced-motion); stuknięcie albo klik w ekran gry po 600 ms (<code>interaction.game.empty-garden-skip</code>) zdejmuje kartę 4, trójka wjeżdża od razu, rusza następna karta. Na telefonach nieprzezroczysta nad nagłówkiem i wynikiem, a tabliczka wyniku, na którą karta zachodzi, na czas karty znika (poprawka po zrzutach r7.3); półprzezroczysta (82%) tylko część nad planszą; gdy przeciągany albo niesiony klocek jest nad kartą, karta przygasa do 18% (Q348). reduced-motion: bez wejścia i efektu ilustracji (klatka szczytowa), wejście i zanik tylko przezroczystością po 150 ms, ten sam czas.'],
+       ['Stany interakcji', 'Brak; <code>pointer-events: none</code> — dotyk i klik przechodzą do tego, co pod kartą (przyciski nagłówka, klocek).'],
+       ['Interakcje', table(['Element', 'action', 'expected_effect'], [
+         ['ekran gry (<code>interaction.game.empty-garden-skip</code>, tylko w pauzie Pustej grządki: od ruchu do 1900 ms)', 'tap / klik w ekran gry po 600 ms', 'kończy pauzę: karta 4 „' + S.card_empty_head + '” znika, nowa trójka wjeżdża od razu, rusza następna karta kolejki; stuknięcie przed 600 ms nic nie robi (Q241, Q254)']])],
+       ['Rola i nazwa dostępna', '<code>role="status"</code>, <code>aria-live="polite"</code> na karcie; czytnik czyta trzy wiersze po kolei, np. „' + S.praise_3 + ' +720 ' + BG.lineLabel(S, 3) + '”, potem „' + BG.dropsLabel(S, 2) + ' ' + S.card_drops_hint + '”.'],
+       ['Responsywność', 'mac-wide: stałe gniazdo 216 px w kolumnie trójki (na niższym oknie szerokim mniej, najmniej 150 px), 24 px pod pigułką Podlewania; karta do 380 px, wyśrodkowana, przy górnej krawędzi gniazda; planszy nie zasłania. Telefony (Q348): warstwa nad ekranem, karta do szerokości treści, wyśrodkowana nad planszą; dolna krawędź 6 px nad paskiem Podlewania, więc zachodzi na wynik, wiersz poziomu i nagłówek; gdy jest wyższa niż miejsce od góry nagłówka do paska, stoi od góry nagłówka i schodzi na pasek, a dopiero potem na górę planszy (tam półprzezroczysta); plansza nie maleje. Karta ma 104–117 px wysokości (mac-wide 128–171 px); na niskich telefonach może zachodzić na górę planszy (wtedy półprzezroczysta). <code>phone-merged</code> i <code>landscape</code>: ta sama reguła tymczasowo (BLG-20).']],
+      [spm('drabina', '2, 4, 5 linii naraz (3 linie: sekcja Komunikaty chwilowe)', h('div', { style: { display: 'flex', gap: '12px', flexWrap: 'wrap', justifyContent: 'center' } },
+         cardSpm('catalog.card.great', { praise: 'great', points: P(2, 2) }), cardSpm('catalog.card.amazing', { praise: 'amazing', points: P(4, 4) }), cardSpm('catalog.card.paradise', { praise: 'paradise', points: P(9, 5) }))),
+       spm('+1 kropelka', '', cardSpm('catalog.card.drops1', { step: 'drops', gain: 1 })),
+       spm('na planszy / przygaszona', 'półprzezroczysta na planszy; nad klockiem 18%', h('div', { style: { display: 'flex', gap: '12px', flexWrap: 'wrap', justifyContent: 'center' } },
+         cardSpm('catalog.card.over', { praise: 'great', points: P(2, 2), cls: 'is-over-board' }), cardSpm('catalog.card.dim', { praise: 'great', points: P(2, 2), cls: 'is-dimmed' }))),
+       spm('Odtwórz', 'kolejka ruchu 3 linie z awansem: karta 2 → karta 5 → karta 8 (każda w swoim czasie)', (function () {
+         var box = h('div', { 'class': wideCat ? 'bg-wide' : 'bg-phone', style: { position: 'relative', width: '100%', minHeight: '150px', display: 'flex', justifyContent: 'center' } });
+         var steps = [{ step: 'points', praise: 'wonderful', points: P(3, 3) }, { step: 'drops', gain: 2 }, { step: 'level', level: lvObj(4, S) }];
+         var run = function (i) { if (i >= steps.length) return; var s = steps[i], id = 'catalog.card.play' + i;
+           var c = BG.moveCard({ S: S, loc: loc, step: s.step, praise: s.praise, points: s.points, gain: s.gain, level: s.level, ids: { card: id, praise: id + '.praise', points: id + '.points', drops: id + '.drops', full: id + '.full', level: id + '.level', record: id + '.record' } });
+           c.style.position = 'relative'; BG.fx.card(box, c, BG.fx.reduced(), null, function () { run(i + 1); }); };
+         return h('div', {}, box, replayBtn(function () { box.replaceChildren(); run(0); }, 'Odtwórz kolejkę'));
+       })())]));
+
+    /* r7.3 (Q366): component.move-points to duża liczba karty punktów (opis: component.move-card); poniżej opis wersji sprzed Q366
+       nie jest już renderowany. Sekcja component.full-watering usunięta (Q367). */
+    root.append(section('component.move-points', 'Punkty ruchu (duża liczba karty)',
+      'r7.3 (Q366, Q368): przyrost wyniku ruchu jako duża liczba karty komunikatu („+720”), bez rozbicia na pola i linie; podpis karty mówi tylko, co gracz zrobił („' + BG.lineLabel(S, 3) + '”, „' + BG.lineLabel(S, 1) + ' · ' + BG.fmt(S.card_flowerbed, { n: 500 }) + '”). Premia „Pełne podlanie” nie wchodzi do tej liczby — ma własną kartę „+500”, więc suma kart = przyrost wyniku. Usunięte: rozbicie „pola · linie · …” (Q341) i dopiski w pasku (r5–r7.2).',
+      [['Wygląd', 'Jak duża liczba każdej karty: 36 px / 900 <code>var(--green-d)</code>, mac-wide 46 px (<a href="#component.move-card">component.move-card</a>).'],
+       ['Stany interakcji', 'Brak.']],
+      [spm('karta punktów', '', cardSpm('catalog.points.one', { points: P(3, 1) }))]));
+    /* Rozkwit kwiatka wskaźnika w czasie karty „Pełne podlanie!” — okaz w sekcji component.combo-badge. */
+
+    /* component.mode-label */
+    root.append(section('component.mode-label', 'Nazwa trybu',
+      'Środek nagłówka ekranu gry tylko w wyzwaniu dnia: nazwa trybu i data ciągu (R-3.6: podejście należy do daty rozpoczęcia). Gra klasyczna jest trybem domyślnym i nie ma nazwy w nagłówku (Q107): <code>element.game.mode</code> nie istnieje w stanach gry klasycznej. r6: w grze klasycznej to samo miejsce zajmuje <a href="#component.level-label">component.level-label</a> (poziom i motyw).',
+      [['Warianty', '<ul><li><code>daily</code> — „' + S.mode_daily + '” i pod spodem data rozpoczęcia podejścia, na ozdobnej śliwkowej wstędze ze złotymi lamówkami (<code>assets/img/daily-ribbon.webp</code>, Q108); tekst kremowy <code>#FFF6E2</code>, data złota <code>#FFD978</code></li><li><s><code>classic</code></s> — usunięty w r3 (Q107)</li></ul>'],
+       ['Stany interakcji', 'Brak.'],
+       ['Rola i nazwa dostępna', 'Zwykły tekst.'],
+       ['Responsywność', 'Wyśrodkowana między przyciskiem wyjścia a rekordem; zawija się do 2 wierszy. Wstęga jest pseudo-elementem wystającym 5 px w górę, 16 px w dół i w bok 22 px (mac-wide) albo 11 px (telefony, żeby na mobile-compact nie zachodziła na tabliczkę rekordu); bez wpływu na układ.']],
+      [spm('daily', '', h('div', { style: { padding: '8px 24px' } }, BG.modeLabel({ variant: 'daily', S: S, elementId: 'catalog.mode.daily' })))]));
+
+    /* r6: component.level-label (Q147, Q151, Q152) */
+    root.append(section('component.level-label', 'Etykieta poziomu',
+      'Środek nagłówka gry klasycznej (to samo miejsce i ta sama budowa w dwóch wierszach co nazwa trybu wyzwania dnia): „' + BG.fmt(S.level, { n: 3 }) + '” i nazwa motywu tła poziomu. Poziom wynika z wyniku, nie jest osobno zapisywany (Q153): poziom = 1 + liczba osiągniętych progów 300, 800, 2000, 3500, 6000, 9000, dalej co 4000 (13&nbsp;000, 17&nbsp;000, …) — Q197. Wyzwanie dnia nie ma poziomów i tej etykiety.',
+      [['Warianty', 'Jeden. Treść: <code>level</code> (liczba) i <code>motif</code> (klucz z kręgu, <code>data-level</code>, <code>data-motif</code>).'],
+       ['Wygląd', 'Kremowa tabliczka jak wynik i rekord (<code>rgba(255,246,226,.92)</code>, wystaje 4 px w pionie i 12 px w bok); „Poziom n” 16 px / 800 <code>#2A1C10</code>, nazwa motywu 12,5 px / 700 <code>#5A4630</code> w jednym wierszu (nazwy motywów mają do 14 znaków, żeby zmieściły się na mobile-compact); interlinia 1,15. mac-wide: 18 / 14 px. Kontrast ≥ 6,9:1 na każdym tle.'],
+       ['Zmiana poziomu', 'Przy awansie etykieta od razu pokazuje nowy poziom i motyw z animacją <code>fx-pop</code> 250 ms (reduced-motion: przezroczystość 150 ms); równocześnie przenikanie tła (<a href="#foundation.motion">foundation.motion</a> 11) i wpis „' + BG.fmt(S.card_level, { n: 3, name: S.motifs['lily-pond'] }) + '” w karcie ruchu (r7.3, zamiast plakietki awansu).'],
+       ['Stany interakcji', 'Brak.'],
+       ['Rola i nazwa dostępna', 'Zwykły tekst czytany „' + BG.fmt(S.level, { n: 3 }) + ': ' + S.motifs['dawn-meadow'] + '” (dwukropek tylko dla czytnika). Awans ogłasza karta ruchu (<code>role="status"</code>); etykieta nie ogłasza drugi raz.'],
+       ['Responsywność', 'mac-wide: środek nagłówka, dwa wiersze jak w r6. r7 (Q232): telefony (także w poziomie) — wiersz 24 px pod nagłówkiem, jedna linia „' + BG.fmt(S.level, { n: 2504 }) + ' · ' + S.motifs['garden-dusk'] + '” (14 / 13 px) na tabliczce 20 px (≥ 2 px od tabliczki wyniku), wyśrodkowana; nie zawija się, a gdy brak miejsca, nazwa ogrodu skraca się wielokropkiem. Wstęga wyzwania dnia w tym samym wierszu: „' + S.mode_daily + ' · ' + S.daily_date + '”.']],
+      /* r8: nazwa ogrodu podróży zamiast motywu; najdłuższa nazwa — „Ostrokrzewowy dziedziniec” (poziom 51–55). */
+      [1, 7, 24, 53, 80].map(function (L) { var p = BG.journeyPos(W, L); return spm('poziom ' + L, BG.landName(S, p.land), h('div', { style: { padding: '8px 24px' } }, BG.levelLabel({ S: S, elementId: 'catalog.level.' + L, level: L, gardenName: BG.gardenName(S, p.garden), gardenId: p.garden.id, landId: p.land.id }).el)); })));
+
+    /* r7.3 (Q342): component.level-up-badge usunięty — awans jest wpisem karty ruchu (component.move-card). */
+
+
+    /* component.icon-button */
+    root.append(section('component.icon-button', 'Przycisk ikony — wyjście',
+      'Przycisk 44×44 px z ikoną domu w nagłówku ekranu gry. Ta sama oprawa ma dwa kontrakty zależnie od trybu (R-3.5).',
+      [['Warianty', '<code>exit</code> (ikona domu).'],
+       ['Interakcje', table(['Kontekst', 'action', 'expected_effect'], [
+         ['<code>screen.game</code>, tryb klasyczny (<code>element.game.exit</code>, <code>interaction.game.exit</code>)', 'tap / klik', 'navigate <code>screen.home</code> (<code>home.resume-available</code>) bez pytania; gra zachowana do „' + S.continue + '”'],
+         ['<code>screen.game</code>, wyzwanie dnia (<code>element.game.exit</code>, <code>interaction.game.exit</code>)', 'tap / klik', 'open <code>component.dialog</code> „' + S.confirm_title + '” (<code>game.daily-exit-confirm</code>); gra wstrzymana pod dialogiem']])],
+       ['Wygląd (r3)', 'Kremowy kafel z zielonym domkiem (<code>assets/img/icon-home.webp</code>); ikona SVG w DOM zostaje, niewidoczna, więc nazwa dostępna i rozmiar się nie zmieniają. Ikona : kafel ≥ 5:1.'],
+       ['Stany interakcji', 'default, hover (rozjaśnienie 6%), pressed (przesunięcie 1 px, przyciemnienie 5%), focus-visible (obrys 3 px <code>#1F5FBF</code>). Brak <code>disabled</code>/<code>busy</code>. Nie jest przełącznikiem.'],
+       ['Rola i nazwa dostępna', '<code>button</code>, nazwa „' + S.exit_label + '” (<code>aria-label</code> i <code>title</code>).'],
+       ['Responsywność', 'Telefony: 44×44 px, lewy róg nagłówka. mac-wide (Q112, Q113): 56×56 px z proporcjonalnie większą ikoną, lewa krawędź na lewej krawędzi planszy, środek na jednej linii ze środkiem tabliczki rekordu.']],
+      ['default', 'hover', 'pressed', 'focus'].map(function (d) { return spm(d, '', BG.iconButton({ elementId: 'catalog.icon-button.' + d, label: S.exit_label, icon: 'home', demo: d === 'default' ? null : d })); })));
+
+    /* component.menu-button */
+    var meta = { cont: BG.fmt(S.meta_saved, { n: BG.num(1240, loc) }), rec: BG.fmt(S.meta_record, { n: BG.num(C.records.classic, loc) }), daily: BG.fmt(S.meta_daily, { date: S.daily_date, n: BG.num(C.records.daily, loc) }) };
+    root.append(section('component.menu-button', 'Przycisk menu startowego',
+      'Duży przycisk ekranu startowego: etykieta trybu i wiersz informacji (rekord, data, zapisany wynik). Ekran startowy pokazuje rekord trybu klasycznego i rekord wyzwania bieżącej daty (R-3.1) w wierszach informacji tych przycisków.',
+      [['Warianty', '<ul><li><code>primary</code> — błyszcząca zielona pigułka (<code>assets/img/btn-primary.webp</code>), ciemnozielony tekst <code>#123F14</code> (5,7:1); pierwsza akcja ekranu: „' + S.continue + '”, gdy jest zapisana gra, w przeciwnym razie „' + S.new_game + '”</li><li><code>secondary</code> — kremowa pigułka z zieloną obwódką (<code>btn-secondary.webp</code>), tekst <code>#2A1C10</code> (12,3:1)</li></ul>'],
+       ['Konfiguracje', '<code>label</code>, <code>meta</code>, <code>icon</code> (resume | play | calendar).'],
+       ['Układ treści (r4, Q111, Q115)', 'Ikona przy lewej krawędzi; blok tekstu (etykieta 19 px i wiersz informacji 15 px, pełne krycie) wyśrodkowany w całym przycisku — jego prawy margines równa się szerokości ikony z odstępem (36 + 10 = 46 px), więc środek tekstu = środek przycisku (±1 px). Wiersze informacji: „' + meta.rec + '”, „' + BG.fmt(S.meta_daily, { n: BG.num(C.records.daily, loc) }) + '” (bez daty — dzisiejsza data jest znana, Q115) i „' + meta.cont + '”. Na mobile-compact wszystkie trzy mieszczą się w jednym wierszu i nie nachodzą na ikonę (najmniejszy odstęp 13,5 px, „' + S.continue + '”); dłuższy tekst zawija się w wyrównane wiersze (<code>text-wrap: balance</code>).'],
+       ['Interakcje', table(['Kontekst', 'action', 'expected_effect'], [
+         ['<code>screen.home</code>, „' + S.continue + '” — tylko przy zapisanej grze klasycznej', 'tap / klik', 'navigate <code>screen.game</code> z zapisaną grą (<code>game.classic-resumed</code>): plansza, trójka, wynik i seria (R-4.2)'],
+         ['<code>screen.home</code>, „' + S.new_game + '”', 'tap / klik', 'navigate <code>game.classic-start</code>; przy zapisanej grze usuwa zapis bez potwierdzenia, rekord bez zmian (R-4.4)'],
+         ['<code>screen.home</code>, „' + S.daily + '”', 'tap / klik', 'navigate <code>game.daily-start</code>: od pierwszej trójki ciągu bieżącej daty (R-3.2, R-3.3)']])],
+       ['Stany interakcji', 'default, hover, pressed (wciśnięcie 3 px), focus-visible (obrys 3 px). Brak <code>disabled</code>/<code>busy</code>; „' + S.continue + '” bez zapisu nie istnieje (nie jest wyłączony). Nie jest przełącznikiem.'],
+       ['Rola i nazwa dostępna', '<code>button</code>; nazwa = etykieta + wiersz informacji, np. „' + S.new_game + ' ' + meta.rec + '”.'],
+       ['Responsywność', 'Telefony: pełna szerokość treści, min. 68 px wysokości, odstęp 12 px, kolumna w dolnej połowie ekranu. mac-wide: kolumna 400 px wyśrodkowana. Wiersz informacji zawija się.']],
+      [spm('bez zapisu', 'home.first-run / home.with-records', h('div', { 'class': 'cat-stack' },
+         BG.menuButton({ elementId: 'catalog.menu.new-game', variant: 'primary', icon: 'play', label: S.new_game, meta: meta.rec }),
+         BG.menuButton({ elementId: 'catalog.menu.daily', variant: 'secondary', icon: 'calendar', label: S.daily, meta: meta.daily }))),
+       spm('z zapisem', 'home.resume-available', h('div', { 'class': 'cat-stack' },
+         BG.menuButton({ elementId: 'catalog.menu.continue', variant: 'primary', icon: 'resume', label: S.continue, meta: meta.cont }),
+         BG.menuButton({ elementId: 'catalog.menu.new-game-2', variant: 'secondary', icon: 'play', label: S.new_game, meta: meta.rec }),
+         BG.menuButton({ elementId: 'catalog.menu.daily-2', variant: 'secondary', icon: 'calendar', label: S.daily, meta: meta.daily }))),
+       spm('stany', 'hover · pressed · focus', h('div', { 'class': 'cat-stack' }, ['hover', 'pressed', 'focus'].map(function (d) { return BG.menuButton({ elementId: 'catalog.menu.' + d, variant: d === 'hover' ? 'secondary' : 'primary', icon: 'play', label: S.new_game, meta: meta.rec, demo: d }); })))]));
+
+    /* component.button */
+    root.append(section('component.button', 'Przycisk',
+      'Przycisk tekstowy w dialogu i panelu końca gry. Każde użycie ma własny kontrakt (tabela w <code>component.dialog</code> i <code>component.game-over-panel</code>).',
+      [['Warianty', '<ul><li><code>primary</code> — zalecana akcja: zielona pigułka, tekst <code>#123F14</code></li><li><code>secondary</code> — akcja alternatywna: kremowa pigułka z zieloną obwódką</li><li><code>danger</code> — akcja z utratą: kremowa pigułka z ceglaną obwódką (<code>btn-danger.webp</code>), tekst <code>#7A1E0E</code> (7,8:1)</li><li><code>light</code> — tylko w komunikacie <code>crash</code>: białe tło (bez zmian)</li></ul>'],
+       ['Stany interakcji', 'default, hover, pressed, focus-visible. Brak <code>disabled</code>/<code>busy</code>. Jednorazowe akcje, nie przełączniki.'],
+       ['Rola i nazwa dostępna', '<code>button</code>, nazwa = etykieta.'],
+       ['Responsywność', 'Min. 52 px wysokości. Telefony: pełna szerokość karty, jeden pod drugim; mac-wide: obok siebie, równa szerokość.']],
+      [spm('primary', '', BG.button({ elementId: 'catalog.button.primary', variant: 'primary', label: S.play_again })),
+       spm('secondary', '', BG.button({ elementId: 'catalog.button.secondary', variant: 'secondary', label: S.to_home })),
+       spm('danger', '', BG.button({ elementId: 'catalog.button.danger', variant: 'danger', label: S.confirm_end })),
+       spm('hover · pressed · focus', '', h('div', { 'class': 'cat-cellrow' }, ['hover', 'pressed', 'focus'].map(function (d) { return BG.button({ elementId: 'catalog.button.' + d, variant: 'primary', label: S.play_again, demo: d }); })))]));
+
+    /* component.wordmark */
+    root.append(section('component.wordmark', 'Nazwa gry',
+      'Znak (grządka 2×2 w kolorach kafli r3 z kiełkiem, <code>assets/bloomgrid-mark.svg</code>) i nazwa „Bloomgrid” na kremowej tabliczce na ekranie startowym, z hasłem; pod nim ilustracja skrzyni z kwiatami (<code>assets/img/home-hero.webp</code>, dekoracja).',
+      [['Warianty', '<code>with-tagline</code> (ekran startowy).'],
+       ['Stany interakcji', 'Brak.'],
+       ['Rola i nazwa dostępna', 'Nazwa jest nagłówkiem <code>h1</code> ekranu; znak ma pusty <code>alt</code> (dekoracja).'],
+       ['Responsywność', 'Telefony: nazwa 34 px, znak 44 px, w górnej części ekranu. mac-wide: nazwa 48 px, znak 60 px.']],
+      [spm('with-tagline', 'telefon', BG.wordmark({ elementId: 'catalog.wordmark.phone', S: S })),
+       spm('with-tagline', 'mac-wide', BG.wordmark({ elementId: 'catalog.wordmark.wide', S: S, style: { '--wm-fs': '48px', '--mark': '60px' } }))]));
+
+    /* component.dialog */
+    root.append(section('component.dialog', 'Dialog potwierdzenia — koniec podejścia',
+      'Pyta przed opuszczeniem wyzwania dnia: „' + S.confirm_title + ' ' + S.confirm_body + '” (R-3.5). Pojawia się nad ekranem gry na ciemnej zasłonie.',
+      [['Konfiguracje', '<code>title</code> „' + S.confirm_title + '”, <code>body</code> „' + S.confirm_body + '”, <code>actions</code> [„' + S.confirm_keep + '” primary, „' + S.confirm_end + '” danger].'],
+       ['Wygląd (r3)', 'Karta z obrazu. Dialog występuje tylko w wyzwaniu dnia, więc ma kartę wyzwania (Q108): drewniana rama ze złotą listwą i złotymi słońcami w narożnikach (<code>assets/img/daily-card.webp</code>, rama 22 px, z czego 6 px na zewnątrz karty); treść i przyciski bez zmian. Panel końca wyzwania (<code>component.game-over-panel</code> <code>daily</code>) ma tę samą kartę, panel gry klasycznej — zwykłą (<code>card.webp</code>). Ramy kart rozciągane (<code>stretch</code>, r4), bez złączy. Tekst karty wyśrodkowany w poziomie, także wielowierszowy (Q111).'],
+       ['Interakcje', table(['Element', 'action', 'expected_effect'], [
+         ['„' + S.confirm_keep + '” (<code>element.game.confirm.keep</code>, <code>interaction.game.confirm.keep</code>)', 'tap / klik / Escape', 'zamyka dialog; gra trwa bez zmian'],
+         ['„' + S.confirm_end + '” (<code>element.game.confirm.end</code>, <code>interaction.game.confirm.end</code>)', 'tap / klik', 'kończy podejście bez zapisu wyniku do rekordu; navigate <code>screen.home</code>'],
+         ['zasłona', 'tap / klik', 'brak efektu (chroni przed przypadkowym zamknięciem)']])],
+       ['Stany interakcji', 'Fokus startuje na „' + S.confirm_keep + '” i nie wychodzi poza dialog. Przyciski jak <code>component.button</code>.'],
+       ['Rola i nazwa dostępna', '<code>alertdialog</code>, <code>aria-modal="true"</code>, nazwa z tytułu, opis z treści.'],
+       ['Responsywność', 'Karta do 380 px (mac-wide do 460 px), wyśrodkowana; margines 16 px. Telefony: przyciski jeden pod drugim; mac-wide: obok siebie, etykiety w jednym wierszu.']],
+      [spm('telefon', '', h('div', { 'class': 'cat-cardbox', 'data-game-mode': 'daily' }, BG.dialog({ elementId: 'catalog.dialog.phone', prefix: 'catalog.dialog.phone.', S: S, scrim: false }))),
+       spm('mac-wide', 'przyciski w rzędzie', h('div', { 'class': 'cat-cardbox', 'data-game-mode': 'daily' }, BG.dialog({ elementId: 'catalog.dialog.wide', prefix: 'catalog.dialog.wide.', S: S, scrim: false, row: true })))]));
+
+    /* component.game-over-panel */
+    function over(id, o) { return h('div', { 'class': 'cat-cardbox', 'data-game-mode': o.mode === 'daily' ? 'daily' : null }, BG.gameOverPanel(Object.assign({ elementId: id, prefix: id + '.', S: S, loc: loc, scrim: false }, o))); }
+    root.append(section('component.game-over-panel', 'Panel końca gry',
+      'Szablon końca gry obu trybów (R-3.4): wynik, rekord trybu, „' + S.new_record + '” przy pobiciu rekordu, „' + S.play_again + '” i „' + S.to_home + '”; w wyzwaniu dnia informacja o ciągu. Panel leży nad planszą na zasłonie; końcowa plansza jest pod nią widoczna.',
+      [['Parametry szablonu', table(['parametr', 'wartości', 'skutek'], [
+         ['<code>mode</code>', 'classic | daily', 'tytuł: classic — „' + S.game_over + '” (r5: bez nazwy trybu, tryb domyślny, Q107); daily — „' + S.game_over + ' · ' + S.mode_daily + '”; etykieta rekordu „' + S.record + '” / „' + S.record_daily + '”'],
+         ['<code>score</code>', '0–9 999 999', 'duża liczba 54 px'],
+         ['<code>record</code>', 'liczba', 'rekord trybu po tej grze (przy nowym rekordzie równy wynikowi)'],
+         ['<code>newRecord</code>', 'true | false', 'visible: plakietka z gwiazdką „' + S.new_record + '” nad wynikiem; hidden: brak. Na żywo przy nowym rekordzie deszcz płatków na karcie, 1 s (animacja 8)'],
+         ['<code>recordBefore</code> (r5, Q130)', 'rekord trybu sprzed gry', 'wynik &lt; rekord: „' + BG.fmt(S.record_gap, { n: BG.num(14340, loc) }) + '” (<code>element.game.over.record-gap</code>, <code>data-variant="gap"</code>, grupowanie cyfr jak R-2.5); wynik = rekord: „' + S.record_tied + '” (<code>data-variant="tied"</code>); nowy rekord: bez tej linii (jest „' + S.new_record + '”); podejście innego dnia (<code>new-available</code>, R-3.6): bez tej linii'],
+         ['<code>level</code>, <code>motif</code> (r6, Q152)', 'tylko classic', '„' + BG.fmt(S.over_level, { n: 3, name: S.motifs.hedge }) + '” (<code>element.game.over.level</code>, 15 px / 700 <code>#5A4630</code>, 7,7:1) pod rekordem i różnicą do rekordu, nad przyciskami: osiągnięty poziom i jego motyw; wyzwanie dnia bez tej linii'],
+         ['<code>drops</code> (r7.3, Q364, Q365)', '0–2, tylko classic', 'gdy &gt; 0: „' + BG.fmt(S.over_drops, { d: 2 }) + '” z trzema kroplami (pełne = zebrane), <code>element.game.over.drops</code>, 14 px / 700 <code>#145C9E</code>, pod poziomem; kropelki gry klasycznej przechodzą do następnej gry; wyzwanie dnia ma własny kwiatek od zera w każdym podejściu — bez wiersza'],
+         ['powód końca (r5, Q130)', 'stały', '„' + S.over_reason + '” (<code>element.game.over.reason</code>, z ikoną przekreślonego koła) pod tytułem, we wszystkich wariantach, także po podejściu innego dnia; opis dostępny panelu (<code>aria-describedby</code>)'],
+         ['<code>dailyInfo</code>', 'until-midnight | new-available (tylko daily)', '„' + S.daily_until_midnight + '” albo, gdy data zmieniła się od rozpoczęcia podejścia, „' + S.daily_new_available + '”. Przy <code>new-available</code> panel nie pokazuje wiersza rekordu ani „' + S.new_record + '” — podejście zakończone innego dnia nie zmienia rekordu (R-3.6, Q44)']])],
+       ['Interakcje', table(['Element', 'action', 'expected_effect'], [
+         ['„' + S.play_again + '” (<code>element.game.over.play-again</code>, <code>interaction.game.over.play-again</code>), classic', 'tap / klik', 'navigate <code>game.classic-start</code> (nowa gra klasyczna; r7.3, Q364: kwiatek zachowuje kropelki — przy kropelkach <code>game.classic-start-drops</code>)'],
+         ['jw., daily', 'tap / klik', 'navigate <code>game.daily-start</code>: nowe podejście od pierwszej trójki ciągu bieżącej daty'],
+         ['„' + S.to_home + '” (<code>element.game.over.to-home</code>, <code>interaction.game.over.to-home</code>)', 'tap / klik', 'navigate <code>screen.home</code> (z aktualnymi rekordami)']])],
+       ['Stany interakcji', 'Fokus startuje na „' + S.play_again + '”. Escape i zasłona: brak efektu (gra się skończyła, trzeba wybrać akcję).'],
+       ['Rola i nazwa dostępna', '<code>dialog</code>, <code>aria-modal="true"</code>, nazwa z tytułu.'],
+       ['Nagłówek ekranu pod panelem', 'Rekord w nagłówku zgadza się z panelem: przy <code>newRecord=true</code> pokazuje nowy rekord; przy <code>new-available</code> rekordu w nagłówku nie ma (tytuł trybu z datą zostaje).'],
+       ['Responsywność', 'Karta do 380 px (mac-wide do 460 px); telefony: przyciski w kolumnie, mac-wide: w rzędzie, etykiety w jednym wierszu. Informacja dnia zawija się.']],
+      [spm('classic', 'różnica do rekordu; r6: poziom', over('catalog.over.classic', { mode: 'classic', score: 4080, record: C.records.classic, recordBefore: C.records.classic, level: BG.levelOf(4080), gardenName: BG.gardenName(S, BG.journeyPos(W, BG.levelOf(4080)).garden), landTitle: BG.landTitle(S, BG.journeyPos(W, BG.levelOf(4080)).land) })),
+       spm('classic', 'rekord wyrównany', over('catalog.over.classic-tied', { mode: 'classic', score: C.records.classic, record: C.records.classic, recordBefore: C.records.classic, level: BG.levelOf(C.records.classic), gardenName: BG.gardenName(S, BG.journeyPos(W, BG.levelOf(C.records.classic)).garden), landTitle: BG.landTitle(S, BG.journeyPos(W, BG.levelOf(C.records.classic)).land) })),
+       spm('classic', 'newRecord=true · odtwórz deszcz płatków', (function () {
+         var box = over('catalog.over.classic-record', { mode: 'classic', score: 22000, record: 22000, newRecord: true, recordBefore: C.records.classic, level: BG.levelOf(22000), gardenName: BG.gardenName(S, BG.journeyPos(W, BG.levelOf(22000)).garden), landTitle: BG.landTitle(S, BG.journeyPos(W, BG.levelOf(22000)).land) });
+         return h('div', {}, box, replayBtn(function () { BG.fx.rain(box.querySelector('.bg-card'), BG.fx.reduced()); }));
+       })()),
+       spm('daily', 'until-midnight', over('catalog.over.daily', { mode: 'daily', score: 2140, record: C.records.daily, recordBefore: C.records.daily, dailyInfo: 'until-midnight' })),
+       spm('daily', 'new-available: bez rekordu, bez różnicy i bez „' + S.new_record + '”; powód zostaje', over('catalog.over.daily-new', { mode: 'daily', score: 3310, recordBefore: C.records.daily, dailyInfo: 'new-available' }))]));
+
+    /* component.alert */
+    root.append(section('component.alert', 'Komunikat błędu',
+      'Jedna oprawa dla trzech komunikatów o błędach. Każdy wariant ma własny kontrakt: błąd zapisu gry (R-4.5), nieczytelny zapis przy starcie (R-4.6) i nieoczekiwany błąd programu (R-5.3). Ikona ostrzeżenia i tekst, nie tylko kolor.',
+      [['Wariant jednowierszowy (r6, Q201)', 'Gdy komunikat błędu zapisu (76 px z odstępem) nie mieści się w kolumnie (niskie okno: <code>iphone-se</code>, 375×548, telefon w poziomie), leży na wierszu wyniku: ikona, krótki tekst „' + S.save_error_short + '” (pełny tekst dla czytnika), „' + S.retry + '”, wysokość 56 px w wierszu 58 px. Może zasłonić wynik, serię i punkty; nigdy przycisków nagłówka, planszy ani trójki.'],
+       ['Warianty', '<ul><li><code>save-error</code> — „' + S.save_error + '” z przyciskiem „' + S.retry + '” (<code>component.button</code> secondary); jasnopomarańczowe tło. Ekran gry, między planszą a trójką (telefony) albo pod trójką (mac-wide). Gra działa dalej, bez zasłony</li><li><code>read-error</code> — „' + S.read_error + '”, bez przycisku; ekran startowy, nad przyciskami menu</li><li><code>crash</code> — „' + S.crash + '” z przyciskiem „' + S.restart + '” (wariant <code>light</code>); ciemnoczerwony pasek u góry ekranu na zasłonie, która blokuje resztę ekranu</li></ul>'],
+       ['Interakcje', table(['Kontekst', 'action', 'expected_effect'], [
+         ['<code>save-error</code>: „' + S.retry + '” (<code>element.game.save-error.retry</code>, <code>interaction.game.save-retry</code>)', 'tap / klik', 'ponawia zapis: po udanym zapisie komunikat znika, po nieudanym zostaje; gra trwa bez zmian. Gra sama nie ponawia zapisu (R-4.5)'],
+         ['<code>read-error</code> (<code>element.home.read-error</code>)', '—', 'brak akcji; komunikat widoczny na ekranie startowym do pierwszego przejścia do gry. „' + S.continue + '” nie ma, bo zapisana gra przepadła; rekordy czytelne zostają (R-4.6)'],
+         ['<code>crash</code>: „' + S.restart + '” (<code>element.app.crash.restart</code>, <code>interaction.app.crash-restart</code>)', 'tap / klik', 'przeładowuje grę z ostatnim zapisem: ekran startowy (z „' + S.continue + '”, gdy zapis gry klasycznej istnieje) (R-5.3)'],
+         ['<code>crash</code>: zasłona', 'tap / klik', 'brak efektu']])],
+       ['Stany interakcji', 'Przyciski jak <code>component.button</code> (default, hover, pressed, focus-visible). Brak <code>disabled</code>; <code>busy</code> nie występuje (zapis lokalny jest natychmiastowy).'],
+       ['Rola i nazwa dostępna', '<code>role="alert"</code> (czytnik ogłasza tekst od razu); przyciski <code>button</code> z nazwą = etykieta.'],
+       ['Układ tekstu (r5, Q162)', 'Bez przycisku (<code>read-error</code>): ikona przy lewej krawędzi, tekst wyśrodkowany w całym komunikacie (prawy margines tekstu = ikona 20 + odstęp 10 px), jak przyciski menu (Q111). Z przyciskiem po prawej (<code>save-error</code>, <code>crash</code>): tekst wyśrodkowany w miejscu między ikoną a przyciskiem, jak w r4.'],
+       ['Responsywność', 'Telefony: pełna szerokość treści, tekst zawija się obok przycisku. mac-wide: <code>save-error</code> 380 px w prawej kolumnie, <code>crash</code> 560 px wyśrodkowany u góry, <code>read-error</code> 400 px w kolumnie menu.']],
+      [spm('save-error', '', h('div', { style: { width: '100%', maxWidth: '361px' } }, BG.alert({ variant: 'save-error', S: S, elementId: 'catalog.alert.save' }))),
+       spm('read-error', '', h('div', { style: { width: '100%', maxWidth: '361px' } }, BG.alert({ variant: 'read-error', S: S, elementId: 'catalog.alert.read' }))),
+       spm('crash', '', h('div', { style: { width: '100%', maxWidth: '361px' } }, BG.alert({ variant: 'crash', S: S, elementId: 'catalog.alert.crash' })))]));
+
+    /* r5: component.sound-toggle (Q143) */
+    root.append(section('component.sound-toggle', 'Przełączniki: Muzyka i Efekty',
+      'r7: gracz osobno włącza i wyłącza muzykę i efekty dźwiękowe. Dwa trwałe przełączniki obok siebie — „' + S.music + '” i „' + S.sound + '” — na ekranie startowym i w nagłówku gry. Oba domyślnie włączone, wybór zapamiętany w ustawieniach urządzenia (nie w zapisie gry). Prototyp dźwięku nie odtwarza.',
+      [['Warianty', '<ul><li><code>music</code> (<code>data-kind</code>) — nuta ósemkowa; wyciszona: ta sama nuta przekreślona ukośną kreską</li><li><code>effects</code> — głośnik z falami; wyciszony: głośnik z krzyżykiem</li></ul>Stany każdego: <code>on</code> (<code>aria-pressed="true"</code>, domyślnie) i <code>muted</code> (<code>aria-pressed="false"</code>). Okrągły kremowy przycisk z zieloną obwódką (<code>btn-secondary.webp</code>), ikona <code>#123F14</code> (włączony) albo <code>#5A4630</code> (wyciszony) — rozróżnienie kształtem ikony, nie kolorem. Stany: <code>home.music-muted</code>, <code>home.all-muted</code>, <code>game.music-muted</code>.'],
+       ['Interakcje', table(['Kontekst', 'action', 'expected_effect'], [
+         ['<code>screen.home</code>: „' + S.music + '” (<code>element.home.music</code>, <code>interaction.home.music-toggle</code>)', 'tap / klik', 'przełącza muzykę: <code>aria-pressed</code> true ↔ false, nuta ↔ przekreślona nuta; efekty bez zmian; ustawienie zostaje po przeładowaniu'],
+         ['<code>screen.home</code>: „' + S.sound + '” (<code>element.home.sound</code>, <code>interaction.home.sound-toggle</code>)', 'tap / klik', 'przełącza efekty dźwiękowe: głośnik ↔ przekreślony głośnik; muzyka bez zmian'],
+         ['<code>screen.game</code>: <code>element.game.music</code> (<code>interaction.game.music-toggle</code>), <code>element.game.sound</code> (<code>interaction.game.sound-toggle</code>)', 'tap / klik', 'jw.; gra trwa bez zmian']])],
+       ['Stany interakcji', 'default, hover, pressed, focus-visible (obrys 3 px <code>#1F5FBF</code>). Brak <code>disabled</code>/<code>busy</code>. Trwały przełącznik (<code>aria-pressed</code>).'],
+       ['Rola i nazwa dostępna', '<code>button</code> z <code>aria-pressed</code>, nazwy „' + S.music + '” i „' + S.sound + '” (<code>aria-label</code> i <code>title</code>).'],
+       ['Responsywność', 'Para: najpierw „' + S.music + '”, potem „' + S.sound + '”, odstęp jak w lewej grupie nagłówka (telefony 4 px, 44 px; mac-wide 12 px, 56 px). Ekran startowy: prawy górny róg; na telefonach w pionie para stoi w osobnym rzędzie nad znakiem (znak 56 px niżej). Nagłówek gry: dom, „' + S.music + '”, „' + S.sound + '” po lewej, rekord po prawej; na telefonach etykieta poziomu albo wstęga wyzwania schodzi do wiersza 24 px pod nagłówkiem (Q232), na mac-wide zostaje w środku nagłówka.']],
+      [].concat(['on', 'muted', 'hover', 'focus'].map(function (d) { return spm('music · ' + d, '', BG.soundToggle({ kind: 'music', elementId: 'catalog.music.' + d, S: S, on: d !== 'muted', demo: d === 'hover' || d === 'focus' ? d : null })); }),
+        ['on', 'muted'].map(function (d) { return spm('effects · ' + d, '', BG.soundToggle({ kind: 'effects', elementId: 'catalog.sound.' + d, S: S, on: d !== 'muted' })); }))));
+
+    /* r5: component.no-moves-step (Q128–Q131) i oznaczenie klocków (Q129) */
+    var nmBoard = BGRules.parseBoard(['pdsl.bsd', 'lb.dpsl.', 'sdplb.bp', '.bsdlpds', 'dlb.sp.l', 'sp.dlbsd', 'ldsbp.pl', 'd.spl.sd']);
+    function noMovesDemo(lang2) {
+      var g = geoCell(narrow ? 22 : 26), b = BG.board({ geo: g, S: S, elementId: 'catalog.nomoves.board', elementPrefix: 'catalog.nomoves.board.' });
+      b.render(nmBoard, {});
+      var tg = { pc: 12, pg: 2, slotH: 5 * 12 + 4 * 2 + 18, slotPx: Math.floor((g.boardW - 24) / 3), slotGap: 12 };
+      var tr = BG.tray({ geo: tg, S: S, elementId: 'catalog.nomoves.tray' });
+      tr.el.style.width = g.boardW + 'px';
+      tr.render([{ shape: 'square3', color: 'berry' }, { shape: 'line5-h', color: 'sun' }, { shape: 'rect-3x2', color: 'drop' }], function (p, i) { return BG.piece({ piece: p, cell: 12, gap: 2, S: S, elementId: 'catalog.nomoves.piece-' + (i + 1), variant: 'static' }); });
+      var msg = h('div', { 'class': 'cat-nomoves-msg bg-nomoves-msg', style: { position: 'relative', transform: 'none' } }, S.no_moves);
+      var box = h('div', { 'class': 'cat-stack', style: { alignItems: 'center', gap: '18px' } }, b.el, msg, tr.el);
+      function mark(on) {
+        b.el.classList.toggle('is-ended', on); msg.style.visibility = on ? 'visible' : 'hidden';
+        tr.pieces.forEach(function (pe, i) {
+          pe.setAttribute('data-variant', on ? 'no-fit' : 'static');
+          if (on) { tr.slots[i].setAttribute('data-no-fit', 'true'); if (!tr.slots[i].querySelector('.bg-nofit-mark')) tr.slots[i].append(h('span', { 'class': 'bg-nofit-mark', 'aria-hidden': 'true' }, BG.icon('no-fit', 16))); }
+          else { tr.slots[i].removeAttribute('data-no-fit'); var m = tr.slots[i].querySelector('.bg-nofit-mark'); if (m) m.remove(); }
+        });
+      }
+      mark(true);
+      var play = function () {
+        mark(false);
+        setTimeout(function () { box.classList.add('bg-anim'); mark(true); if (BG.fx.reduced()) BG.fx.fade(msg); else BG.fx.play(msg, 'fx-rise', 300); }, 400);
+      };
+      return h('div', {}, box, replayBtn(play, 'Odtwórz krok końca'));
+    }
+    root.append(section('component.no-moves-step', 'Krok końca gry — brak ruchów',
+      'Po ruchu kończącym grę (R-1.7) przez 1,5 s widać planszę i trójkę (także nowo wylosowaną) bez panelu: plansza łagodnie przygasa, klocki trójki są oznaczone jako niemieszczące się, a nad trójką stoi komunikat „' + S.no_moves + '”. Potem panel końca gry (Q128–Q134). Oznaczenie klocków występuje tylko w chwili końca gry, nigdy w trakcie (wyjątek od Q26).',
+      [['Elementy', '<ul><li><code>element.game.no-moves</code> — warstwa na cały ekran gry (przewija się z ekranem), przezroczysta, przyjmuje stuknięcie/klik</li><li><code>element.game.no-moves.message</code> — komunikat na kremowej tabliczce z ceglaną obwódką, 17 px, wyśrodkowany nad trójką (12 px nad jej górną krawędzią), zawija się w wyśrodkowane wiersze; <code>role="status"</code>, <code>aria-live="assertive"</code></li><li>klocki trójki: <code>component.piece</code> wariant <code>no-fit</code> (wyszarzone, przygaszone), slot z ukośnym kreskowaniem i znakiem przekreślonego koła w prawym górnym rogu; nazwa dostępna klocka z dopiskiem „ — ' + S.no_fit_sr + '”</li><li>plansza: przygaszenie pól i ziemi (brightness 0,62, saturate 0,75), rama bez zmian</li></ul>'],
+       ['Interakcje', table(['Element', 'action', 'expected_effect'], [
+         ['<code>element.game.no-moves</code> (<code>interaction.game.no-moves-skip</code>)', 'tap / klik / Escape', 'pokazuje panel końca od razu, bez czekania 1,5 s; to kliknięcie nie uruchamia przycisku panelu (panel przez 300 ms nie przyjmuje kliknięć)']])],
+       ['Czas', '1,5 s, także przy reduced-motion (wtedy bez ruchu: komunikat i panel tylko z przezroczystością ≤ 150 ms). Wyzwanie dnia działa tak samo.'],
+       ['Stany', '<code>game.no-moves-classic</code>, <code>game.no-moves-classic.en</code>, <code>game.no-moves-daily</code> (capture: stały krok; user_preview: po 1,5 s albo po stuknięciu panel końca). W stanach <code>game.over-*</code> pod panelem plansza zostaje przygaszona, a klocki oznaczone.'],
+       ['Responsywność', 'Telefony: komunikat między planszą a trójką; gdy miejsca brak (mobile-compact w 2 wierszach, phone-landscape), tabliczka nachodzi na dolną ramę przygaszonej planszy, nigdy na trójkę. mac-wide: komunikat w kolumnie trójki, w miejscu paska serii i punktów (w kroku pasek jest ukryty).']],
+      [spm('krok końca', 'plansza, komunikat, trójka', noMovesDemo())]));
+
+    /* r5: animacje (Q135–Q139) */
+    function miniBoard(id, rows) {
+      var g = geoCell(narrow ? 22 : 26), b = BG.board({ geo: g, S: S, elementId: id, elementPrefix: id + '.' });
+      b._rows = rows; b.render(BGRules.parseBoard(rows), {});
+      return b;
+    }
+    function moveDemo(id, rows, slotPiece, r, c, label) {
+      var b = miniBoard(id, rows), st0 = { board: BGRules.parseBoard(rows), tray: [slotPiece, null, null], score: 4210, drops: 0 };
+      var sc = BG.scoreDisplay({ variant: 'score', label: S.score, value: 4210, loc: loc, elementId: id + '.score' });
+      sc.el.style.setProperty('--score-fs', '30px');
+      var strip = h('div', { 'class': 'cat-strip' });
+      /* r7.3: karta ruchu zamiast pochwały nad planszą i punktów w pasku. */
+      var cardBox = h('div', { 'class': wideCat ? 'bg-wide' : 'bg-phone', style: { position: 'relative', width: '100%', minHeight: '128px', display: 'flex', justifyContent: 'center' } }), cardNow = null;
+      var play = function () {
+        var res = BGRules.play(st0, 0, r, c, BGRules.rng(7)), mv = res.move, red = BG.fx.reduced();
+        b.render(BGRules.parseBoard(rows), {});
+        setTimeout(function () {
+          b.render(res.state.board, {});
+          var cleared = {}; mv.clearedCells.forEach(function (i) { cleared[i] = true; });
+          BG.fx.settle(mv.cells.filter(function (i) { return !cleared[i]; }).map(function (i) { return b.cells[i]; }), red);
+          var mono = mv.lines.filter(function (l) { return l.mono; });
+          if (mv.clearedCells.length) BG.fx.bloom(b, mv.clearedCells, function (i) { return mv.placedBoard[i]; }, red, mono.length ? BG.MOTION.mono : BG.MOTION.bloom);
+          mono.forEach(function (l) { BG.fx.sweep(b, l, S, red); });
+          BG.fx.countUp(sc, 4210, 4210 + mv.points.total, red);
+          strip.replaceChildren();
+          var cb = BG.comboBadge({ drops: res.state.drops, S: S, elementId: id + '.combo' }); strip.append(cb); BG.fx.pop(cb, red);
+          var spec = BG.stepsFor(mv, {})[0];
+          if (spec) { if (cardNow) cardNow.stop(); var c = BG.moveCard({ S: S, loc: loc, step: 'points', praise: spec.praise, points: spec.points, ids: { card: id + '.card', praise: id + '.praise', points: id + '.points' } }); c.style.position = 'relative'; cardNow = BG.fx.card(cardBox, c, red, null); }
+        }, 250);
+      };
+      return h('div', {}, h('div', { 'class': 'cat-stack', style: { alignItems: 'center' } }, cardBox, sc.el, strip, b.el), replayBtn(play, label));
+    }
+    function dealDemo() {
+      var sp = narrow ? 84 : 104, pcD = narrow ? 12 : 14;
+      var tg = { pc: pcD, pg: 2, slotH: 5 * pcD + 4 * 2 + 18, slotPx: sp, slotGap: 12 };
+      var tr = BG.tray({ geo: tg, S: S, elementId: 'catalog.motion.deal.tray' });
+      tr.el.style.width = (3 * sp + 24) + 'px';
+      var deal = [{ shape: 't4-down', color: 'poppy' }, { shape: 'square2', color: 'drop' }, { shape: 'line3-h', color: 'sun' }];
+      var mk = function (p, i) { return BG.piece({ piece: p, cell: pcD, gap: 2, S: S, elementId: 'catalog.motion.deal.piece-' + (i + 1), variant: 'static' }); };
+      tr.render(deal, mk);
+      return h('div', {}, tr.el, replayBtn(function () { tr.render(deal, mk); BG.fx.deal(tr.pieces, BG.fx.reduced()); }, 'Odtwórz nową trójkę'));
+    }
+    var M = BG.MOTION;
+    root.append(section('foundation.motion', 'Animacje (r5–r7.3)',
+      'Animacje gracza (Q135–Q139). Nie blokują gry: stan po ruchu jest od razu końcowy, a efekty grają na warstwie nad planszą (Q136). Bez wstrząsu ekranu, bez błysków częstszych niż 3 na sekundę, bez efektów kasynowych. W <code>mode=capture</code> animacji nie ma — każdy stan pokazuje stały stan końcowy. Czasy i krzywe: <code>responsive-spec.md</code>, sekcja „Ruch”. Przyciski „Odtwórz” są narzędziem katalogu.',
+      [['Lista', table(['#', 'animacja', 'czas', 'reduced-motion'], [
+         ['1', 'osadzenie położonego klocka (pola sprężynują 0,84 → 1,06 → 1)', M.settle + ' ms', 'przezroczystość 150 ms'],
+         ['2', 'czyszczenie linii jako rozkwit: kafel rozchyla się (1 → 1,14 → 0,3, obrót 18°) i znika, 3 płatki w kolorze kafla opadają i gasną', M.bloom + ' ms', 'zanikanie 150 ms, bez płatków'],
+         ['3', 'linia jednego koloru: rozkwit + jeden złoty błysk wzdłuż linii; korekta Q366: bez plakietki „' + S.bonus_badge + '” po ruchu (premię pokazuje karta 3; plakietka zostaje tylko w podglądzie przeciągania, R-1.4)', M.mono + ' ms', 'zanikanie 150 ms, bez błysku'],
+         ['4', 'Podlewanie (r7): przy wzroście licznika bez nowego stopnia rośliny podbicie (1 → 1,22 → 1); nowy stopień — 13', M.pop + ' ms', 'przezroczystość 150 ms'],
+         ['5', '<s>punkty ruchu w pasku</s> — r7.3: zastąpione przez 14 (karta ruchu)', '—', '—'],
+         ['6', 'wynik dolicza się do nowej wartości (ease-out cubic)', '≤ ' + M.countUp + ' ms', 'od razu nowa wartość'],
+         ['7', 'nowa trójka wjeżdża do slotów kolejno (start co ' + M.dealStep + ' ms, każdy wjazd ' + M.deal + ' ms, z dołu)', '3 × ' + M.dealStep + ' ms', 'przezroczystość 150 ms'],
+         ['8', 'nowy rekord: deszcz płatków na karcie panelu; r6 (Q176): droga spadku = wysokość karty + 48 px (płatek startuje 24 px nad kartą i kończy 24 px pod nią), więc płatki są na karcie przez całą sekundę na każdym targecie', M.rain + ' ms', 'brak'],
+         ['9', 'krok końca gry: łagodne przygaszenie planszy (300 ms), komunikat wsuwa się (300 ms), potem panel', M.step + ' ms', 'ten sam czas, bez ruchu'],
+         ['10', 'awans — r7.3 (Q342, Q366): karta „' + S.card_level_head + '” / n / ogród (14) zamiast plakietki na wyniku; etykieta poziomu wyskakuje (jak 4)', M.pop + ' ms (etykieta)', 'przezroczystość 150 ms'],
+         ['11', 'r6 (Q150): przenikanie tła przy awansie — nowe tło od razu pod spodem, stare na warstwie nad nim gaśnie liniowo', M.crossfade + ' ms', 'przezroczystość 150 ms'],
+         ['12', 'Pusta grządka — korekta Q366: efekt tylko w karcie 4 (kolejka od razu); na planszy zwykły rozkwit czyszczonych linii (jak 2), wynik dolicza się (' + M.emptyCount + ' ms), nowa trójka pojawia się po ' + M.emptyDeal + ' ms (Q241, wyjątek od Q136); stuknięcie albo klik w ekran gry po ' + M.emptySkip + ' ms zdejmuje kartę 4 i trójka wjeżdża od razu. Usunięte: płatki na polach planszy, napis „' + BG.fmt(S.praise_empty, { n: 'N' }) + '” na planszy i płatki przez cały ekran', M.emptyDeal + ' ms (pauza trójki)', 'rozkwit linii tylko przezroczystością, wynik od razu, trójka po ' + M.emptyDeal + ' ms także przy ograniczeniu ruchu (pauza jest regułą produktu, Q254); pominięcie po ' + M.emptySkip + ' ms'],
+         ['13', 'Podlewanie — nowy stopień kwiatka (z początkiem kroku kropelek w kolejce): skok (do −6 px, skala 1,15) i złoty rozbłysk; r7.3: więdnięcie usunięte (Q358) (<a href="#component.combo-badge">component.combo-badge</a>)', M.grow + ' ms', 'przezroczystość 150 ms'],
+         ['—', '<s>pochwała nad planszą 800 ms</s> — r7.3: pochwała jest w karcie ruchu (14); pierwszeństwo bez zmian (R-2.9): Pusta grządka (święto 12), „' + S.praise_flowerbed + '”, drabina S = L + max(0, c − 1): S 2–3 „' + S.praise_2 + '”, 4–5 „' + S.praise_3 + '”, 6 „' + S.praise_4 + '”, ≥ 7 „' + S.praise_5 + '”; S = 1 bez pochwały', '—', '—'],
+         ['14', 'r7.3, korekta Q366: karta komunikatu — wejście 250 ms (10 px w górę, skala 0,94 → 1), własny efekt ilustracji (do ok. 1,6 s; tabela kart w <a href="#component.move-card">component.move-card</a>), postój w klatce szczytowej, zanik ' + M.cardOut + ' ms; jedna karta naraz w kolejce; nad niesionym klockiem przygasa do 18%', 'max(2000, 1200 + 40 ms × znaki); karty 4, 6, 8 ≥ 3000 ms', 'bez wejścia i efektu ilustracji; wejście i zanik tylko przezroczystością po 150 ms, ten sam czas'],
+         ['15', 'r7.3 (Q357, Q366, Q367): rozkwit kwiatka wskaźnika w czasie karty 6 „' + S.full_watering + '” (tyle co karta, 3000 ms) — rośnie (0–30% czasu), rozkwita pąk → kwiat → złoty kwiat (0 / 300 / 600 ms), świeci dwoma pulsami, od 80% czasu wraca; promienie, poświata, płatki i girlanda są tylko w karcie 6', 'czas karty 6', 'bez wzrostu i zmiany obrazu, stała złota poświata']])],
+       ['component.praise', 'Pochwała (<code>element.game.praise</code>): r7.3 — pierwsza i największa część karty ruchu (<a href="#component.move-card">component.move-card</a>), bez własnego regionu <code>role="status"</code>; warianty <code>great</code>, <code>wonderful</code>, <code>amazing</code>, <code>paradise</code>, <code>flowerbed</code> z tą samą oprawą co w r7 (miodowa, złota, złoto-różowa, różowa pigułka), w karcie 24 / 27 / 30 / 33 px (mac-wide 30 / 34 / 37 / 40 px). <code>empty-garden</code> — nagłówek karty 4 „Pusta grządka!” (korekta Q366: bez napisu na planszy), z tym samym <code>element.game.praise</code>. Wygląd nagłówka w karcie: <a href="#component.move-card">component.move-card</a> (warianty pochwały różnią się ilustracją i obwódką, nie pigułką). Stany: <code>game.praise-great</code>, <code>-wonderful</code>, <code>-amazing</code>, <code>-paradise</code>, <code>game.flower-bed</code>, <code>game.level-up</code>, <code>game.level-up-praise</code>, <code>game.move-card-record</code>; w <code>user_preview</code> każdy odtwarza ruch z animacją, a „▶ Odtwórz animację” w pasku narzędzi powtarza.']],
+      [spm('1 + 2 + 6 + 14', 'jedna linia: osadzenie, rozkwit, karta ruchu, wynik', moveDemo('catalog.motion.clear', ['........', '........', '........', '........', '........', '........', 'pdsbl..p', '........'], { shape: 'line2-h', color: 'drop' }, 6, 5, 'Odtwórz rozkwit')),
+       spm('3 + Kolorowa rabata', 'linia jednego koloru i kolumna: złoty błysk, karta z „' + S.praise_flowerbed + '” i „' + BG.fmt(S.card_flowerbed, { n: 1440 }) + '”', moveDemo('catalog.motion.mono', ['.......l', '.......l', '.......l', '.......l', '.......l', 'lllllll.', '.......l', '.......l'], { shape: 'single', color: 'leaf' }, 5, 7, 'Odtwórz Kolorową rabatę')),
+       spm('drabina pochwał w karcie', 'szczebel po szczeblu co 1 s (2, 3, 4, 5 linii naraz): „' + S.praise_2 + '”, „' + S.praise_3 + '”, „' + S.praise_4 + '”, „' + S.praise_5 + '”', (function () {
+         var box = h('div', { 'class': wideCat ? 'bg-wide' : 'bg-phone', style: { position: 'relative', width: '100%', minHeight: '150px', display: 'flex', justifyContent: 'center' } }), now = null;
+         var pts = [P(2, 2), P(3, 3), P(4, 4), P(9, 5)];
+         return h('div', {}, box, replayBtn(function () {
+           ['great', 'wonderful', 'amazing', 'paradise'].forEach(function (v, i) { setTimeout(function () {
+             if (now) now.stop();
+             var c = BG.moveCard({ S: S, loc: loc, praise: v, points: pts[i], ids: { card: 'catalog.motion.ladder.' + v, praise: 'catalog.motion.ladder.' + v + '.praise', points: 'catalog.motion.ladder.' + v + '.points' } });
+             c.style.position = 'relative'; now = BG.fx.card(box, c, BG.fx.reduced(), null);
+           }, i * 1000); });
+         }, 'Odtwórz drabinę'));
+       })()),
+       spm('7', 'nowa trójka', dealDemo()),
+       spm('10 + 11 + 14', 'awans: przenikanie tła po kręgu i karta ruchu z wpisem poziomu', (function () {
+         var sf = h('div', { 'class': 'bg-surface is-landscape', 'data-background': 'garden-dusk', style: { width: narrow ? '300px' : '340px', height: '190px', borderRadius: '12px' } });
+         var host = h('div', { style: { position: 'absolute', inset: '0', display: 'flex', justifyContent: 'center', alignItems: 'flex-start' } });
+         sf.append(host);
+         /* Krąg od blossom-wall (start 0): poziom 3 = garden-dusk; każde „Odtwórz” to kolejny awans po kręgu. */
+         var lvl = 3;
+         return h('div', {}, sf, replayBtn(function () {
+           lvl++; var motif = null; /* r8: tło i etykieta zmieniają się po scenie przejścia (sekcja scene), nie z początkiem karty. */
+           host.replaceChildren();
+           var c = BG.moveCard({ S: S, loc: loc, praise: 'great', points: P(0, 1), level: lvObj(lvl, S), ids: { card: 'catalog.motion.level-card', praise: 'catalog.motion.level-card.praise', points: 'catalog.motion.level-card.points', level: 'catalog.motion.level-card.level' } });
+           c.style.position = 'relative'; c.style.margin = '20px auto 0'; c.style.maxWidth = 'calc(100% - 16px)';
+           BG.fx.card(host, c, red, null);
+         }, 'Odtwórz awans'));
+       })()),
+       spm('12', 'Pusta grządka: karta 4, doliczanie wyniku, nowa trójka po 1,9 s (stuknięcie po 0,6 s pomija)', (function () {
+         var gE = BG.geometry(narrow ? { width: Math.min(393, ctg.width - 40), height: 800 } : { width: 393, height: 852 });
+         var bE = BG.board({ geo: gE, S: S, elementId: 'catalog.motion.empty', elementPrefix: 'catalog.motion.empty.' });
+         var scE = BG.scoreDisplay({ variant: 'score', label: S.score, value: 7680, loc: loc, elementId: 'catalog.motion.empty.score' });
+         scE.el.style.setProperty('--score-fs', '30px');
+         var tE = BG.tray({ geo: gE, S: S, elementId: 'catalog.motion.empty.tray' }); tE.el.style.width = (3 * gE.slotPx + 2 * gE.slotGap) + 'px';
+         var deal = [{ shape: 't4-up', color: 'poppy' }, { shape: 'square2', color: 'drop' }, { shape: 'line3-h', color: 'sun' }];
+         var mk = function (p, i) { return BG.piece({ piece: p, cell: gE.pc, gap: gE.pg, S: S, elementId: 'catalog.motion.empty.piece-' + (i + 1), variant: 'static' }); };
+         tE.render(deal, mk);
+         bE.render(BGRules.parseBoard(['........', '........', '........', '........', '........', '........', '........', '........']), {});
+         var cE = h('div', { 'class': gE.wide ? 'bg-wide' : 'bg-phone', style: { position: 'relative', width: '100%', maxWidth: '361px', minHeight: '110px', display: 'flex', justifyContent: 'center' } });
+         var box = h('div', { style: { position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', overflow: 'hidden', padding: '8px' } }, cE, scE.el, bE.el, tE.el);
+         return h('div', {}, box, replayBtn(function () {
+           bE.fx.replaceChildren(); cE.replaceChildren();
+           tE.render([null, null, null], mk);
+           var c4 = BG.moveCard({ S: S, loc: loc, step: 'points', points: P(0, 2, 0, 0, 2880), ids: { card: 'catalog.motion.empty.card', praise: 'catalog.motion.empty.card.head', points: 'catalog.motion.empty.card.num' } });
+           c4.style.position = 'relative';
+           var h4 = BG.fx.card(cE, c4, BG.fx.reduced(), null);
+           BG.fx.emptyGarden(bE, [], null, BG.fx.reduced(),
+             { screen: box, score: scE, from: 4560, to: 7680, after: function () { tE.render(deal, mk); BG.fx.deal(tE.pieces, BG.fx.reduced()); }, skip: function () { h4.skip(); } });
+         }, 'Odtwórz Pustą grządkę'));
+       })())]));
+
+    /* Responsywność */
+    var sizes = manifest.targets.concat([{ target_id: 'pomiar: iPhone 14 w Safari', width: 390, height: 660 }, { target_id: 'pomiar: iPhone SE w Safari (granica Q181)', width: 375, height: 548 },
+      { target_id: 'pomiar: laptop', width: 1280, height: 680 }, { target_id: 'pomiar: telefon poziomo w Safari', width: 852, height: 340 }, { target_id: 'pomiar: iPhone SE 1. gen. w Safari (poniżej granicy)', width: 320, height: 449 }]);
+    var rows = sizes.map(function (t) {
+      var g = BG.geometry(t);
+      return [(t.target_id.indexOf('pomiar') === 0 ? t.target_id : '<code>' + t.target_id + '</code>'), t.width + '×' + t.height, g.layout, g.cell + ' px', g.boardW + ' px', g.pc + ' px', Math.round(g.slotH) + ' px', g.wide ? '—' : g.lift + ' px', g.minH > t.height ? 'tak (' + (g.minH - t.height) + ' px)' : 'nie'];
+    });
+    root.append(h('section', { 'class': 'cat-sec', id: 'responsive' },
+      h('h2', {}, 'responsive'), h('h3', {}, 'Responsywność ekranu gry'),
+      h('p', { 'class': 'cat-sem', html: 'Powierzchnia robocza = cały ekran targetu. Reguła układu (r2, Q65): okno węższe niż 1024 px — układ telefonu w kolumnie do 440 px, wyśrodkowanej, tło ogrodu na całą szerokość; od 1024 px — układ mac-wide. r6 (Q177–Q181, Q199–Q202): każdy ekran mieści się w wysokości okna (w aplikacji <code>100dvh</code>) bez przewijania do 375×548 w pionie i 852×340 w poziomie; najpierw maleją odstępy, potem (pion) seria i punkty przechodzą do wiersza wyniku (<code>phone-merged</code>), potem plansza i trójka proporcjonalnie; pole planszy nigdy &lt; 32 px — niższe okno przewija. Telefon w poziomie: plansza po lewej, kolumna z nagłówkiem, wynikiem i trójką po prawej (<code>landscape</code>). Szczegóły: <code>responsive-spec.md</code>.' }),
+      h('div', { html: table(['target / pomiar', 'okno', 'układ', 'pole planszy', 'plansza', 'pole w trójce', 'slot', 'odstęp nad palcem', 'przewija'], rows) })));
+
+    /* Plan stanów */
+    var plan = [
+      ['home.first-run', 'screen.home', 'bez rekordów (0) i bez zapisu; „' + S.new_game + '” primary, „' + S.daily + '”'],
+      ['home.first-run.en', 'screen.home', 'jw. po angielsku'],
+      ['home.with-records', 'screen.home', 'rekord klasyczny i rekord dnia &gt; 0, bez zapisu'],
+      ['home.resume-available', 'screen.home', 'zapisana gra: „' + S.continue + '” primary, „' + S.new_game + '”, „' + S.daily + '”'],
+      ['home.read-error', 'screen.home', '„' + S.read_error + '”, rekordy zostają, bez „' + S.continue + '” (R-4.6)'],
+      ['game.classic-start', 'screen.game', 'pusta plansza, pierwsza trójka, wynik 0; kwiatek bez kropelek'],
+      ['game.classic-start-drops', 'screen.game', 'r7.3 (Q364): start nowej gry klasycznej, kwiatek z 2 kropelkami z poprzedniej gry (widoczne od pierwszego ruchu); wyzwanie dnia zawsze od zera (Q365)'],
+      ['game.classic-start.en', 'screen.game', 'jw. po angielsku'],
+      ['game.classic-resumed', 'screen.game', 'wznowiona gra: plansza z kolorami, 2 klocki w trójce, wynik, Podlewanie z 1 kropelką'],
+      ['game.daily-start', 'screen.game', 'wyzwanie dnia: nazwa trybu z datą, rekord dnia'],
+      ['game.dragging-fits', 'screen.game', 'klocek nad miejscem, w którym się mieści, bez linii'],
+      ['game.dragging-line-preview', 'screen.game', 'klocek nad miejscem, które wyczyści linię zwykłą i linię jednego koloru'],
+      ['game.line-clear', 'screen.game', 'r6 (Q175): stan po ruchu czyszczącym zwykłą linię — plansza po czyszczeniu, wynik po ruchu; r7.3: karta ruchu z sumą i rozbiciem (1 linia: bez pochwały, bez kropelki); rozkwit tylko w foundation.motion'],
+      ['game.color-bonus', 'screen.game', 'r6 (Q175): stan po ruchu z linią jednego koloru — plansza po czyszczeniu; r7.3: karta „' + S.praise_flowerbed + '” z „' + BG.fmt(S.card_flowerbed, { n: 720 }) + '” (r7.4: 1680 → 2480, +80 za linię i +720 Kolorowej rabaty)'],
+      ['game.combo', 'screen.game', 'r6 (Q175): stan po ruchu z czyszczeniem przy Podlewaniu z 1 kropelką; r7.3 (Q362): seria usunięta — karta punktów bez „Podlewanie +N” (ID stanu bez zmian)'],
+      ['game.daily-exit-confirm', 'screen.game', 'dialog „' + S.confirm_title + '”'],
+      ['game.save-error', 'screen.game', 'wznowiona gra z komunikatem „' + S.save_error + '” (R-4.5)'],
+      ['game.crash', 'screen.game', 'pasek „' + S.crash + '” na zasłonie (R-5.3)'],
+      ['game.over-classic', 'screen.game', 'panel końca gry, classic; r5: powód końca i „' + BG.fmt(S.record_gap, { n: BG.num(11578, loc) }) + '”, pod panelem przygaszona plansza i oznaczona trójka; r7.3 (Q364): „' + BG.fmt(S.over_drops, { d: 2 }) + '”'],
+      ['game.over-classic.en', 'screen.game', 'jw. po angielsku'],
+      ['game.over-classic-new-record', 'screen.game', 'classic, „' + S.new_record + '”'],
+      ['game.over-daily', 'screen.game', 'daily, until-midnight; r5: powód końca i „' + BG.fmt(S.record_gap, { n: BG.num(820, loc) }) + '”'],
+      ['game.over-daily.en', 'screen.game', 'jw. po angielsku'],
+      ['game.over-daily-new-day', 'screen.game', 'daily, new-available: wynik bez rekordu i bez „' + S.new_record + '” (R-3.6); nagłówek bez rekordu dnia, tytuł z datą zostaje; powód końca zostaje, różnicy do rekordu brak'],
+      ['home.music-muted', 'screen.home', 'r7: muzyka wyciszona, efekty włączone'],
+      ['home.all-muted', 'screen.home', 'r7: muzyka i efekty wyciszone'],
+      ['game.no-moves-classic', 'screen.game', 'r5: krok końca gry klasycznej — przygaszona plansza, oznaczona trójka, „' + S.no_moves + '” (Q128, Q129); w user_preview po 1,5 s albo stuknięciu panel'],
+      ['game.no-moves-classic.en', 'screen.game', 'r5: jw. po angielsku'],
+      ['game.no-moves-daily', 'screen.game', 'r5: krok końca wyzwania dnia, jeden slot pusty'],
+      ['game.over-classic-tied', 'screen.game', 'r5: panel końca z „' + S.record_tied + '” (wynik równy rekordowi, Q130)'],
+      ['game.level-up', 'screen.game', 'r7.3: ruch z czyszczeniem (1 linia, +80) i awansem na poziom 3 (r7.4: 1520 → 1600; plansza, trójka i ruch jak w danych aplikacji) — ostatni krok kolejki: karta „' + S.card_level_head + '” / 3 / „' + S.motifs['lily-pond'] + '”, nowe tło <code>lily-pond</code> i etykieta (r6: plakietka na wyniku)'],
+      ['game.level-5', 'screen.game', 'r6: poziom 5, tło <code>garden-dusk</code>, wynik 3920 (r7.4) — w user_preview ruch z linią, który da co najmniej 80 punktów, daje awans na poziom 6 z przenikaniem tła'],
+      ['game.level-6', 'screen.game', 'r6: poziom 6, tło <code>firefly-night</code>, wynik 4480 (r7.4)'],
+      ['game.level-up-praise', 'screen.game', 'stan po ruchu z linią jednego koloru i awansem na poziom 4: r7.3 — ostatni krok kolejki, karta „' + S.card_level_head + '” / 4 / „' + S.motifs.hedge + '” (wcześniej „' + S.praise_flowerbed + '”)'],
+      ['game.empty-garden', 'screen.game', 'r7.4 (Q394–Q402): ruch na poziomie 6 opróżnia planszę (1 linia), wynik 4560 → 7520: +80 i premia „' + BG.fmt(S.card_empty, { n: BG.num(2880, loc) }) + '” (max(12X, 6X × 6) = 36X); klatka: karta 4, miejsca trójki puste (trójka po 1900 ms, Q241); awans 6 → 10 w ostatniej karcie'],
+      ['game.combo-color', 'screen.game', 'ruch czyszczący linię jednego koloru przy 1 kropelce — r7.3: karta „' + S.praise_flowerbed + '” z rozbiciem zamiast dwóch dopisków i reguły Q203'],
+      ['game.music-muted', 'screen.game', 'r7: gra z wyciszoną muzyką (efekty włączone)'],
+      ['game.praise-great', 'screen.game', 'r7.3 (Q361): 2 linie naraz — „' + S.praise_2 + '”, potem „' + BG.dropsLabel(S, 1) + '”'],
+      ['game.praise-wonderful', 'screen.game', 'r7.3: 3 linie naraz — „' + S.praise_3 + '”, potem „' + BG.dropsLabel(S, 2) + '”'],
+      ['game.praise-amazing', 'screen.game', 'r7.3: 4 linie naraz — „' + S.praise_4 + '” / „' + BG.lineLabel(S, 4) + '”, potem karta „' + S.full_watering + '” (3 kropelki)'],
+      ['game.praise-paradise', 'screen.game', 'r7.3: 5 linii naraz (kwadrat 3×3) — „' + S.praise_5 + '” / „' + BG.lineLabel(S, 5) + '”, potem karta „' + S.full_watering + '” i 1 kropelka nadmiaru'],
+      ['game.flower-bed', 'screen.game', 'r7 (Q234), r7.3: linia jednego koloru — karta „' + S.praise_flowerbed + '” z „' + BG.fmt(S.card_flowerbed, { n: 720 }) + '” (r7.4: +9X)'],
+      ['game.empty-garden-level-up', 'screen.game', 'r7: święto Pustej grządki i awans w tym samym ruchu — r7.4: ruch na poziomie 3, premia max(12X, 6X × 3) = 18X = 1440, wynik 2320 → 3840, awans na poziom 5; r7.3 (Q366, Q367): bez napisu na planszy i płatków przez ekran; kolejka od razu: „' + S.card_empty_head + '” / „+N” / „… · ' + BG.fmt(S.card_empty, { n: BG.num(1440, loc) }) + '”, potem „' + S.card_level_head + '” / 5 / „' + S.motifs['garden-dusk'] + '” z przenikaniem tła (ta klatka)'],
+      ['game.watering-bud', 'screen.game', 'r7.3 (Q355): Podlewanie z 1 kropelką — pąk, jedna pełna kropla (ID stanu bez zmian; wcześniej ×4)'],
+      ['game.watering-flower', 'screen.game', 'r7.3 (Q355): Podlewanie z 2 kropelkami — kwiat, dwie pełne krople'],
+      ['game.queue-points', 'screen.game', 'r7.3 (Q356, Q360): kolejka jednego ruchu (3 linie, awans 3 → 4), krok 1 — „' + S.praise_3 + '”, „+720” (r7.4: 1680 → 2400), „' + BG.lineLabel(S, 3) + '”; tło i etykieta jeszcze poziomu 3'],
+      ['game.queue-drops', 'screen.game', 'r7.3: ten sam ruch, krok 2 — „' + BG.dropsLabel(S, 2) + '” i „' + S.card_drops_hint + '”; kwiatek przechodzi na 2 kropelki'],
+      ['game.queue-level', 'screen.game', 'r7.3: ten sam ruch, krok 4 (ostatni) — „' + S.card_level_head + '” / 4 / „' + S.motifs.hedge + '”, nowe tło i etykieta'],
+      ['game.move-card-record', 'screen.game', 'r7.3 (Q343): ruch przekracza rekord sprzed gry (4700; r7.4: 4640 → 4880) — krok 3: „' + S.new_record + '”'],
+      ['home.journey-level-7', 'screen.home', 'r8: mapa podróży — poziom 7, Kwietna ściana, ogród 2 z 4, 1 poziom ogrodu ukończony'],
+      ['home.journey-level-21', 'screen.home', 'r8: mapa podróży — początek nowej krainy (Letni Różany Ogród, Różana brama)'],
+      ['home.journey-level-68', 'screen.home', 'r8: mapa podróży — ostatnia kraina (Szronowy Ogród, Lodowy staw)'],
+      ['game.level-entry', 'screen.game', 'r8: wejście do poziomu 7 (Kwietna ściana, krok 2); capture: klatka postoju; user_preview: końcówka przejścia, potem gra'],
+      ['game.journey-level-4 / -7 / -21 / -24 / -48 / -68', 'screen.game', 'r8: nowa gra od progu poziomu (Q418): wiosna 4 i 7, lato 21 i 24, jesień 48, zima 68 — tło ogrodu z mgłą, kafle krainy, „Poziom n · ogród”'],
+      ['game.pause, game.pause.en, game.pause-daily', 'screen.game', 'r8: panel pauzy otwarty — gra klasyczna i wyzwanie dnia'],
+      ['game.watering-can-1 / -3', 'screen.game', 'r8: zapas Konewek 1 i 3 (zapas 0: każdy inny stan gry)'],
+      ['game.watering-can-aiming', 'screen.game', 'r8: podlewanie włączone (2 Konewki), obwódka planszy, podpowiedź'],
+      ['game.can-tutorial, game.can-tutorial.en', 'screen.game', 'r8: samouczek Konewki, stała klatka po pierwszym polu'],
+      ['game.full-watering-max', 'screen.game', 'r8: Pełne podlanie przy 3 Konewkach — karta 9 „' + BG.fmt(S.card_can_full, { n: 3 }) + '”'],
+      ['game.level-transition', 'screen.game', 'r8: ruch z awansem 7 → 8 (Kwietna ściana, krok 3); capture: napis sceny; user_preview: ruch, karty, scena, powrót'],
+      ['game.garden-end', 'screen.game', 'r8: awans 10 → 11: koniec Kwietnej ściany i wejście do Stawu z liliami'],
+      ['game.land-change', 'screen.game', 'r8: awans 20 → 21: zmiana krainy (Wiosenna Łąka → Letni Różany Ogród) i wejście do Różanej bramy'],
+      ['game.full-watering', 'screen.game', 'r8: karta 9 „' + S.full_watering + '” / „' + S.card_can_gain + '” zamiast „+480”. r7.3 (Q357, Q366, Q367): ruch 2 linie przy 2 kropelkach — 3. kropelka; klatka kroku 2: karta „' + S.full_watering + '” / „+480” / „' + S.card_full_sub + '” i kwiatek wskaźnika w szczycie rozkwitu; w user_preview cała kolejka'],
+      ['game.dragging-under-card', 'screen.game', 'r7.3 (Q348), tylko iphone-se: karta punktów („' + S.praise_flowerbed + '”, rozbicie w 2 wierszach) zachodzi na nagłówek i wynik; klocek niesiony nad kartą — karta przygasa do 18%']];
+    root.append(h('section', { 'class': 'cat-sec', id: 'states-plan' },
+      h('h2', {}, 'states-plan'), h('h3', {}, 'Stany rewizji r8'),
+      h('p', { 'class': 'cat-sem', html: 'r8: 74 stany (51 z r7.4, ID bez zmian; 23 nowe — mapa podróży, wejście do poziomu, gra w każdej krainie, Konewka, pauza, sceny przejść; changelog.md). Gra klasyczna ma tło ogrodu z poziomu (pole <code>background</code> fixture usunięte). Stany z manifestu r7.4 (51; r7.4 usuwa <code>game.level-up-no-clear</code> — ruch bez linii daje 0 punktów, Q394–Q402; r7.3: 44 z r7 bez <code>game.watering-wilt</code> i <code>game.watering-gold</code>, 10 nowych; 8 targetów, <code>game.dragging-under-card</code> tylko iphone-se), otwierane w <code>index.html</code>. Stany z animacją w <code>user_preview</code> odtwarzają ruch, „▶ Odtwórz animację” w pasku narzędzi powtarza. Bez <code>game.dragging-blocked</code> (Q24). Tło sceny każdego stanu: README.md, sekcja „Tła stanów”.' }),
+      h('div', { html: table(['state_id', 'screen_id', 'opis'], plan.map(function (r) { return ['<code>' + r[0] + '</code>', '<code>' + r[1] + '</code>', r[2]]; })) })));
+
+    /* Demo na żywo w sekcji planszy */
+    var boardSec = root.querySelector('#component\\.board .cat-specimens');
+    /* Demo w rozmiarze iphone-standard; w wąskim katalogu pomniejszone, żeby zmieściło się w ramce okazu. */
+    var gD = BG.geometry(ctg.width >= 900 ? { width: 393, height: 852 } : { width: ctg.width - 72, height: 800 });
+    var demo = h('div', { 'class': 'cat-demo', style: { '--board-w': gD.boardW + 'px', '--tray-w': gD.boardW + 'px' } });
+    var dScore = BG.scoreDisplay({ variant: 'score', label: S.score, value: C.score, loc: loc, elementId: 'catalog.demo.score' });
+    dScore.el.style.setProperty('--score-fs', '32px');
+    var dStrip = h('div', { 'class': 'bg-strip' });
+    var dBoard = BG.board({ geo: gD, S: S, elementId: 'catalog.demo.board', elementPrefix: 'catalog.demo.board.' });
+    var dTray = BG.tray({ geo: gD, S: S, elementId: 'catalog.demo.tray' });
+    var reset = h('button', { type: 'button', 'class': 'pt-btn', 'data-prototype-tool': 'catalog-demo-reset', style: { color: 'var(--ink)', borderColor: 'var(--line)', background: '#fff' }, onclick: function () { render(); } }, 'Od nowa');
+    /* r7.3: karta ruchu dema nad wynikiem (w grze: nad planszą, na wyniku i nagłówku). */
+    var dCard = h('div', { 'class': 'bg-phone', style: { position: 'relative', width: '100%', minHeight: '128px', display: 'flex', justifyContent: 'center', alignItems: 'flex-end' } });
+    demo.append(dCard, dScore.el, dStrip, dBoard.el, dTray.el);
+    BG.play({
+      geo: gD, S: S, loc: loc, seed: C.seed, surface: demo, interactive: true, board: dBoard, tray: dTray, score: dScore, strip: dStrip,
+      state: { board: BGRules.parseBoard(C.board), tray: C.tray.slice(), score: C.score, drops: C.drops },
+      card: { host: dCard, place: function (el) { el.style.position = 'relative'; } },
+      ids: { piece: 'catalog.demo.piece-', drag: 'catalog.demo.drag-piece-', combo: 'catalog.demo.combo', points: 'catalog.demo.move-points', card: 'catalog.demo.move-card', praise: 'catalog.demo.praise', level: 'catalog.demo.level-up', record: 'catalog.demo.new-record' },
+      onOver: function () { reset.textContent = 'Koniec gry — od nowa'; }
+    });
+    boardSec.append(h('div', { 'class': 'cat-spm cat-wide', 'data-catalog-variant': 'na żywo' },
+      h('div', { 'class': 'cat-spm-box bg-anim', style: { flexDirection: 'column', gap: '10px' } }, demo, reset),
+      h('div', { 'class': 'cat-spm-label' }, h('b', {}, 'na żywo'), 'przeciągnij „' + S.colors.leaf + '” 1×2 na prawy koniec rzędów 6–7: premia jednego koloru; kolejka komunikatów (punkty → kropelki)')));
+  }
+  /* r8: okazy z pomiarem po wstawieniu (mapa podróży, ręka samouczka) — po każdym renderze. */
+  var render0 = render;
+  render = function () { render0(); requestAnimationFrame(function () { later.splice(0).forEach(function (f) { f(); }); }); };
+  render();
+})();
+</script>
+</body>
+</html>

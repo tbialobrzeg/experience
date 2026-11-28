@@ -1,0 +1,1052 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Bloomgrid — ogród „Łąka o świcie” (sceny r8)</title>
+<link rel="stylesheet" href="assets/bloomgrid.css?v=r8b">
+<script src="assets/bloomgrid-rules.js?v=r8b"></script>
+<script src="assets/bloomgrid-ui.js?v=r8b"></script>
+<style>
+/* Szkic ogrodu (2026-11-27, nowy model postępu Q433–Q436; Q436: ogród ma 5 poziomów, kraina 4 ogrody = 20 poziomów; przeróbka: ogród 1 „Łąka o świcie” z 5 miejscami; dawniej 3 elementami
+   do odsłonięcia; poziom co 800 punktów. Przejście poziomu: na mapie ogrodu ogrodnik idzie do kolejnego elementu pod mgłą, staje, obraca się przodem,
+   podnosi rękę, mgła nad elementem się rozwiewa, opuszcza rękę, napis „Poziom n · ogród · element”. Tło gry za planszą (Q435): fragment mapy ogrodu
+   wokół ostatnio odsłoniętego elementu, przygaszony pod planszą. Mapa: assets/lands/garden-dawn-meadow.webp, współrzędne: assets/lands/garden-dawn-meadow.json.
+   Przeróbka 3: marsze 2,0–2,5 s (wolniejszy krok) i zakończenie ogrodu: brama wyjścia, wzlot kamery w mapę krainy v8, droga do Kwietnej ściany.
+   Ruchy to Web Animations API na wspólnej osi sceny (suwak klatki działa na całość); kamera i ogrodnik próbkowane co 20 ms. Poza manifestem r7.4. */
+body.lt-body{margin:0;background:#E4E2DA;font-family:var(--font);color:var(--ink)}
+.lt{max-width:1500px;margin:0 auto;padding:24px 24px 64px}
+.lt h1{margin:0 0 6px;font-size:28px}
+.lt > p{margin:0 0 14px;max-width:100ch;color:var(--ink-2);font-size:15px;line-height:1.45}
+.lt-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;font-size:14px}
+.lt-tools button{font:inherit;font-weight:700;padding:7px 14px;border-radius:999px;border:2px solid var(--line,#C9BB9A);background:#FFF8E8;color:var(--ink);cursor:pointer}
+.lt-tools button[aria-pressed=true],.lt-tools button.is-primary{background:#2F6B2A;border-color:#2F6B2A;color:#fff}
+.lt-tools label{display:flex;align-items:center;gap:8px;font:12px var(--mono)}
+.lt-tools input[type=range]{width:300px}
+.lt-stage{display:flex;justify-content:center;background:#221D14;border-radius:14px;padding:14px;overflow:hidden}
+.lt-frame{position:relative;overflow:hidden;border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.45);background:#000}
+.lt-screen{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;font-family:var(--font)}
+.lt-game{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.lt-wide .lt-game{gap:64px}
+.lt-phone .lt-game{flex-direction:column;justify-content:flex-start;gap:14px;padding-top:70px}
+.lt-side{display:flex;flex-direction:column;gap:24px;align-items:center;width:380px}
+.lt-pill{position:absolute;top:30px;left:50%;transform:translateX(-50%);z-index:30;padding:8px 20px 10px;border-radius:999px;background:rgba(255,246,226,.96);box-shadow:0 0 0 2px #8A5A1E,0 4px 12px rgba(20,12,4,.3);font:900 22px/1.15 var(--font);color:#3A2405;white-space:nowrap}
+.lt-phone .lt-pill{font-size:15px;padding:5px 14px 6px;top:22px}
+.lt-pill .new{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:inherit;background:linear-gradient(180deg,#FFF8DC,#FFE7A0);opacity:0}
+.lt-score{padding:6px 26px 10px;border-radius:16px;background:rgba(255,246,226,.95);box-shadow:0 0 0 2px #8A5A1E;text-align:center}
+.lt-score b{display:block;font:900 44px/1 var(--font);color:#3A2405;font-variant-numeric:tabular-nums}.lt-score span{font:700 13px var(--font);color:#6B5434}
+.lt-phone .lt-score b{font-size:30px}
+.lt-layer{position:absolute;inset:0;pointer-events:none}
+.lt-light{background:radial-gradient(ellipse 60% 55% at 50% 45%,rgba(255,244,205,.9) 0,rgba(255,226,150,.5) 38%,rgba(255,210,120,0) 72%);mix-blend-mode:screen}
+/* Mapa ogrodu, kamera i przygaszenie tła (Q435) */
+.lt-map{position:absolute;inset:0;overflow:hidden}
+.lt-cam{position:absolute;left:0;top:0;width:1376px;height:768px;transform-origin:0 0;will-change:transform}
+.lt-cam > img.map{position:absolute;left:0;top:0;width:1376px;height:768px}
+.lt-dim{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 50%,rgba(22,16,8,.42),rgba(22,16,8,.62));backdrop-filter:blur(1.5px);-webkit-backdrop-filter:blur(1.5px)}
+.lt-occ{position:absolute;left:0;top:0;width:1376px;height:768px;background:0 0 / 1376px 768px no-repeat;pointer-events:none} /* obraz: mapa bieżącego ogrodu (inline) */ /* fragment mapy nad ogrodnikiem (daszek studni) */
+.lt-glow{position:absolute;width:300px;height:220px;margin:-110px 0 0 -150px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,246,200,.85),rgba(255,226,140,.35) 55%,rgba(255,226,140,0));mix-blend-mode:screen;opacity:0}
+.lt-trail{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px}
+.lt-trail svg,.lt-spark svg{display:block;width:100%;height:100%}
+.lt-trail svg{filter:drop-shadow(0 1px 1px rgba(40,30,0,.35))}
+.lt-vign{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 55%,rgba(30,20,0,.3) 100%)}
+/* Zakończenie ogrodu (przeróbka 3): mapa ogrodu w polu mapy krainy, mgła krainy jak w A2, mgiełka i obłoki wzlotu, etykieta z trzema tekstami */
+.lt-gwrap{position:absolute;left:0;top:0;width:1376px;height:768px;transform-origin:0 0;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent) center / 150% 150% no-repeat,linear-gradient(180deg,transparent,#000 11%,#000 89%,transparent) center / 150% 150% no-repeat;-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent) center / 150% 150% no-repeat,linear-gradient(180deg,transparent,#000 11%,#000 89%,transparent) center / 150% 150% no-repeat;mask-composite:intersect}
+.lt-gwrap > img.map{position:absolute;left:0;top:0;width:1376px;height:768px}
+.lt-veil{background:radial-gradient(ellipse 80% 75% at 50% 45%,rgba(255,252,238,.95),rgba(255,244,214,.75) 55%,rgba(250,236,200,.5) 100%)}
+.lt-cloud{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,252,.95),rgba(255,252,244,.7) 45%,rgba(255,250,240,0) 100%);filter:blur(6px);will-change:transform,opacity}
+/* zmiana krainy: mapa następnej krainy obok, z miękkim lewym brzegiem (granica pór roku); osadzenie w podroz.html; podpowiedź powtórki */
+.lt-landb{position:absolute;left:0;top:0;width:1376px;height:768px}
+.lt-landb-img{position:absolute;left:0;top:0;width:1376px;height:768px;-webkit-mask:linear-gradient(90deg,transparent 0,#000 140px);mask:linear-gradient(90deg,transparent 0,#000 140px)}
+body.lt-noboard .lt-game{visibility:hidden}
+body.lt-embed{background:#000;overflow:hidden}body.lt-embed .lt{max-width:none;padding:0}body.lt-embed .lt > :not(.lt-stage){display:none!important}body.lt-embed .lt-stage{padding:0;border-radius:0;background:#000;height:100vh;align-items:center}body.lt-embed .lt-frame{border-radius:0;box-shadow:none}
+.lt-hint{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:rgba(20,14,6,.6);color:#fff;font:700 13px var(--font);z-index:40;pointer-events:none}
+.lt-pill-g{display:grid}.lt-pill-g > span{grid-area:1/1;text-align:center}
+.lt-phone .lt-title.lt-title-end .t1{font-size:18px;padding:9px 14px 11px} /* etap 3: „Nowa kraina · Szronowy Ogród” mieści się w 393 px */
+.lt-conf{position:absolute;will-change:transform,opacity;filter:drop-shadow(0 2px 2px rgba(80,40,0,.25))}
+.lt-spark{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px}
+/* Napis — u dołu kadru */
+.lt-title{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);text-align:center;white-space:nowrap;z-index:20}
+.lt-phone .lt-title{bottom:6%}
+.lt-title .t1{display:inline-block;padding:14px 50px 18px;border-radius:999px;font:900 56px/1.05 var(--font);color:#3A2405;
+  background:linear-gradient(180deg,#FFFBEA 0%,#FFE48A 42%,#FFC25A 80%,#FFA9C4 100%);box-shadow:inset 0 3px 0 rgba(255,255,255,.95),inset 0 -5px 0 rgba(150,60,40,.25),0 0 0 4px #7A3A10,0 0 0 9px rgba(255,246,226,.55),0 0 60px 22px rgba(255,224,130,.7),0 16px 34px rgba(20,12,4,.5)}
+.lt-title .t1 small{display:block;font-size:.4em;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8A4A06;margin-bottom:2px}
+.lt-title .t2{margin-top:16px;display:inline-flex;align-items:center;gap:10px;padding:8px 22px 10px;border-radius:999px;background:rgba(255,248,232,.97);box-shadow:0 0 0 2px #2F6B2A,0 8px 18px rgba(20,12,4,.3);font:800 20px/1.2 var(--font);color:#2F6B2A}
+.lt-phone .lt-title .t1{font-size:26px;padding:10px 20px 12px}
+.lt-phone .lt-title .t2{font-size:12.5px;padding:5px 12px 6px}
+.lt-next{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 30px 16px;border-radius:22px;background:rgba(255,248,232,.97);box-shadow:0 0 0 3px #2F6B2A,0 12px 30px rgba(20,12,4,.45);font:800 24px/1.3 var(--font);color:#2F6B2A;text-align:center;opacity:0;z-index:25;white-space:nowrap}
+.lt-next small{display:block;font:700 15px var(--font);color:#6B5434}
+.lt-phone .lt-next{font-size:16px;white-space:normal;width:300px}
+/* Podgląd tła gry (Q435) */
+.lt-prev{display:flex;flex-wrap:wrap;gap:16px;margin:16px 0 0}
+.lt-prev figure{margin:0;background:#FFF8E8;border-radius:12px;box-shadow:0 0 0 1px rgba(90,60,30,.2);padding:10px}
+.lt-prev figcaption{font:700 13px var(--font);margin:0 0 8px;max-width:440px}
+.lt-mini{position:relative;overflow:hidden;border-radius:6px;background:#000}
+/* Oś czasu */
+.lt-tl{margin-top:16px;background:#FFF8E8;border-radius:12px;box-shadow:0 0 0 1px rgba(90,60,30,.2);padding:12px 16px 14px}
+.lt-tl h2{margin:0 0 8px;font-size:18px}
+.lt-row{display:grid;grid-template-columns:240px 1fr;align-items:center;gap:10px;min-height:26px;font-size:13px}
+.lt-row .lab{font-weight:700}
+.lt-track{position:relative;height:20px;border-radius:4px}
+.lt-bar{position:absolute;top:2px;bottom:2px;border-radius:4px;color:#fff;font:700 10.5px/16px var(--mono);padding:0 5px;overflow:hidden;white-space:nowrap}
+.lt-scale{display:grid;grid-template-columns:240px 1fr;gap:10px;font:11px var(--mono);color:var(--ink-2)}
+.lt-head{position:absolute;top:0;bottom:0;width:2px;background:#B4321E;pointer-events:none}
+.lt-tlbox{position:relative}
+.lt-desc{margin:14px 0 0;padding-left:20px;font-size:14px;line-height:1.5;max-width:115ch}
+</style>
+</head>
+<body class="lt-body">
+<div class="lt" data-prototype-tool="garden-sketch">
+  <h1>Ogród „Łąka o świcie” — sceny przejść poziomu (ogród 1 Wiosennej Łąki, 5 poziomów)</h1>
+  <p>Ogród ma 5 poziomów (Q436) i własną malowaną mapę z 5 kwitnącymi miejscami do odkrycia przy jednej łagodnie krętej drodze od furtki wejścia (na dole) do łuku z róż (brama wyjścia, w głębi): pole maków w porannej rosie, pagórek dzwonków i stokrotek, stara studnia oplątana powojem, pasieka wśród kwitnącego wrzosu i dzika wiśnia w pełnym rozkwicie. Każde przejście odsłania jedno miejsce, od bliskiego do dalekiego: wejście do ogrodu (poziom 1) odsłania pole maków, awans 1 → 2 pagórek, 2 → 3 studnię, 3 → 4 pasiekę, 4 → 5 wiśnię; ogrodnik staje przy samym miejscu — najwyżej 80 px mapy 2K od krawędzi jego mgły; gdzie ścieżka jest dalej, schodzi najkrótszą drogą po trawie, a przy następnym poziomie wraca na ścieżkę i idzie nią (także wstecz) do punktu najbliższego kolejnego miejsca; kwiaty rozkwitają tylko tam, gdzie idzie pierwszy raz. Po odsłonięciu wiśni rozbłyskuje brama wyjścia. Ostatnie przejście „Poziom 5 → ogród ukończony → Kwietna ściana”: ogrodnik idzie od wiśni do łuku z róż i znika w bramie, kamera unosi się, a ogród bez cięcia rozpływa się w mapę krainy Wiosenna Łąka; tam ogrodnik idzie ścieżką do Kwietnej ściany, staje, obraca się przodem, podnosi rękę, mgła się rozwiewa i pojawia się napis „Nowy ogród · Kwietna ściana”. Krok jest spokojny (75 px mapy ogrodu na sekundę); marsz trwa 3,0–6,7 s, zależnie od długości trasy z zejściem na trawę. Na starcie ogrodnik stoi tuż za furtką wejścia, a wszystkie miejsca są pod mgłą. Przy przejściu plansza odpływa, tło gry rozjaśnia się w mapę ogrodu, ogrodnik idzie ścieżką do kolejnego miejsca, staje, obraca się przodem, podnosi rękę i dopiero wtedy mgła nad miejscem się rozwiewa; potem opuszcza rękę i pojawia się napis. Plansza wraca na tło: fragment mapy wokół ostatnio odkrytego miejsca, przygaszony pod planszą (Q435). Dźwięku prototyp nie odtwarza; miejsca dźwięków są na osi czasu. <a href="index.html">Prototyp</a> · <a href="podroz.html">Podróż (sceny)</a></p>
+  <div class="lt-tools">
+    <button type="button" id="b-wide" aria-pressed="true">mac-wide 1440×900</button>
+    <button type="button" id="b-phone" aria-pressed="false">iphone-standard 393×852</button>
+    <button type="button" id="b-play" class="is-primary">▶ Odtwórz przejście</button>
+    <button type="button" id="b-all">▶ Odtwórz wszystkie po kolei</button>
+    <button type="button" id="b-replay">▶ Odtwórz jako powtórkę (stuknięcie ×3)</button>
+    <label>klatka <input type="range" id="scrub" min="0" max="14000" step="20" value="0"> <output id="t-out">0,0 s</output></label>
+  </div>
+  <div class="lt-tools" id="steps"><b>Przejście:</b></div>
+  <p id="st-title" style="font-weight:700;margin:0 0 10px"></p>
+  <div class="lt-stage"><div class="lt-frame" id="frame"></div></div>
+  <div class="lt-tl">
+    <h2>Tło gry za planszą (Q435) — po każdym poziomie</h2>
+    <div class="lt-prev" id="prev"></div>
+  </div>
+  <div class="lt-tl">
+    <h2>Oś czasu — warstwy i sekundy</h2>
+    <div class="lt-tlbox" id="tl"></div>
+    <ol class="lt-desc" id="desc"></ol>
+  </div>
+</div>
+<script>
+(async function () {
+  var BG = window.BG, R = window.BGRules;
+  var fx = await (await fetch('assets/fixtures.json', { cache: 'no-store' })).json();
+  /* Silnik świata (BLG-22 etap 1, 2026-11-28): ogrod.html?garden=<id> dla każdego ogrodu z assets/lands/world.json (4 krainy × 4 ogrody).
+     Z world.json: kraina ogrodu (mapa krainy, drogi), położenie ogrodu i następnego na mapie krainy, droga do następnego ogrodu albo do wyjścia krainy,
+     mgła nieodkrytych ogrodów krainy. Mapa ogrodu: garden-<id>.json i .webp; bez nich (albo w starym formacie) strona pokazuje „ogród w budowie”. */
+  var WORLD = await (await fetch('assets/lands/world.json', { cache: 'no-store' })).json();
+  var GKEY = new URLSearchParams(location.search).get('garden') || 'dawn-meadow', LAND = null, GI = -1, LI = -1;
+  WORLD.lands.forEach(function (l, li) { l.gardens.forEach(function (g, gi) { if (g.id === GKEY) { LAND = l; GI = gi; LI = li; } }); });
+  /* Numer poziomu w napisach sceny = poziom gry klasycznej w całej podróży (jak w grze): kraina 20 poziomów, ogród 5 (Q432, Q436). */
+  var GLV = function (k) { return LI * 20 + GI * 5 + k; };
+  var ORD = ['pierwszy', 'drugi', 'trzeci', 'czwarty', 'piąty', 'szósty'];
+  var stopPage = function (html) { var ct = document.querySelector('.lt'); [].forEach.call(ct.children, function (x) { if (!x.matches('h1, p')) x.style.display = 'none'; }); ct.querySelector('h1').insertAdjacentHTML('afterend', '<div class="lt-wip" data-garden-state="in-construction">' + html + '</div>'); document.documentElement.setAttribute('data-prototype-ready', 'true'); };
+  var worldLinks = function () { return WORLD.lands.map(function (l) { return '<b>' + l.name + ':</b> ' + l.gardens.map(function (g) { return g.id === GKEY ? '<b>' + g.name + '</b>' : '<a href="ogrod.html?garden=' + g.id + '">' + g.name + '</a>'; }).join(' · '); }).join('<br>'); };
+  if (!LAND) { document.querySelector('.lt h1').textContent = 'Nieznany ogród „' + GKEY + '”'; stopPage('<p>Tego ogrodu nie ma w świecie podróży (assets/lands/world.json). Ogrody:</p><p>' + worldLinks() + '</p>'); return; }
+  var GW = LAND.gardens[GI], NEXTLAND = GI < 3 ? LAND : WORLD.lands[LI + 1] || null, NEXT = GI < 3 ? LAND.gardens[GI + 1] : NEXTLAND ? NEXTLAND.gardens[0] : null;
+  if (GKEY !== 'dawn-meadow') { document.title = 'Bloomgrid — ogród „' + GW.name + '” (sceny r8)'; document.querySelector('.lt h1').textContent = 'Ogród „' + GW.name + '” — sceny przejść poziomu (ogród ' + (GI + 1) + ' krainy ' + LAND.name + ', 5 poziomów)';
+    document.querySelector('.lt > p').innerHTML = (GW.intro || ORD[GI][0].toUpperCase() + ORD[GI].slice(1) + ' ogród krainy ' + LAND.name + '. Mapa: ' + GW.img + ', współrzędne i trasy: ' + GW.json + '.') + ' <a href="ogrod.html">Łąka o świcie</a> · <a href="index.html">Prototyp</a>'; }
+  document.querySelector('.lt > p').insertAdjacentHTML('afterend', '<p class="lt-world" style="margin:0 0 14px;font-size:13px;line-height:1.6">' + worldLinks() + '</p>');
+  var GM = null, gr = await fetch(GW.json, { cache: 'no-store' }).catch(function () { return null; });
+  if (gr && gr.ok) GM = await gr.json().catch(function () { return null; });
+  if (!GM || !GM.walk || !GM.exitWalk || !GM.elements || GM.elements.length !== 5) {
+    stopPage('<p style="font:800 22px var(--font);margin:8px 0">Ogród w budowie</p><p>Ogród „' + GW.name + '” (kraina ' + LAND.name + ', ogród ' + (GI + 1) + ' z 4) nie ma jeszcze mapy z miejscami i trasami (' + GW.json + '). Instrukcja: tmp/tasks/BLG-22/work/r73/swiat/jak-dodac-ogrod.md.</p>'); return; }
+  var MJ = await (await fetch(LAND.map.json, { cache: 'no-store' })).json(), LPATH = {};
+  Object.keys(MJ.path || {}).forEach(function (k) { LPATH[k] = MJ.path[k].points; }); Object.keys(LAND.paths || {}).forEach(function (k) { LPATH[k] = LAND.paths[k]; });
+  var LP = function (keys) { var out = []; (keys || []).forEach(function (k) { LPATH[k].forEach(function (q, i) { if (out.length && i === 0) return; out.push(q); }); }); return out; };
+  var P1 = { name: GW.name, at: GW.at, stop: GW.stop, n: GI + 1 }, P2, LANDPTS;
+  if (NEXT && NEXTLAND === LAND) { P2 = { name: NEXT.name, at: NEXT.at, stop: NEXT.stop, n: GI + 2 }; LANDPTS = LP(NEXT.pathIn); }
+  else { LANDPTS = LP(LAND.exitPath); var xe = LANDPTS[LANDPTS.length - 1]; P2 = { name: NEXTLAND ? NEXTLAND.name : 'koniec podróży', at: xe, stop: xe, n: 99, cross: true }; }
+  var FOGL = []; LAND.gardens.forEach(function (g, i) { FOGL.push({ n: i + 1, at: g.at, blobs: g.fog }); }); (LAND.decorFog || []).forEach(function (b) { FOGL.push({ n: 1000, at: [b[0] + 1, b[1] + 1], blobs: [b] }); });
+  var CFG = { json: GW.json, img: GW.img, LS: GW.LS || 0.19, exitThrough: GW.exitThrough || GM.exitThrough, prevTrail: [], entry: null };
+  LAND.gardens.forEach(function (g, i) { if (i <= GI && (i >= 1 || LI > 0)) CFG.prevTrail.push(LP(g.pathIn)); }); /* w krainach 2–4 także droga od wejścia krainy (przebyta w zmianie krainy) */
+  if (GI > 0 || LI > 0) { var dd = GW.door; if (!dd) { var vx = GW.at[0] - GW.stop[0], vy = GW.at[1] - GW.stop[1], vl = Math.hypot(vx, vy) || 1, st = Math.min(14, vl / 4); dd = [0, 1, 2, 3].map(function (i) { return [GW.stop[0] + vx / vl * st * i, GW.stop[1] + vy / vl * st * i]; }); } CFG.entry = { door: dd }; }
+  var de = CFG.entry ? CFG.entry.door[CFG.entry.door.length - 1] : GW.stop; CFG.LG = GW.LG || [de[0] - GM.entrance[0] * CFG.LS, de[1] - GM.entrance[1] * CFG.LS];
+  CFG.endTitle = P2.cross ? (NEXTLAND ? 'Nowa kraina · ' + NEXTLAND.name : 'Podróż ukończona') : 'Nowy ogród · ' + P2.name;
+  CFG.endT2 = P2.cross ? (NEXT ? 'Pierwszy ogród: ' + NEXT.name : 'Wszystkie krainy rozkwitły') : LAND.name + ' · ' + ORD[GI + 1] + ' ogród krainy';
+  CFG.endPill = P2.cross ? (NEXTLAND ? 'Dalej · ' + NEXTLAND.name : 'Koniec podróży') : 'Wejście do ogrodu · ' + P2.name;
+  var im1 = new Image(); im1.src = LAND.map.img; await im1.decode();
+  var S = fx.fixtures['default'].strings;
+  await BG.preload();
+  var im0 = new Image(); im0.src = CFG.img; await im0.decode();
+  var h = function (tag, attrs) { var el = document.createElement(tag); Object.keys(attrs || {}).forEach(function (k) { if (k === 'html') el.innerHTML = attrs[k]; else el.setAttribute(k, attrs[k]); }); [].slice.call(arguments, 2).forEach(function (c) { if (c) el.append(c); }); return el; };
+  var EASE = { soft: 'cubic-bezier(.45,0,.2,1)', out: 'cubic-bezier(.16,1,.3,1)', inOut: 'cubic-bezier(.65,0,.35,1)' };
+  var smooth = function (x) { x = Math.max(0, Math.min(1, x)); return x * x * x * (x * (6 * x - 15) + 10); };
+  var lerp = function (a, b, q) { return a + (b - a) * q; };
+  var sec = function (ms) { return (Math.round(ms / 10) / 100).toFixed(2).replace(/0$/, '').replace('.', ','); };
+  var GARDEN = GW.name, EL = GM.elements, KEYS = Object.keys(GM.walk), N = EL.length;
+  var FCOL = ['#E8452C', '#F4BB3D', '#F7F2E6', '#7FA6E8', '#F08CC0'], COLS = ['poppy', 'sun', 'leaf', 'drop', 'berry'];
+  var blossom = function (c) { var p = ''; for (var k = 0; k < 5; k++) p += '<ellipse cx="10" cy="5.2" rx="3.2" ry="4.4" transform="rotate(' + (k * 72) + ' 10 10)" fill="' + c + '" stroke="rgba(80,40,20,.45)" stroke-width=".7"/>'; return '<svg viewBox="0 0 20 20">' + p + '<circle cx="10" cy="10" r="2.4" fill="#FFD24A"/></svg>'; };
+  var sparkSVG = '<svg viewBox="0 0 20 20"><path d="M10 0c.6 5 4.4 8.8 10 10-5.6 1.2-9.4 5-10 10-.6-5-4.4-8.8-10-10 5.6-1.2 9.4-5 10-10z" fill="#FFF8D0"/></svg>';
+
+  /* Przeróbka 3 (Tomasz: „ogrodnik nie może stać dalej niż maksymalna odległość”): trasy GM.walk (v2, najkrótsze) — powrót z trawy na ścieżkę, ścieżka, zejście po trawie do postoju; kwiaty tylko w zakresach bloom
+     najwyżej 80 px mapy 2K od krawędzi mgły miejsca (GM.maxStopDistance); wyjście z ogrodu GM.exitWalk. */
+  /* Ścieżka: krzywe Catmulla-Roma przez gęste punkty z koloru piasku */
+  function smoothPath(pts) { var d = 'M' + pts[0][0] + ' ' + pts[0][1]; for (var i = 0; i < pts.length - 1; i++) { var p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)]; d += ' C' + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1) + ' ' + (p1[1] + (p2[1] - p0[1]) / 6).toFixed(1) + ' ' + (p2[0] - (p3[0] - p1[0]) / 6).toFixed(1) + ' ' + (p2[1] - (p3[1] - p1[1]) / 6).toFixed(1) + ' ' + p2[0] + ' ' + p2[1]; } return d; }
+  var probe = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); probe.setAttribute('style', 'position:absolute;width:0;height:0'); document.body.append(probe);
+  var SEG = {}; KEYS.forEach(function (k) { var p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', smoothPath(GM.walk[k].points)); probe.append(p); SEG[k] = { el: p, len: p.getTotalLength() }; });
+
+  /* Plan marszu: zakręty, gdzie ścieżka zawraca w poziomie o co najmniej 20 px; obrót przez klatkę „przodem”; stała prędkość wzdłuż łuku (jak w A2) */
+  /* Przeróbka 3 (Tomasz: „dłuższe marsze”): spokojny krok — 75 px mapy na sekundę (było 220), po samej ścieżce między dawnymi postojami marsz trwałby 2,0–2,5 s; z zejściem na trawę (reguła postoju) 3,0–6,7 s;
+     klatki chodu nadal z przebytej drogi: pełny cykl 6 klatek co 80 px (było 125 px), czyli ok. 1,1 s na cykl, bez ślizgania stóp. */
+  var TURN = [[110, 1, 0], [120, 0, 0], [180, 2, 0], [120, 0, 1], [110, 1, 1]], TURN_MS = 640, V = 0.075, RAMP = 300, W0 = 1600, CYC = 80;
+  /* Ogród 2: trasa dłuższa niż ok. 500 px idzie trochę szybciej (marsz najwyżej ok. 7 s), krok dłuższy (√ prędkości), żeby rytm nóg został spokojny; Łąka bez zmian (trasy ≤ 477 px). */
+  function walkPlan(pe, LEN, w0, maxMs) {
+    var W0 = w0 || 1600, V = 0.075, cyc = CYC;
+    var HYST = 20, cuts = [], face0 = 0, dir = 0, x0 = pe.getPointAtLength(0).x, ext = x0, extL = 0;
+    for (var L = 0; L <= LEN; L += 2) { var x = pe.getPointAtLength(L).x;
+      if (!dir) { if (Math.abs(x - x0) > HYST) { dir = face0 = x > x0 ? 1 : -1; ext = x; extL = L; } continue; }
+      if ((x - ext) * dir > 0) { ext = x; extL = L; } else if ((ext - x) * dir > HYST) { cuts.push(extL); dir = -dir; ext = x; extL = L; } }
+    V = Math.max(0.075, LEN / ((maxMs || 7000) - (cuts.length + 1) * RAMP - cuts.length * TURN_MS)); cyc = CYC * Math.sqrt(V / 0.075); /* cały marsz z obrotami najwyżej ok. 7 s */
+    var bounds = [0].concat(cuts, [LEN]), segs = [], t = W0, face = face0 || 1;
+    for (var i = 0; i < bounds.length - 1; i++) { var Ls = bounds[i + 1] - bounds[i], d = Math.round((Ls / V + RAMP) / 10) * 10; segs.push({ t0: t, t1: t + d, L0: bounds[i], L1: bounds[i + 1], face: face }); t += d; if (i < bounds.length - 2) { segs.push({ t0: t, t1: t + TURN_MS, turn: true, from: face, to: -face, L: bounds[i + 1] }); t += TURN_MS; face = -face; } }
+    var trap = function (u, T, Ls) { var v = Ls / (T - RAMP); return u < RAMP ? v * u * u / (2 * RAMP) : u < T - RAMP ? v * RAMP / 2 + v * (u - RAMP) : Ls - v * (T - u) * (T - u) / (2 * RAMP); };
+    var seg = function (t) { for (var i = 0; i < segs.length; i++) if (t < segs[i].t1) return segs[i]; return null; };
+    var dist = function (t) { if (t <= W0) return 0; var g = seg(t); if (!g) return LEN; if (g.turn) return g.L; return g.L0 + trap(t - g.t0, g.t1 - g.t0, g.L1 - g.L0); };
+    var timeAt = function (d) { for (var t = W0; t <= segs[segs.length - 1].t1; t += 10) if (dist(t) >= d) return t; return t; };
+    return { segs: segs, tArr: t, w0: W0, face0: face0 || 1, face: face, seg: seg, dist: dist, timeAt: timeAt, cyc: cyc, v: V };
+  }
+  /* Przejście k (1: poziom 1 → 2, 2: poziom 2 → 3, 3: poziom 3 → ogród ukończony): odsłania element k */
+  var C = null, DUR = 10000;
+  function setup(k) {
+    if (k === N + 1) return P2.cross && NEXTLAND ? setupCross() : setupEnd();
+    if (k === 1 && CFG.entry) return setupEntry();
+    var key = KEYS[k - 1], sg = SEG[key], plan = walkPlan(sg.el, sg.len), ARR = plan.tArr, c = { k: k, key: key, pe: sg.el, len: sg.len, plan: plan, ARR: ARR, el: EL[k - 1], last: false };
+    c.CAM = ARR - 500; c.TURN_AT = ARR + 150; c.HAND_UP = ARR + 450; c.LIFT = ARR + 650; c.LIFT_MS = 1500; c.GONE = c.LIFT + c.LIFT_MS; c.HAND_DOWN = c.GONE + 100;
+    c.PILL = c.GONE + 200; c.TITLE = c.GONE + 400; c.FADE = c.TITLE + 1500;
+    if (c.last) { c.NEXT = c.FADE; c.DUR = c.NEXT + 2600; }
+    else { c.BACK = c.FADE + 200; c.DUR = c.BACK + 900; }
+    C = c; DUR = c.DUR; document.getElementById('scrub').max = DUR;
+  }
+  /* Kadr tła gry (Q435): fragment mapy wokół ostatnio odsłoniętego elementu (k = 0: wejście do ogrodu) */
+  function bgFrame(k, W, H) { var cover = Math.max(W / 1376, H / 768), sc = cover * (W < 600 ? 1.15 : 1.7), p = k ? EL[k - 1].at : [GM.entrance[0] - 120, GM.entrance[1] - 90];
+    var X = Math.min(0, Math.max(W - 1376 * sc, W / 2 - p[0] * sc)), Y = Math.min(0, Math.max(H - 768 * sc, H / 2 - p[1] * sc)); return { X: X, Y: Y, sc: sc }; }
+  var camT = function (f) { return 'translate(' + f.X.toFixed(2) + 'px,' + f.Y.toFixed(2) + 'px) scale(' + f.sc.toFixed(4) + ')'; };
+  function gameEl(W, H, phone, pre) {
+    var geo = BG.geometry({ width: W, height: H });
+    var board = BG.board({ geo: geo, S: S, elementId: pre + 'board', elementPrefix: pre });
+    board.render(R.parseBoard(['........', '.ss.....', 'pss..b..', 'pp..bbb.', 'l...ddd.', 'llsp....', 'dllpp.bs', 'ddbbl.ss']), {});
+    var tray = BG.tray({ geo: geo, S: S, elementId: pre + 'tray' }); tray.el.style.width = (3 * geo.slotPx + 2 * geo.slotGap) + 'px';
+    tray.render([{ shape: 't4-down', color: 'berry' }, { shape: 'square2', color: 'leaf' }, { shape: 'line3-h', color: 'drop' }], function (p, i) { return BG.piece({ piece: p, cell: geo.pc, gap: geo.pg, S: S, elementId: pre + 'piece-' + (i + 1), variant: 'static' }); });
+    var score = h('div', { 'class': 'lt-score' }, h('span', {}, S.score), h('b', {}, String(800 * ((C ? C.k : 1) - 1) + 120)));
+    return phone ? h('div', { 'class': 'lt-game' }, score, board.el, tray.el) : h('div', { 'class': 'lt-game' }, board.el, h('div', { 'class': 'lt-side' }, score, tray.el));
+  }
+  function fogLayer(fromK) { var L = h('div', { 'class': 'lt-layer' }), list = []; EL.forEach(function (e) { if (e.n < fromK) return; e.fog.forEach(function (b, i) { var f = BG.fog(b, 'place'); L.append(f); list.push({ el: f, n: e.n, i: i, dx: b[0] - e.at[0], dy: b[1] - e.at[1] }); }); }); return { L: L, list: list }; }
+  /* r8: ogrodnik to component.gardener (BG.gardener), ta sama postać co na mapie podróży; mgła to component.place-fog (BG.fog). */
+  var walkerEl = function () { return BG.gardener(); };
+  /* Przeróbka 3, trasy v2: kwiaty tylko na odcinkach przechodzonych pierwszy raz (bloom: zakresy długości wzdłuż łamanej trasy w JSON); powrót tą samą linią bez kwiatów */
+  var polyLen = function (pts) { var s = 0; for (var i = 1; i < pts.length; i++) s += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return s; };
+  var blooms = function (w, d, len) { var x = d / len * polyLen(w.points); return (w.bloom || []).some(function (r) { return x >= r[0] && x <= r[1]; }); };
+  function trailFor(cam, upToK, curK) { /* ślad kwiatów na drodze przebytej przed tym przejściem */
+    var L = h('div', { 'class': 'lt-layer' }), anim = [];
+    KEYS.forEach(function (k, i) { if (i + 1 > curK) return; var pe = SEG[k].el, len = SEG[k].len;
+      for (var d = 14; d < len - 6; d += 16) { if (!blooms(GM.walk[k], d, len)) continue; var a = pe.getPointAtLength(d), b2 = pe.getPointAtLength(Math.min(len, d + 1)), nx = -(b2.y - a.y), ny = b2.x - a.x, nl = Math.hypot(nx, ny) || 1, side = (d / 16 | 0) % 2 ? 1 : -1;
+        var fl = h('div', { 'class': 'lt-trail', style: 'left:' + (a.x + nx / nl * 6 * side).toFixed(1) + 'px;top:' + (a.y + ny / nl * 6 * side).toFixed(1) + 'px', html: blossom(FCOL[(d / 16 | 0) % 5]) }); L.append(fl); if (i + 1 === curK && curK > upToK) anim.push({ el: fl, d: d }); } });
+    cam.append(L); return anim; }
+
+  /* Fragmenty mapy nad ogrodnikiem (occluders): punkty albo { poly, feetAbove } — drugie tylko gdy stopy są wyżej niż feetAbove (łuk drzwi wejścia) */
+  function occluders(layer) { return (GM.occluders || []).map(function (o) { var poly = o.poly || o, el = h('div', { 'class': 'lt-occ', style: 'background-image:url(' + CFG.img + ');clip-path:polygon(' + poly.map(function (p) { return p[0] + 'px ' + p[1] + 'px'; }).join(',') + ')' }); layer.append(el); return { el: el, feetAbove: o.feetAbove }; }); }
+  function occAnim(occ, posAt, T1, STEP) { occ.forEach(function (o) { if (o.feetAbove == null) return; var kf = []; for (var t = 0; t <= T1; t += STEP) { var p = posAt(t); kf.push({ offset: t / T1, easing: 'steps(1, end)', opacity: p && p.y < o.feetAbove ? 1 : 0 }); } A(o.el, kf, 0, T1, 'linear'); }); }
+  /* tryb osadzenia (podroz.html, ?embed=1): sama scena, skalowana do okna */
+  var EMBED = new URLSearchParams(location.search).get('embed') === '1'; if (EMBED) document.body.classList.add('lt-embed');
+  function fitScale(W, H, phone) { if (EMBED) return Math.min(innerWidth / W, innerHeight / H); var avail = Math.min(frame.parentNode.clientWidth - 28, phone ? 420 : 1440), maxH = innerHeight - 120; return Math.min(avail / W, phone ? Math.min(1, maxH / H) : 1); }
+  var view = 'wide', anims = [], master = null;
+  var frame = document.getElementById('frame'), scrub = document.getElementById('scrub'), tOut = document.getElementById('t-out');
+  function build() {
+    anims.forEach(function (a) { a.cancel(); }); anims = [];
+    var phone = view === 'phone', W = phone ? 393 : 1440, H = phone ? 852 : 900, c = C;
+    var scale = fitScale(W, H, phone);
+    frame.style.width = W * scale + 'px'; frame.style.height = H * scale + 'px';
+    var screen = h('div', { 'class': 'lt-screen ' + (phone ? 'lt-phone bg-phone' : 'lt-wide bg-wide'), style: 'width:' + W + 'px;height:' + H + 'px;transform:scale(' + scale + ')' });
+    var mapL = h('div', { 'class': 'lt-map' }), cam = h('div', { 'class': 'lt-cam' });
+    cam.append(h('img', { 'class': 'map', src: CFG.img, alt: '' }));
+    var trailAnim = trailFor(cam, c.k - 1, c.k);
+    var glow = h('div', { 'class': 'lt-glow', style: 'left:' + c.el.at[0] + 'px;top:' + c.el.at[1] + 'px' }); cam.append(glow);
+    /* ostatnie miejsce ogrodu: na końcu rozbłyskuje brama wyjścia (zapowiedź dalszej drogi) */
+    var exitGlow = h('div', { 'class': 'lt-glow', style: 'left:' + GM.exit[0] + 'px;top:' + (GM.exit[1] + 10) + 'px;width:220px;height:200px;margin:-100px 0 0 -110px' }); if (c.k === N && GM.exit) cam.append(exitGlow);
+    var fog = fogLayer(c.k); cam.append(fog.L);
+    var walker = walkerEl(); cam.append(walker);
+    var occ = occluders(cam);
+    var dim = h('div', { 'class': 'lt-dim' });
+    mapL.append(cam, h('div', { 'class': 'lt-vign' }), dim);
+    var game = gameEl(W, H, phone, 'og.');
+    var light = h('div', { 'class': 'lt-layer lt-light', style: 'opacity:0' }), burst = h('div', { 'class': 'lt-layer' }), conf = h('div', { 'class': 'lt-layer' });
+    for (var i = 0; i < 22; i++) conf.append(h('img', { 'class': 'lt-conf', src: 'assets/img/petal-' + COLS[i % 5] + '.webp', alt: '', style: 'width:' + (phone ? 16 : 24) + 'px;height:' + (phone ? 16 : 24) + 'px;left:' + ((i * 37) % 100) + '%;top:-6%;opacity:0' }));
+    var sparks = h('div', { 'class': 'lt-layer' }); for (i = 0; i < 10; i++) sparks.append(h('div', { 'class': 'lt-spark', style: 'opacity:0', html: sparkSVG }));
+    var lvFrom = c.k, lvTo = c.k + 1;
+    var pill = h('div', { 'class': 'lt-pill' }, (c.k === 1 ? 'Wejście do ogrodu · ' : 'Poziom ' + GLV(c.k - 1) + ' · ') + GARDEN, h('span', { 'class': 'new' }, 'Poziom ' + GLV(c.k) + ' · ' + GARDEN));
+    var title = h('div', { 'class': 'lt-title', style: 'opacity:0' }, h('div', { 'class': 't1' }, h('small', {}, 'Poziom ' + GLV(c.k) + ' · ' + GARDEN), c.el.name), h('br'), h('div', { 'class': 't2', html: '<span style="display:inline-block;width:1.4em;height:1.4em">' + blossom(FCOL[c.k % 5]) + '</span>' + 'Odkryte ' + c.k + ' z ' + N + ' miejsc ogrodu' + (c.k === N ? ' · dalej brama wyjścia' : '') }));
+    var next = h('div', { 'class': 'lt-next', html: 'Dalej: mapa krainy Wiosenna Łąka<small>ogrodnik wyrusza drogą do kolejnego ogrodu</small>' });
+    screen.append(mapL, game, light, burst, conf, sparks, title, next, pill);
+    frame.replaceChildren(screen);
+    return { occ: occ, screen: screen, mapL: mapL, cam: cam, glow: glow, exitGlow: exitGlow, fog: fog, walker: walker, dim: dim, game: game, light: light, burst: burst, conf: conf, sparks: sparks, pill: pill, title: title, next: next, trailAnim: trailAnim, W: W, H: H, phone: phone };
+  }
+  var A = function (el, kf, start, dur, ease, extra) { ease = ease || EASE.out; if (kf.length > 2 && ease !== 'linear' && ease.indexOf('steps') < 0) { kf = kf.map(function (k) { return k.easing ? k : Object.assign({ easing: ease }, k); }); ease = 'linear'; } var o = { duration: dur, delay: start, fill: 'both', easing: ease }; if (extra) Object.keys(extra).forEach(function (k) { o[k] = extra[k]; }); var a = el.animate(kf, o); anims.push(a); return a; };
+  function pose(c, t, plan) {
+    var p = plan || c.plan;
+    if (t < p.w0) { if (c.preFront) { if (t < p.w0 - 260) return { walk: false, f: 2, face: p.face0 }; if (t < p.w0 - 130) return { walk: false, f: 1, face: p.face0 }; } return { walk: false, f: 0, face: p.face0 }; }
+    var g = p.seg(t);
+    if (g && !g.turn) return { walk: true, f: 0, face: g.face };
+    if (g && g.turn) { var u = t - g.t0; for (var i = 0; i < TURN.length; i++) { if (u < TURN[i][0]) return { walk: false, f: TURN[i][1], face: TURN[i][2] ? g.to : g.from }; u -= TURN[i][0]; } }
+    if (t < c.TURN_AT) return { walk: false, f: 0, face: p.face };
+    if (t < c.TURN_AT + 120) return { walk: false, f: 1, face: p.face };
+    if (t < c.HAND_UP) return { walk: false, f: 2, face: p.face };
+    if (t < c.HAND_DOWN) return { walk: false, f: 3, face: p.face };
+    return { walk: false, f: 2, face: p.face };
+  }
+  function schedule(s) {
+    var c = C, phone = s.phone, W = s.W, H = s.H, plan = c.plan;
+    master = s.screen.animate([{ opacity: 1 }, { opacity: 1 }], { duration: DUR, fill: 'both' }); anims.push(master);
+    /* plansza odpływa, z kafli wylatują płatki */
+    A(s.game, [{ opacity: 1, transform: 'none', filter: 'none' }, { opacity: 0, transform: 'scale(.9) translateY(3%)', filter: 'blur(6px)' }], 0, 900, EASE.soft);
+    if (!c.last) A(s.game, [{ opacity: 0, transform: 'scale(.96) translateY(2%)', filter: 'blur(4px)' }, { opacity: 1, transform: 'none', filter: 'none' }], c.BACK, 800, EASE.out, { fill: 'forwards' });
+    else A(s.game, [{ opacity: 0 }, { opacity: 0 }], 900, 100, 'linear', { fill: 'forwards' });
+    var sr = s.screen.getBoundingClientRect(), k0 = sr.width / W, bc = s.game.querySelector('.bg-board').getBoundingClientRect(), bcx = (bc.left + bc.width / 2 - sr.left) / k0, bcy = (bc.top + bc.height / 2 - sr.top) / k0;
+    [].forEach.call(s.game.querySelectorAll('.bg-board .bg-cell[data-variant=filled]'), function (cell, i) { var r = cell.getBoundingClientRect(), x = (r.left + r.width / 2 - sr.left) / k0, y = (r.top + r.height / 2 - sr.top) / k0, dx = x - bcx, dy = y - bcy, d = Math.hypot(dx, dy) || 1, sz = r.width / k0 * .8;
+      var p = s.burst.appendChild(h('img', { src: 'assets/img/petal-' + (cell.getAttribute('data-color') || 'berry') + '.webp', alt: '', style: 'position:absolute;left:' + (x - sz / 2) + 'px;top:' + (y - sz / 2) + 'px;width:' + sz + 'px;height:' + sz + 'px;opacity:0;filter:drop-shadow(0 4px 6px rgba(80,40,0,.3))' }));
+      var fly = (phone ? 120 : 220) + (i % 5) * (phone ? 18 : 34), rot = (i % 2 ? 1 : -1) * (180 + i * 23);
+      A(p, [{ opacity: 0, transform: 'scale(.4) rotate(0)' }, { opacity: 1, transform: 'scale(1.15) rotate(' + rot * .2 + 'deg)', offset: .18 }, { opacity: 0, transform: 'translate(' + (dx / d * fly).toFixed(1) + 'px,' + (dy / d * fly - 30).toFixed(1) + 'px) scale(.7) rotate(' + rot + 'deg)' }], 40 + d * (phone ? 1.2 : .9), 1300, EASE.out); });
+    A(s.light, [{ opacity: 0 }, { opacity: .8, offset: .3 }, { opacity: 0 }], 150, 1600, EASE.soft);
+    [].forEach.call(s.conf.children, function (p, i) { var sway = (i % 2 ? 1 : -1) * (phone ? 30 : 60), fall = H * (1 + (i % 5) * .05);
+      A(p, [{ opacity: 0, transform: 'translate(0,0) rotate(0)' }, { opacity: 1, offset: .12 }, { transform: 'translate(' + sway + 'px,' + fall * .45 + 'px) rotate(' + (i * 50) + 'deg)', offset: .45 }, { opacity: 0, transform: 'translate(' + (-sway * .4) + 'px,' + fall + 'px) rotate(' + (i * 110) + 'deg)' }], 300 + (i * 53) % 700, 2200, 'cubic-bezier(.3,.1,.5,1)'); });
+    /* przygaszenie tła gry znika, gdy plansza odpływa; wraca z planszą (Q435) */
+    A(s.dim, [{ opacity: 1 }, { opacity: 0 }], 200, 900, EASE.soft);
+    if (!c.last) A(s.dim, [{ opacity: 0 }, { opacity: 1 }], c.FADE, 900, EASE.soft, { fill: 'forwards', composite: 'replace' });
+    /* kamera: z kadru tła gry (ostatnio odsłonięte miejsce) do ogrodnika, za nim, kadr ogrodnika i miejsca, potem kadr nowego tła albo cała mapa */
+    var f0 = bgFrame(c.k - 1, W, H), f1 = bgFrame(c.k, W, H), cover = Math.max(W / 1376, H / 768), fAll = { X: 0, Y: 0, sc: cover };
+    fAll.X = Math.min(0, Math.max(W - 1376 * cover, W / 2 - 688 * cover)); fAll.Y = Math.min(0, Math.max(H - 768 * cover, H / 2 - 384 * cover));
+    var sWalk = cover * (phone ? 1.3 : 1.55), stop = c.el.stop, at = c.el.at, F = [phone ? stop[0] * .65 + at[0] * .35 : stop[0] * .5 + at[0] * .5, (stop[1] - 45) * .5 + at[1] * .5], lastK = c.k === N && GM.exit;
+    if (lastK && !phone) F = [(stop[0] + at[0] + GM.exit[0]) / 3, (stop[1] - 45 + at[1] + GM.exit[1] + 60) / 3]; /* kadr końca (wide): ogrodnik, ostatnie miejsce i brama wyjścia */
+    /* phone (etap 3, Lider): ogrodnik przy obrocie, ręce i mgle cały w kadrze — środek kadru najwyżej 100 px pola w bok i 150 px w pionie od postoju; brama wyjścia dopiero w marszu do niej */
+    if (phone) F = [Math.max(stop[0] - 100, Math.min(stop[0] + 100, F[0])), Math.max(stop[1] - 45 - 150, Math.min(stop[1] - 45 + 150, F[1]))];
+    var STEP = 20, T0 = 0, T1 = DUR, camKF = [], wKF = [], faceKF = [], sprKF = [], poseKF = [], p0 = c.pe.getPointAtLength(0), cx = (W / 2 - f0.X) / f0.sc, cy = (H / 2 - f0.Y) / f0.sc, sc = f0.sc;
+    for (var t = T0; t <= T1; t += STEP) {
+      var dd = plan.dist(t), w = c.pe.getPointAtLength(dd), tx, ty, ts, ay = H / 2, kk = 1 - Math.exp(-STEP / 260), X, Y;
+      if (t < 700) { tx = cx; ty = cy; ts = sc; }
+      else if (t < c.CAM) { var ah = c.pe.getPointAtLength(plan.dist(t + 450)); tx = (w.x + ah.x) / 2; ty = (w.y + ah.y) / 2 - 30; ts = sWalk; kk = (1 - Math.exp(-STEP / (t < 1600 ? 200 : 300))) * smooth((t - 700) / 900); /* przeróbka 3: kamera rusza łagodnie, bez skoku w 0,7 s */ }
+      else if (t < c.FADE) { var q = smooth((t - c.CAM) / 1300); tx = lerp(w.x, F[0], q); ty = lerp(w.y - 30, F[1], q); ts = sWalk * (1 + (lastK ? -.08 : .12) * q); ay = H / 2 - H * .08 * q; }
+      else { var fe = c.last ? fAll : f1, q2 = smooth((t - c.FADE) / 1100); tx = lerp(F[0], (W / 2 - fe.X) / fe.sc, q2); ty = lerp(F[1], (H / 2 - fe.Y) / fe.sc, q2); ts = lerp(sWalk * 1.12, fe.sc, q2); ay = lerp(H / 2 - H * .08, H / 2, q2); kk = 1 - Math.exp(-STEP / 140); }
+      cx += (tx - cx) * kk; cy += (ty - cy) * kk; sc += (ts - sc) * kk;
+      X = W / 2 - cx * sc; Y = ay - cy * sc; X = Math.min(0, Math.max(W - 1376 * sc, X)); Y = Math.min(0, Math.max(H - 768 * sc, Y));
+      var off = t / T1, ps = pose(c, t), ph = dd / plan.cyc;
+      camKF.push({ offset: off, transform: 'translate(' + X.toFixed(2) + 'px,' + Y.toFixed(2) + 'px) scale(' + sc.toFixed(4) + ')' });
+      wKF.push({ offset: off, transform: 'translate(' + (w.x - 19).toFixed(2) + 'px,' + (w.y - 88).toFixed(2) + 'px)' });
+      faceKF.push({ offset: off, easing: 'steps(1, end)', transform: 'scaleX(' + ps.face + ')' });
+      sprKF.push({ offset: off, easing: 'steps(1, end)', opacity: ps.walk ? 1 : 0, backgroundPosition: (Math.floor(ph * 6) % 6) * 20 + '% 0', transform: 'rotate(' + (ps.walk ? 1.2 * Math.sin(ph * Math.PI) : 0).toFixed(2) + 'deg)' });
+      poseKF.push({ offset: off, easing: 'steps(1, end)', opacity: ps.walk ? 0 : 1, backgroundPosition: (ps.f * 100 / 3).toFixed(3) + '% 0' });
+    }
+    A(s.cam, camKF, 0, T1, 'linear');
+    occAnim(s.occ, function (t) { return c.pe.getPointAtLength(plan.dist(t)); }, T1, STEP);
+    A(s.walker, wKF, 0, T1, 'linear');
+    var body = s.walker.querySelector('.body');
+    A(body, faceKF, 0, T1, 'linear'); A(body.querySelector('.spr'), sprKF, 0, T1, 'linear'); A(body.querySelector('.pose'), poseKF, 0, T1, 'linear');
+    A(body.querySelector('.pose'), [{ transform: 'scale(1,1)' }, { transform: 'scale(1.006,1.014)' }, { transform: 'scale(1,1)' }], 0, 1600, 'ease-in-out', { iterations: T1 / 1600, composite: 'replace' });
+    A(s.walker, [{ opacity: 0 }, { opacity: 1 }], 700, 400, EASE.soft);
+    /* ślad kwiatów na bieżącym odcinku */
+    s.trailAnim.forEach(function (o) { A(o.el, [{ opacity: 0, transform: 'scale(0) rotate(-60deg)' }, { opacity: 1, transform: 'scale(1.25) rotate(8deg)', offset: .6 }, { opacity: 1, transform: 'scale(1) rotate(0)' }], plan.timeAt(o.d) + 140, 520, EASE.out); });
+    /* mgła: dryf; nad elementem k rozwiewa się dopiero po uniesieniu ręki */
+    s.fog.list.forEach(function (f, j) { var dir = Math.atan2(f.dy || -1, f.dx || -1);
+      if (f.n === c.k) A(f.el, [{ opacity: 1, transform: 'translate(0,0) scale(1)' }, { opacity: 0, transform: 'translate(' + (Math.cos(dir) * 60).toFixed(1) + 'px,' + (Math.sin(dir) * 40 - 20).toFixed(1) + 'px) scale(1.4)' }], c.LIFT + f.i * 80, c.LIFT_MS - f.i * 80, EASE.soft, { fill: 'forwards' });
+      else A(f.el, [{ transform: 'translate(0,0)' }, { transform: 'translate(' + (j % 2 ? 9 : -9) + 'px,' + (j % 3 - 1) * 4 + 'px)' }], 0, DUR, EASE.soft); });
+    A(s.glow, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.1)', offset: .45 }, { opacity: .7, transform: 'scale(1)' }], c.LIFT, 1300, EASE.out);
+    if (c.k === N) A(s.exitGlow, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.1)', offset: .5 }, { opacity: .8, transform: 'scale(1)' }], c.TITLE + 300, 1400, EASE.out);
+    /* etykieta i napis po zniknięciu mgły */
+    A(s.pill.querySelector('.new'), [{ opacity: 0 }, { opacity: 1 }], c.PILL, 500, EASE.soft);
+    A(s.pill, [{ transform: 'translateX(-50%) scale(1)' }, { transform: 'translateX(-50%) scale(1.12)', offset: .45 }, { transform: 'translateX(-50%) scale(1)' }], c.PILL, 600, EASE.out);
+    var t1r = s.title.querySelector('.t1').getBoundingClientRect(), scr = s.screen.getBoundingClientRect(), k1 = scr.width / W, tcx = (t1r.left + t1r.width / 2 - scr.left) / k1, tcy = (t1r.top + t1r.height / 2 - scr.top) / k1, trx = t1r.width / k1 / 2 + (phone ? 8 : 24), try_ = t1r.height / k1 / 2 + (phone ? 10 : 18);
+    A(s.title, [{ opacity: 0, transform: 'translate(-50%,18%) scale(.9)', filter: 'blur(6px)' }, { opacity: 1, transform: 'translate(-50%,0) scale(1.02)', filter: 'blur(0)', offset: .2 }, { opacity: 1, transform: 'translate(-50%,0) scale(1)', offset: .32 }, { opacity: 1, filter: 'blur(0)', offset: .86 }, { opacity: 0, transform: 'translate(-50%,6%) scale(.98)', filter: 'blur(3px)' }], c.TITLE, 2000, EASE.out);
+    A(s.title.querySelector('.t2'), [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], c.TITLE + 450, 500, EASE.out);
+    [].forEach.call(s.sparks.children, function (sp, i) { sp.style.left = (tcx + Math.cos(i / 10 * 6.283) * trx).toFixed(1) + 'px'; sp.style.top = (tcy + Math.sin(i / 10 * 6.283) * try_).toFixed(1) + 'px';
+      A(sp, [{ opacity: 0, transform: 'scale(0) rotate(0)' }, { opacity: 1, transform: 'scale(1.3) rotate(45deg)', offset: .4 }, { opacity: 0, transform: 'scale(.4) rotate(90deg)' }], c.TITLE + 150 + i * 90, 900, EASE.out); });
+    A(s.light, [{ opacity: 0 }, { opacity: .35, offset: .3 }, { opacity: 0 }], c.TITLE, 1800, EASE.soft, { fill: 'forwards', composite: 'replace' });
+    if (c.last) A(s.next, [{ opacity: 0, transform: 'translate(-50%,-40%) scale(.94)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1)' }], c.NEXT + 600, 700, EASE.out, { fill: 'forwards' });
+  }
+  function layers(c) {
+    var walk = c.plan.segs.map(function (g) { return [g.t0, g.t1, g.turn ? 'obrót' : 'marsz']; });
+    return [
+      { id: 'W1', name: 'Plansza, trójka, wynik', color: '#7A5230', parts: [[0, 900, 'odpływa, płatki z kafli']].concat(c.last ? [] : [[c.BACK, c.BACK + 800, 'wraca na nowe tło']]) },
+      { id: 'W2', name: 'Tło gry → mapa ogrodu', color: '#5A8F80', parts: [[200, 1100, 'przygaszenie znika']].concat(c.last ? [[c.FADE, c.FADE + 1100, 'cała mapa ogrodu']] : [[c.FADE, c.FADE + 900, 'przygaszenie wraca (Q435)']]) },
+      { id: 'W3', name: 'Kamera', color: '#2F6BB0', parts: [[700, c.CAM, 'za ogrodnikiem'], [c.CAM, c.CAM + 1300, 'kadr: ogrodnik i miejsce'], [c.FADE, c.FADE + 1100, c.last ? 'odjazd na cały ogród' : 'kadr tła gry']] },
+      { id: 'W4', name: 'Ogrodnik i ślad kwiatów', color: '#3E8E3A', parts: walk.concat([[c.ARR, c.HAND_UP, 'staje, przodem'], [c.HAND_UP, c.HAND_DOWN, 'ręka w górze']]) },
+      { id: 'W5', name: 'Mgła nad miejscami', color: '#8A99A8', parts: [[0, c.LIFT, 'mgła nad miejscami ' + c.k + '–3'], [c.LIFT, c.GONE, 'rozwiewa się nad: ' + c.el.name]] },
+      { id: 'W6', name: 'Etykieta i napis', color: '#B4321E', parts: [[c.PILL, c.PILL + 500, 'etykieta'], [c.TITLE, c.TITLE + 2000, c.last ? 'ogród ukończony' : 'napis poziomu']].concat(c.last ? [[c.NEXT + 600, c.DUR, 'dalej: mapa krainy']] : []) },
+      { id: 'D', name: 'Dźwięk (opis)', color: '#222', parts: [[100, 1300, 'dzwonek poziomu'], [1600, c.ARR, 'kroki, muzyka ogrodu'], [c.LIFT, c.GONE, 'rozwianie mgły'], [c.TITLE, c.TITLE + 600, c.last ? 'fanfara ogrodu' : 'akord napisu']] }
+    ];
+  }
+  function describe(c) {
+    var walk = c.plan.segs.map(function (g) { return (g.turn ? 'obrót przez klatkę przodem ' : 'marsz ') + sec(g.t0) + '–' + sec(g.t1) + ' s'; }).join(', ');
+    var from = c.k === 1 ? 'od wejścia do ogrodu' : 'od miejsca „' + EL[c.k - 2].name + '”';
+    return [
+      '0,0–1,1 s — plansza odpływa, z kafli wylatują płatki, krótki błysk światła; przygaszenie tła znika i za planszą widać mapę ogrodu w kadrze ' + (c.k === 1 ? 'wejścia' : 'miejsca „' + EL[c.k - 2].name + '”') + ' (to samo, co było tłem gry). Ogrodnik stoi tam, gdzie skończył poprzedni poziom; miejsca ' + c.k + '–' + N + ' są pod mgłą, ślad kwiatów leży na przebytej drodze.',
+      '1,6–' + sec(c.ARR) + ' s — ogrodnik idzie środkiem ścieżki ' + from + ' do miejsca „' + c.el.name + '”: ' + walk + '. Za nim rozkwitają kwiaty; kamera płynnie za nim podąża.',
+      sec(c.ARR) + ' s — staje (mgła nad miejscem cała); ' + sec(c.TURN_AT) + ' s obraca się przodem, ' + sec(c.HAND_UP) + ' s podnosi rękę; dopiero wtedy ' + sec(c.LIFT) + '–' + sec(c.GONE) + ' s mgła nad „' + c.el.name + '” rozwiewa się, miejsce rozbłyskuje; ' + sec(c.HAND_DOWN) + ' s opuszcza rękę. ' + sec(c.PILL) + ' s etykieta.',
+      sec(c.TITLE) + '–' + sec(c.TITLE + 2000) + ' s — napis u dołu kadru: „' + (c.last ? 'Ogród ukończony · ' + GARDEN : 'Poziom ' + c.k + ' · ' + GARDEN) + '” nad dużym „' + c.el.name + '”, linia „Odkryte ' + c.k + ' z ' + N + ' miejsc ogrodu”.' + (c.k === N ? ' To ostatni poziom ogrodu: po poziomie 5 ogrodnik wychodzi bramą na mapę krainy do ogrodu „' + P2.name + '” (ostatnie przejście na tej stronie).' : ''),
+      c.last ? sec(c.FADE) + '–' + sec(c.DUR) + ' s — kamera odjeżdża na cały ogród (wszystkie trzy miejsca odkryte); ' + sec(c.NEXT + 600) + ' s zapowiedź „Dalej: mapa krainy Wiosenna Łąka” — następna scena to droga do kolejnego ogrodu na mapie krainy (A2).'
+        : sec(c.FADE) + '–' + sec(c.DUR) + ' s — kamera ustawia kadr wokół „' + c.el.name + '”, wraca przygaszenie (to nowe tło gry, Q435); plansza (bez zmian), trójka i wynik wracają (' + sec(c.BACK) + '–' + sec(c.BACK + 800) + ' s).'
+    ];
+  }
+  /* ===== Zakończenie ogrodu (przeróbka 3, Tomasz: „ciągłość na końcu ogrodu”): poziom 5 → ogród ukończony → Kwietna ściana =====
+     Ogrodnik idzie od wiśni drogą do łuku z róż i znika w bramie; kamera unosi się, a mapa ogrodu maleje i rozpływa się w swoje miejsce
+     na mapie krainy (Łąka o świcie, róg dolny lewy) — jedna oś kamery w pikselach mapy krainy, bez cięcia. Na mapie krainy ogrodnik idzie
+     gęstą ścieżką 1-2 do Kwietnej ściany, staje, obraca się przodem, podnosi rękę, mgła nad Kwietną ścianą się rozwiewa, napis „Nowy ogród · Kwietna ściana”. */
+  var LS = CFG.LS, LG = CFG.LG; /* mapa ogrodu w polu mapy krainy: skala i lewy górny róg (Łąka: środek ok. 140; 693, przy miejscu „Łąka o świcie” 130; 690; Kwietna ściana: drzwi wejścia ogrodu na drzwiach muru z mapy krainy) */
+  /* mgła ogrodów na mapie krainy: FOGL z world.json (wcześniej stała FOGM Łąki) */
+  var mkPath = function (pts) { var p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', smoothPath(pts)); probe.append(p); return { el: p, len: p.getTotalLength() }; };
+  var EXIT0 = mkPath(GM.exitWalk.points); /* sama trasa wyjścia (do przeliczenia kwiatów) */
+  var EXIT = mkPath(GM.exitWalk.points.concat(CFG.exitThrough)); /* od ostatniego postoju przez drogę i bramę wyjścia */
+  var LANDW = mkPath(LANDPTS); /* mapa krainy: ten ogród → następny ogród albo wyjście krainy */
+  var NOPOSE = { TURN_AT: 1e9, HAND_UP: 1e9, HAND_DOWN: 1e9 };
+  /* ślad kwiatów na odcinkach mapy krainy przebytych w poprzednich ogrodach (tu: 1-2 przed Kwietną ścianą) — już rozkwitły */
+  function prevLandTrail(cam) { CFG.prevTrail.forEach(function (pts) { prevTrailOne(cam, pts); }); }
+  function prevTrailOne(cam, pts) { var L = h('div', { 'class': 'lt-layer' }), pg = mkPath(pts);
+    for (var d = 14; d < pg.len - 6; d += 16) { var a = pg.el.getPointAtLength(d), b2 = pg.el.getPointAtLength(Math.min(pg.len, d + 1)), nx = -(b2.y - a.y), ny = b2.x - a.x, nl = Math.hypot(nx, ny) || 1, side = (d / 16 | 0) % 2 ? 1 : -1;
+      L.append(h('div', { 'class': 'lt-trail', style: 'left:' + (a.x + nx / nl * 6 * side).toFixed(1) + 'px;top:' + (a.y + ny / nl * 6 * side).toFixed(1) + 'px', html: blossom(FCOL[(d / 16 | 0) % 5]) })); } cam.append(L); }
+  function setupEnd() {
+    var c = { k: N + 1, end: true, el: EL[N - 1], last: true };
+    c.gplan = walkPlan(EXIT.el, EXIT.len, 1600); c.G_ARR = c.gplan.tArr;
+    c.GATE = c.gplan.timeAt(EXIT.len - 34); /* stopy pod łukiem: ogrodnik znika w bramie */
+    c.RISE = c.G_ARR - 300; c.RISE_MS = 3000; c.RISE_END = c.RISE + c.RISE_MS;
+    c.LAND_IN = c.RISE + 1700; c.L_W0 = c.RISE_END + 300;
+    c.lplan = walkPlan(LANDW.el, LANDW.len, c.L_W0); c.plan = c.lplan; c.pe = LANDW.el; c.ARR = c.lplan.tArr;
+    c.CAM = c.ARR - 500; c.TURN_AT = c.ARR + 150; c.HAND_UP = c.ARR + 450; c.LIFT = c.ARR + 650; c.LIFT_MS = 1500; c.GONE = c.LIFT + c.LIFT_MS; c.HAND_DOWN = c.GONE + 100;
+    c.PILL0 = 1300; c.PILL = c.GONE + 200; c.TITLE = c.GONE + 400; c.DUR = c.TITLE + 3200;
+    C = c; DUR = c.DUR; document.getElementById('scrub').max = DUR;
+  }
+  function buildEnd() {
+    anims.forEach(function (a) { a.cancel(); }); anims = [];
+    var phone = view === 'phone', W = phone ? 393 : 1440, H = phone ? 852 : 900, c = C;
+    var scale = fitScale(W, H, phone);
+    frame.style.width = W * scale + 'px'; frame.style.height = H * scale + 'px';
+    var screen = h('div', { 'class': 'lt-screen ' + (phone ? 'lt-phone bg-phone' : 'lt-wide bg-wide'), style: 'width:' + W + 'px;height:' + H + 'px;transform:scale(' + scale + ')' });
+    var mapL = h('div', { 'class': 'lt-map' }), cam = h('div', { 'class': 'lt-cam' });
+    var land = h('img', { 'class': 'map', src: LAND.map.img, alt: '' }); cam.append(land);
+    var glow1 = h('div', { 'class': 'lt-glow', style: 'left:' + P1.at[0] + 'px;top:' + (P1.at[1] - 10) + 'px;width:240px;height:170px;margin:-85px 0 0 -120px' });
+    /* mapa ogrodu jako warstwa w polu mapy krainy */
+    var gw = h('div', { 'class': 'lt-gwrap', style: 'transform:translate(' + LG[0] + 'px,' + LG[1] + 'px) scale(' + LS + ')' });
+    gw.append(h('img', { 'class': 'map', src: CFG.img, alt: '' }));
+    trailFor(gw, N, N);
+    var exitGlow = h('div', { 'class': 'lt-glow', style: 'left:' + GM.exit[0] + 'px;top:' + (GM.exit[1] + 10) + 'px;width:220px;height:200px;margin:-100px 0 0 -110px' }); gw.append(exitGlow);
+    var etrail = h('div', { 'class': 'lt-layer' }), eAnim = []; gw.append(etrail);
+    for (var d = 14; d < EXIT.len - 40; d += 16) { if (!blooms(GM.exitWalk, d, EXIT0.len)) continue; var a = EXIT.el.getPointAtLength(d), b2 = EXIT.el.getPointAtLength(Math.min(EXIT.len, d + 1)), nx = -(b2.y - a.y), ny = b2.x - a.x, nl = Math.hypot(nx, ny) || 1, side = (d / 16 | 0) % 2 ? 1 : -1;
+      var fl = h('div', { 'class': 'lt-trail', style: 'left:' + (a.x + nx / nl * 6 * side).toFixed(1) + 'px;top:' + (a.y + ny / nl * 6 * side).toFixed(1) + 'px', html: blossom(FCOL[(d / 16 | 0) % 5]) }); etrail.append(fl); eAnim.push({ el: fl, d: d }); }
+    var gWalker = walkerEl(); gw.append(gWalker); var gocc = occluders(gw);
+    cam.append(gw, glow1); prevLandTrail(cam);
+    /* mapa krainy: ślad kwiatów na drodze 1-2, mgła nad ogrodami 2–6, poświata Kwietnej ściany, ogrodnik */
+    var ltrail = h('div', { 'class': 'lt-layer' }), lAnim = []; cam.append(ltrail);
+    for (d = 14; d < LANDW.len - 6; d += 16) { a = LANDW.el.getPointAtLength(d); b2 = LANDW.el.getPointAtLength(Math.min(LANDW.len, d + 1)); nx = -(b2.y - a.y); ny = b2.x - a.x; nl = Math.hypot(nx, ny) || 1; side = (d / 16 | 0) % 2 ? 1 : -1;
+      fl = h('div', { 'class': 'lt-trail', style: 'left:' + (a.x + nx / nl * 6 * side).toFixed(1) + 'px;top:' + (a.y + ny / nl * 6 * side).toFixed(1) + 'px;opacity:0', html: blossom(FCOL[(d / 16 | 0) % 5]) }); ltrail.append(fl); lAnim.push({ el: fl, d: d }); }
+    var fogL = h('div', { 'class': 'lt-layer' }), fogs = [];
+    FOGL.forEach(function (F) { var n = F.n; if (+n < P2.n) return; var g = F; F.blobs.forEach(function (b, k) { var el = BG.fog(b, 'land'); fogL.append(el); fogs.push({ el: el, n: +n, k: k, dx: (b[0] - g.at[0]) || -1, dy: (b[1] - g.at[1]) || -1 }); }); });
+    cam.append(fogL);
+    var glow2 = h('div', { 'class': 'lt-glow', style: 'left:' + P2.at[0] + 'px;top:' + P2.at[1] + 'px;width:380px;height:270px;margin:-135px 0 0 -190px' }); cam.append(glow2);
+    var lWalker = walkerEl(); cam.append(lWalker);
+    var dim = h('div', { 'class': 'lt-dim' });
+    mapL.append(cam, h('div', { 'class': 'lt-vign' }), dim);
+    var game = gameEl(W, H, phone, 'og.');
+    var light = h('div', { 'class': 'lt-layer lt-light', style: 'opacity:0' }), burst = h('div', { 'class': 'lt-layer' }), conf = h('div', { 'class': 'lt-layer' });
+    for (var i = 0; i < 22; i++) conf.append(h('img', { 'class': 'lt-conf', src: 'assets/img/petal-' + COLS[i % 5] + '.webp', alt: '', style: 'width:' + (phone ? 16 : 24) + 'px;height:' + (phone ? 16 : 24) + 'px;left:' + ((i * 37) % 100) + '%;top:-6%;opacity:0' }));
+    /* wzlot kamery: jasna mgiełka i obłoki mijane w górę */
+    var veil = h('div', { 'class': 'lt-layer lt-veil', style: 'opacity:0' }), clouds = h('div', { 'class': 'lt-layer' });
+    [[18, 30, 60], [70, 22, 70], [45, 62, 80], [85, 70, 55], [8, 78, 65], [55, 8, 50], [30, 45, 45]].forEach(function (q) { clouds.append(h('div', { 'class': 'lt-cloud', style: 'left:' + q[0] + '%;top:' + q[1] + '%;width:' + q[2] + 'vmax;height:' + q[2] * .55 + 'vmax;opacity:0' })); });
+    var sparks = h('div', { 'class': 'lt-layer' }); for (i = 0; i < 10; i++) sparks.append(h('div', { 'class': 'lt-spark', style: 'opacity:0', html: sparkSVG }));
+    var pill = h('div', { 'class': 'lt-pill lt-pill-g' }, h('span', { 'data-p': 0 }, 'Poziom ' + GLV(N) + ' · ' + GARDEN), h('span', { 'data-p': 1, style: 'opacity:0' }, 'Ogród ukończony · ' + GARDEN), h('span', { 'data-p': 2, style: 'opacity:0' }, CFG.endPill));
+    var title = h('div', { 'class': 'lt-title lt-title-end', style: 'opacity:0' }, h('div', { 'class': 't1' }, h('small', {}, 'Ogród ukończony · ' + GARDEN), CFG.endTitle), h('br'), h('div', { 'class': 't2', html: '<span style="display:inline-block;width:1.4em;height:1.4em">' + blossom(FCOL[4]) + '</span>' + CFG.endT2 }));
+    screen.append(mapL, game, light, burst, conf, veil, clouds, sparks, title, pill);
+    frame.replaceChildren(screen);
+    return { gocc: gocc, screen: screen, mapL: mapL, cam: cam, land: land, gw: gw, glow1: glow1, glow2: glow2, exitGlow: exitGlow, eAnim: eAnim, lAnim: lAnim, fogs: fogs, gWalker: gWalker, lWalker: lWalker, dim: dim, game: game, light: light, burst: burst, conf: conf, veil: veil, clouds: clouds, sparks: sparks, pill: pill, title: title, W: W, H: H, phone: phone };
+  }
+  function walkerKF(s, el, pe, plan, pc, T1, STEP) { /* pozycja, kierunek, klatki chodu i pozy ogrodnika na jednej ścieżce */
+    var wKF = [], faceKF = [], sprKF = [], poseKF = [];
+    for (var t = 0; t <= T1; t += STEP) { var dd = plan.dist(t), w = pe.getPointAtLength(dd), off = t / T1, ps = pose(pc, t, plan), ph = dd / plan.cyc;
+      wKF.push({ offset: off, transform: 'translate(' + (w.x - 19).toFixed(2) + 'px,' + (w.y - 88).toFixed(2) + 'px)' });
+      faceKF.push({ offset: off, easing: 'steps(1, end)', transform: 'scaleX(' + ps.face + ')' });
+      sprKF.push({ offset: off, easing: 'steps(1, end)', opacity: ps.walk ? 1 : 0, backgroundPosition: (Math.floor(ph * 6) % 6) * 20 + '% 0', transform: 'rotate(' + (ps.walk ? 1.2 * Math.sin(ph * Math.PI) : 0).toFixed(2) + 'deg)' });
+      poseKF.push({ offset: off, easing: 'steps(1, end)', opacity: ps.walk ? 0 : 1, backgroundPosition: (ps.f * 100 / 3).toFixed(3) + '% 0' }); }
+    A(el, wKF, 0, T1, 'linear'); var body = el.querySelector('.body');
+    A(body, faceKF, 0, T1, 'linear'); A(body.querySelector('.spr'), sprKF, 0, T1, 'linear'); A(body.querySelector('.pose'), poseKF, 0, T1, 'linear');
+    A(body.querySelector('.pose'), [{ transform: 'scale(1,1)' }, { transform: 'scale(1.006,1.014)' }, { transform: 'scale(1,1)' }], 0, 1600, 'ease-in-out', { iterations: T1 / 1600, composite: 'replace' });
+  }
+  function scheduleEnd(s) {
+    var c = C, phone = s.phone, W = s.W, H = s.H;
+    master = s.screen.animate([{ opacity: 1 }, { opacity: 1 }], { duration: DUR, fill: 'both' }); anims.push(master);
+    /* plansza odpływa w płatki i nie wraca (koniec ogrodu) */
+    A(s.game, [{ opacity: 1, transform: 'none', filter: 'none' }, { opacity: 0, transform: 'scale(.9) translateY(3%)', filter: 'blur(6px)' }], 0, 900, EASE.soft);
+    var sr = s.screen.getBoundingClientRect(), k0 = sr.width / W, bc = s.game.querySelector('.bg-board').getBoundingClientRect(), bcx = (bc.left + bc.width / 2 - sr.left) / k0, bcy = (bc.top + bc.height / 2 - sr.top) / k0;
+    [].forEach.call(s.game.querySelectorAll('.bg-board .bg-cell[data-variant=filled]'), function (cell, i) { var r = cell.getBoundingClientRect(), x = (r.left + r.width / 2 - sr.left) / k0, y = (r.top + r.height / 2 - sr.top) / k0, dx = x - bcx, dy = y - bcy, d = Math.hypot(dx, dy) || 1, sz = r.width / k0 * .8;
+      var p = s.burst.appendChild(h('img', { src: 'assets/img/petal-' + (cell.getAttribute('data-color') || 'berry') + '.webp', alt: '', style: 'position:absolute;left:' + (x - sz / 2) + 'px;top:' + (y - sz / 2) + 'px;width:' + sz + 'px;height:' + sz + 'px;opacity:0;filter:drop-shadow(0 4px 6px rgba(80,40,0,.3))' }));
+      var fly = (phone ? 120 : 220) + (i % 5) * (phone ? 18 : 34), rot = (i % 2 ? 1 : -1) * (180 + i * 23);
+      A(p, [{ opacity: 0, transform: 'scale(.4) rotate(0)' }, { opacity: 1, transform: 'scale(1.15) rotate(' + rot * .2 + 'deg)', offset: .18 }, { opacity: 0, transform: 'translate(' + (dx / d * fly).toFixed(1) + 'px,' + (dy / d * fly - 30).toFixed(1) + 'px) scale(.7) rotate(' + rot + 'deg)' }], 40 + d * (phone ? 1.2 : .9), 1300, EASE.out); });
+    A(s.light, [{ opacity: 0 }, { opacity: .8, offset: .3 }, { opacity: 0 }], 150, 1600, EASE.soft);
+    [].forEach.call(s.conf.children, function (p, i) { var sway = (i % 2 ? 1 : -1) * (phone ? 30 : 60), fall = H * (1 + (i % 5) * .05);
+      A(p, [{ opacity: 0, transform: 'translate(0,0) rotate(0)' }, { opacity: 1, offset: .12 }, { transform: 'translate(' + sway + 'px,' + fall * .45 + 'px) rotate(' + (i * 50) + 'deg)', offset: .45 }, { opacity: 0, transform: 'translate(' + (-sway * .4) + 'px,' + fall + 'px) rotate(' + (i * 110) + 'deg)' }], 300 + (i * 53) % 700, 2200, 'cubic-bezier(.3,.1,.5,1)'); });
+    A(s.dim, [{ opacity: 1 }, { opacity: 0 }], 200, 900, EASE.soft);
+    /* kamera: jedna oś w polu mapy krainy; w ogrodzie liczona w polu ogrodu i przeliczana (skala / LS) */
+    var STEP = 20, T1 = DUR, cover = Math.max(W / 1376, H / 768), sWalk = cover * (phone ? 1.3 : 1.55);
+    var f0 = bgFrame(N, W, H), gcx = (W / 2 - f0.X) / f0.sc, gcy = (H / 2 - f0.Y) / f0.sc, gsc = f0.sc;
+    var sLand = phone ? Math.max(cover, 1.5) : Math.max(cover, 1.55), sE = sLand * 1.15, sMin = sE * .78, s1 = sLand * (phone ? 1.12 : 1.28);
+    var lw0 = LANDW.el.getPointAtLength(0), lw1 = LANDW.el.getPointAtLength(LANDW.len), E = [lw0.x + (phone ? 20 : 60), lw0.y - 40];
+    var F = [phone ? lw1.x * .7 + P2.at[0] * .3 : lw1.x * .55 + P2.at[0] * .45, (lw1.y - 45) * .5 + P2.at[1] * .5];
+    var clampA = function (X, sc, lo0, hi0, Wd) { var lo = Wd - hi0 * sc, hi = -lo0 * sc; return lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, X)); };
+    var R0 = { cx: gcx * LS + LG[0], cy: gcy * LS + LG[1], sc: gsc / LS }, lcx = E[0], lcy = E[1], lsc = sE, camKF = [];
+    /* wzlot: skala w logarytmie, jedna krzywa do sMin (u 0–0,8), potem lekkie zbliżenie do sE; uFit — chwila, gdy widać cały ogród (dalej odsłania się kraina) */
+    var sFit = cover / LS, R0sc = null, riseSc = function (u) { var ea = -(Math.cos(Math.PI * Math.min(1, u / .8)) - 1) / 2, eb = smooth((u - .62) / .38); return Math.exp(lerp(Math.log(R0sc), Math.log(sMin), ea) + Math.log(sE / sMin) * eb); }, uFit = .3;
+    for (var t = 0; t <= T1; t += STEP) {
+      var X, Y, SC, tx, ty, ts, kk, w, ah, q;
+      if (t < c.RISE) {
+        w = EXIT.el.getPointAtLength(c.gplan.dist(t)); kk = 1 - Math.exp(-STEP / 260);
+        if (t < 700) { tx = gcx; ty = gcy; ts = gsc; }
+        else { ah = EXIT.el.getPointAtLength(c.gplan.dist(t + 450)); tx = (w.x + ah.x) / 2; ty = (w.y + ah.y) / 2 - 30; ts = sWalk; kk = (1 - Math.exp(-STEP / (t < 1600 ? 200 : 300))) * smooth((t - 700) / 900); /* przeróbka 3: kamera rusza łagodnie, bez skoku w 0,7 s */ }
+        gcx += (tx - gcx) * kk; gcy += (ty - gcy) * kk; gsc += (ts - gsc) * kk;
+        var Xg = clampA(W / 2 - gcx * gsc, gsc, 0, 1376, W), Yg = clampA(H / 2 - gcy * gsc, gsc, 0, 768, H);
+        SC = gsc / LS; X = Xg - SC * LG[0]; Y = Yg - SC * LG[1]; R0 = { cx: (W / 2 - X) / SC, cy: (H / 2 - Y) / SC, sc: SC };
+      } else if (t < c.RISE_END) {
+        var u = (t - c.RISE) / c.RISE_MS, e = smooth(Math.min(1, u / .9));
+        if (R0sc === null) { R0sc = R0.sc; for (uFit = 0; uFit < .8 && riseSc(uFit) > sFit; uFit += .005); }
+        SC = riseSc(u); q = smooth((u - uFit + .1) / .34);
+        /* środek kamery: w granicach ogrodu, aż widać go w całości; potem płynnie środek swobodny (granice całej krainy) */
+        var cxF = lerp(R0.cx, E[0], e), cyF = lerp(R0.cy, E[1], e), cxG = (W / 2 - clampA(W / 2 - cxF * SC, SC, LG[0], LG[0] + 1376 * LS, W)) / SC, cyG = (H / 2 - clampA(H / 2 - cyF * SC, SC, LG[1], LG[1] + 768 * LS, H)) / SC;
+        X = clampA(W / 2 - lerp(cxG, cxF, q) * SC, SC, 0, 1376, W); Y = clampA(H / 2 - lerp(cyG, cyF, q) * SC, SC, 0, 768, H);
+        lcx = (W / 2 - X) / SC; lcy = (H / 2 - Y) / SC; lsc = SC;
+      } else {
+        var ay = H / 2; w = LANDW.el.getPointAtLength(c.lplan.dist(t));
+        if (t < c.L_W0) { tx = E[0]; ty = E[1]; ts = sE; kk = 1 - Math.exp(-STEP / 300); }
+        else if (t < c.CAM) { ah = LANDW.el.getPointAtLength(c.lplan.dist(t + 450)); tx = (w.x + ah.x) / 2; ty = (w.y + ah.y) / 2 - 30; ts = sLand * (1 + .04 * smooth((t - c.L_W0) / 4000)); kk = 1 - Math.exp(-STEP / (phone ? 160 : 300)); }
+        else { q = smooth((t - c.CAM) / 1300); tx = lerp(w.x, F[0], q); ty = lerp(w.y - 30, F[1], q); ts = lerp(sLand * 1.04, s1, q) + s1 * .03 * smooth((t - c.CAM - 1300) / 3400); ay = H / 2 - H * .08 * q; kk = 1 - Math.exp(-STEP / 260); }
+        lcx += (tx - lcx) * kk; lcy += (ty - lcy) * kk; lsc += (ts - lsc) * kk; SC = lsc;
+        X = clampA(W / 2 - lcx * SC, SC, 0, 1376, W); Y = clampA(ay - lcy * SC, SC, 0, 768, H);
+      }
+      camKF.push({ offset: t / T1, transform: 'translate(' + X.toFixed(2) + 'px,' + Y.toFixed(2) + 'px) scale(' + SC.toFixed(4) + ')' });
+    }
+    A(s.cam, camKF, 0, T1, 'linear');
+    /* ogrodnik w ogrodzie: od wiśni do bramy, znika pod łukiem */
+    walkerKF(s, s.gWalker, EXIT.el, c.gplan, NOPOSE, T1, STEP);
+    occAnim(s.gocc, function (t) { return EXIT.el.getPointAtLength(c.gplan.dist(t)); }, T1, STEP);
+    A(s.gWalker, [{ opacity: 0 }, { opacity: 1 }], 700, 400, EASE.soft);
+    A(s.gWalker, [{ opacity: 1 }, { opacity: 0 }], c.GATE, c.G_ARR - c.GATE, 'ease-in', { fill: 'forwards' });
+    s.eAnim.forEach(function (o) { A(o.el, [{ opacity: 0, transform: 'scale(0) rotate(-60deg)' }, { opacity: 1, transform: 'scale(1.25) rotate(8deg)', offset: .6 }, { opacity: 1, transform: 'scale(1) rotate(0)' }], c.gplan.timeAt(o.d) + 140, 520, EASE.out); });
+    A(s.exitGlow, [{ opacity: .8, transform: 'scale(1)' }, { opacity: 1, transform: 'scale(1.2)' }], 900, c.GATE - 900, EASE.soft);
+    A(s.exitGlow, [{ opacity: 1, transform: 'scale(1.2)' }, { opacity: 1, transform: 'scale(1.7)', offset: .35 }, { opacity: 0, transform: 'scale(2)' }], c.GATE, 1800, EASE.out, { fill: 'forwards' });
+    /* wzlot: ogród maleje i rozpływa się w mapę krainy, mapa krainy wyostrza się, mgiełka i obłoki */
+    var R = c.RISE, RM = c.RISE_MS, UF = uFit; c.uFit = uFit;
+    /* brzegi ogrodu miękną (maska rośnie z 150% do 100%), zanim kamera wyjdzie poza ogród; ogród gaśnie, kraina się wyostrza */
+    A(s.gw, [{ maskSize: '150% 150%', webkitMaskSize: '150% 150%' }, { maskSize: '100% 100%', webkitMaskSize: '100% 100%' }], R + RM * (UF - .18), RM * .3, EASE.soft);
+    A(s.gw, [{ opacity: 1 }, { opacity: .85, offset: .35 }, { opacity: 0 }], R + RM * UF, RM * .48, EASE.soft);
+    A(s.land, [{ filter: 'blur(6px) brightness(1.12)' }, { filter: 'blur(0) brightness(1)' }], R + RM * (UF - .1), RM * .5, EASE.soft);
+    A(s.glow1, [{ opacity: 0, transform: 'scale(.7)' }, { opacity: 1, transform: 'scale(1.1)', offset: .4 }, { opacity: 0, transform: 'scale(1.2)' }], R + RM * (UF + .1), 2600, EASE.soft);
+    A(s.veil, [{ opacity: 0 }, { opacity: .5, offset: .5 }, { opacity: 0 }], R + RM * Math.max(0, UF - .22), RM * .6, EASE.soft);
+    [].forEach.call(s.clouds.children, function (cl, i) { var dx = ((cl.style.left.replace('%', '') - 50) / 50) * W * .5;
+      A(cl, [{ opacity: 0, transform: 'translate(-50%,-50%) translateY(' + (-H * .25) + 'px) scale(.7)' }, { opacity: .85, offset: .45 }, { opacity: 0, transform: 'translate(-50%,-50%) translate(' + dx.toFixed(0) + 'px,' + (H * .45).toFixed(0) + 'px) scale(1.5)' }], R + RM * (.05 + i * .05), RM * .65, 'cubic-bezier(.3,.1,.5,1)'); });
+    /* ogrodnik na mapie krainy */
+    walkerKF(s, s.lWalker, LANDW.el, c.lplan, c, T1, STEP);
+    A(s.lWalker, [{ opacity: 0 }, { opacity: 1 }], c.LAND_IN, 700, EASE.soft);
+    s.lAnim.forEach(function (o) { A(o.el, [{ opacity: 0, transform: 'scale(0) rotate(-60deg)' }, { opacity: 1, transform: 'scale(1.25) rotate(8deg)', offset: .6 }, { opacity: 1, transform: 'scale(1) rotate(0)' }], c.lplan.timeAt(o.d) + 140, 520, EASE.out); });
+    s.fogs.forEach(function (f) { var dir = Math.atan2(f.dy, f.dx);
+      if (f.n === P2.n) A(f.el, [{ opacity: 1, transform: 'translate(0,0) scale(1)' }, { opacity: 0, transform: 'translate(' + (Math.cos(dir) * 70).toFixed(1) + 'px,' + (Math.sin(dir) * 45 - 20).toFixed(1) + 'px) scale(1.4)' }], c.LIFT + f.k * 80, c.LIFT_MS - f.k * 80, EASE.soft, { fill: 'forwards' });
+      else A(f.el, [{ transform: 'translate(0,0)' }, { transform: 'translate(' + (Math.cos(f.k) * 14).toFixed(1) + 'px,' + (Math.sin(f.k) * 8).toFixed(1) + 'px)' }], 0, DUR, EASE.soft); });
+    A(s.glow2, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.1)', offset: .45 }, { opacity: .75, transform: 'scale(1)' }], c.LIFT, 1300, EASE.out);
+    /* etykieta: „Poziom 5” → „Ogród ukończony” (start) → „Wejście do ogrodu · Kwietna ściana” (po mgle) */
+    var sp = s.pill.querySelectorAll('span');
+    A(sp[0], [{ opacity: 1 }, { opacity: 0 }], c.PILL0, 500, EASE.soft); A(sp[1], [{ opacity: 0 }, { opacity: 1 }], c.PILL0, 500, EASE.soft);
+    A(sp[1], [{ opacity: 1 }, { opacity: 0 }], c.PILL, 500, EASE.soft, { fill: 'forwards' }); A(sp[2], [{ opacity: 0 }, { opacity: 1 }], c.PILL, 500, EASE.soft);
+    A(s.pill, [{ transform: 'translateX(-50%) scale(1)' }, { transform: 'translateX(-50%) scale(1.12)', offset: .45 }, { transform: 'translateX(-50%) scale(1)' }], c.PILL0, 600, EASE.out);
+    A(s.pill, [{ transform: 'translateX(-50%) scale(1)' }, { transform: 'translateX(-50%) scale(1.12)', offset: .45 }, { transform: 'translateX(-50%) scale(1)' }], c.PILL, 600, EASE.out, { fill: 'forwards' });
+    /* napis zostaje na końcu sceny */
+    var t1r = s.title.querySelector('.t1').getBoundingClientRect(), scr = s.screen.getBoundingClientRect(), k1 = scr.width / W, tcx = (t1r.left + t1r.width / 2 - scr.left) / k1, tcy = (t1r.top + t1r.height / 2 - scr.top) / k1, trx = t1r.width / k1 / 2 + (phone ? 8 : 24), try_ = t1r.height / k1 / 2 + (phone ? 10 : 18);
+    A(s.title, [{ opacity: 0, transform: 'translate(-50%,18%) scale(.9)', filter: 'blur(6px)' }, { opacity: 1, transform: 'translate(-50%,0) scale(1.02)', filter: 'blur(0)', offset: .5 }, { opacity: 1, transform: 'translate(-50%,0) scale(1)', filter: 'blur(0)' }], c.TITLE, 800, EASE.out);
+    A(s.title.querySelector('.t2'), [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], c.TITLE + 450, 500, EASE.out);
+    [].forEach.call(s.sparks.children, function (sp2, i) { sp2.style.left = (tcx + Math.cos(i / 10 * 6.283) * trx).toFixed(1) + 'px'; sp2.style.top = (tcy + Math.sin(i / 10 * 6.283) * try_).toFixed(1) + 'px';
+      A(sp2, [{ opacity: 0, transform: 'scale(0) rotate(0)' }, { opacity: 1, transform: 'scale(1.3) rotate(45deg)', offset: .4 }, { opacity: 0, transform: 'scale(.4) rotate(90deg)' }], c.TITLE + 150 + i * 90, 900, EASE.out); });
+    A(s.light, [{ opacity: 0 }, { opacity: .35, offset: .3 }, { opacity: 0 }], c.TITLE, 1800, EASE.soft, { fill: 'forwards', composite: 'replace' });
+  }
+  function layersEnd(c) {
+    var walkG = c.gplan.segs.map(function (g) { return [g.t0, g.t1, g.turn ? 'obrót' : 'marsz do bramy']; }), walkL = c.lplan.segs.map(function (g) { return [g.t0, g.t1, g.turn ? 'obrót' : 'marsz po mapie krainy']; });
+    return [
+      { id: 'W1', name: 'Plansza, trójka, wynik', color: '#7A5230', parts: [[0, 900, 'odpływa, płatki z kafli (nie wraca)']] },
+      { id: 'W2', name: 'Mapa ogrodu → mapa krainy', color: '#5A8F80', parts: [[200, 1100, 'przygaszenie znika'], [c.RISE + c.RISE_MS * .2, c.RISE + c.RISE_MS * .62, 'ogród rozpływa się w krainę']] },
+      { id: 'W3', name: 'Kamera', color: '#2F6BB0', parts: [[700, c.RISE, 'za ogrodnikiem do bramy'], [c.RISE, c.RISE_END, 'unosi się: wzlot nad krainę'], [c.L_W0, c.CAM, 'za ogrodnikiem'], [c.CAM, c.CAM + 1300, 'kadr: ogrodnik i ' + P2.name]] },
+      { id: 'W4', name: 'Ogrodnik i ślad kwiatów', color: '#3E8E3A', parts: walkG.concat([[c.GATE, c.G_ARR, 'znika w bramie'], [c.LAND_IN, c.LAND_IN + 700, 'na mapie krainy']]).concat(walkL).concat([[c.ARR, c.HAND_UP, 'staje, przodem'], [c.HAND_UP, c.HAND_DOWN, 'ręka w górze']]) },
+      { id: 'W5', name: 'Mgiełka, obłoki, mgła', color: '#8A99A8', parts: [[c.RISE + c.RISE_MS * .05, c.RISE + c.RISE_MS * .9, 'mgiełka i obłoki wzlotu'], [c.LIFT, c.GONE, 'mgła nad: ' + P2.name]] },
+      { id: 'W6', name: 'Etykieta i napis', color: '#B4321E', parts: [[c.PILL0, c.PILL0 + 500, 'ogród ukończony'], [c.PILL, c.PILL + 500, 'wejście do ogrodu'], [c.TITLE, c.DUR, '„Nowy ogród · ' + P2.name + '”']] },
+      { id: 'D', name: 'Dźwięk (opis)', color: '#222', parts: [[100, 1300, 'fanfara ogrodu'], [1600, c.G_ARR, 'kroki'], [c.RISE, c.RISE_END, 'wiatr, wzlot'], [c.L_W0, c.ARR, 'kroki, ptaki'], [c.LIFT, c.GONE, 'rozwianie mgły'], [c.TITLE, c.TITLE + 600, 'akord napisu']] }
+    ];
+  }
+  function describeEnd(c) {
+    var wg = c.gplan.segs.map(function (g) { return (g.turn ? 'obrót przez klatkę przodem ' : 'marsz ') + sec(g.t0) + '–' + sec(g.t1) + ' s'; }).join(', '), wl = c.lplan.segs.map(function (g) { return (g.turn ? 'obrót przez klatkę przodem ' : 'marsz ') + sec(g.t0) + '–' + sec(g.t1) + ' s'; }).join(', ');
+    return [
+      '0,0–1,1 s — plansza odpływa w płatki i nie wraca; przygaszenie znika, widać ogród w kadrze ostatniego miejsca („' + EL[N - 1].name + '”), wszystkie 5 miejsc odkryte. ' + sec(c.PILL0) + ' s etykieta „Ogród ukończony · ' + GARDEN + '”; brama wyjścia mocniej świeci.',
+      '1,6–' + sec(c.G_ARR) + ' s — ogrodnik wraca na drogę i idzie nią do bramy wyjścia (' + wg + '), za nim rozkwitają kwiaty na nowych odcinkach; od ' + sec(c.GATE) + ' s przechodzi przez bramę i znika w jej blasku.',
+      sec(c.RISE) + '–' + sec(c.RISE_END) + ' s — kamera unosi się: ogród maleje i przez jasną mgiełkę i obłoki rozpływa się w swoje miejsce na mapie krainy (' + P1.name + '), mapa krainy się wyostrza, kamera zatrzymuje się nad drogą do: ' + P2.name + '; od ' + sec(c.LAND_IN) + ' s ogrodnik stoi na drodze przed ogrodem „' + P1.name + '”.',
+      sec(c.L_W0) + '–' + sec(c.ARR) + ' s — ogrodnik idzie środkiem ścieżki krainy (odcinki ' + (P2.cross ? LAND.exitPath : NEXT.pathIn).join(', ') + ') do ogrodu „' + P2.name + '” (' + wl + '; obrót przez klatkę przodem tylko tam, gdzie droga zawraca), za nim rozkwitają kwiaty; ogrody ' + P2.n + '–6 pod mgłą.',
+      sec(c.ARR) + ' s — staje przed ogrodem „' + P2.name + '”; ' + sec(c.TURN_AT) + ' s obraca się przodem, ' + sec(c.HAND_UP) + ' s podnosi rękę; ' + sec(c.LIFT) + '–' + sec(c.GONE) + ' s mgła nad ogrodem rozwiewa się, ogród rozbłyskuje; ' + sec(c.HAND_DOWN) + ' s opuszcza rękę; ' + sec(c.PILL) + ' s etykieta „Wejście do ogrodu · ' + P2.name + '”.',
+      sec(c.TITLE) + '–' + sec(c.DUR) + ' s — napis „Nowy ogród · ' + P2.name + '” (nad nim „Ogród ukończony · ' + GARDEN + '”) zostaje do końca sceny.' + (NEXT ? ' Dalej: ogrod.html?garden=' + NEXT.id + ' (ogród „' + NEXT.name + '”).' : ' To koniec podróży.')
+    ];
+  }
+  /* ===== Wejście do ogrodu z mapy krainy (ogród 2 „Kwietna ściana”, 2026-11-28) =====
+     Scena zaczyna się kadrem, którym kończy się poprzedni ogród (mapa krainy, ogrodnik przodem przed murem, napis „Nowy ogród”).
+     Napis gaśnie, ogrodnik obraca się i idzie do drzwi w murze na mapie krainy, znika w nich; kamera zniża się, a mapa ogrodu
+     (położona w polu mapy krainy tak, że jej drzwi wejścia leżą na drzwiach muru) rośnie i wyostrza się; ogrodnik staje w progu drzwi
+     ogrodu i idzie trasą 0-1 do pierwszego miejsca — dalej jak przejście poziomu (przodem, ręka, mgła, napis, plansza wraca). */
+  var ORD = ['pierwszy', 'drugi', 'trzeci', 'czwarty', 'piąty', 'szósty'];
+  var ENTRYP = CFG.entry ? mkPath(CFG.entry.door) : null;
+  function setupEntry() {
+    var c = { k: 1, entry: true, el: EL[0], key: KEYS[0] };
+    c.lplan = walkPlan(ENTRYP.el, ENTRYP.len, 1100); c.L_ARR = c.lplan.tArr; c.DOOR_FADE = c.lplan.timeAt(ENTRYP.len - 18);
+    c.DESC = c.L_ARR - 250; c.DESC_MS = 3000; c.DESC_END = c.DESC + c.DESC_MS; c.G_IN = c.DESC + 2000; c.G_W0 = c.DESC_END + 200;
+    var sg = SEG[KEYS[0]]; c.pe = sg.el; c.len = sg.len; c.plan = walkPlan(sg.el, sg.len, c.G_W0); c.ARR = c.plan.tArr;
+    c.CAM = c.ARR - 500; c.TURN_AT = c.ARR + 150; c.HAND_UP = c.ARR + 450; c.LIFT = c.ARR + 650; c.LIFT_MS = 1500; c.GONE = c.LIFT + c.LIFT_MS; c.HAND_DOWN = c.GONE + 100;
+    c.PILL = c.GONE + 200; c.TITLE = c.GONE + 400; c.FADE = c.TITLE + 1500; c.BACK = c.FADE + 200; c.DUR = c.BACK + 900;
+    C = c; DUR = c.DUR; document.getElementById('scrub').max = DUR;
+  }
+  function buildEntry() {
+    anims.forEach(function (a) { a.cancel(); }); anims = [];
+    var phone = view === 'phone', W = phone ? 393 : 1440, H = phone ? 852 : 900, c = C;
+    var scale = fitScale(W, H, phone);
+    frame.style.width = W * scale + 'px'; frame.style.height = H * scale + 'px';
+    var screen = h('div', { 'class': 'lt-screen ' + (phone ? 'lt-phone bg-phone' : 'lt-wide bg-wide'), style: 'width:' + W + 'px;height:' + H + 'px;transform:scale(' + scale + ')' });
+    var mapL = h('div', { 'class': 'lt-map' }), cam = h('div', { 'class': 'lt-cam' });
+    var land = h('img', { 'class': 'map', src: LAND.map.img, alt: '' }); cam.append(land);
+    prevLandTrail(cam);
+    var fogL = h('div', { 'class': 'lt-layer' }), fogs = [];
+    FOGL.forEach(function (F) { var n = F.n; if (+n <= P1.n) return; F.blobs.forEach(function (b, k) { var el = BG.fog(b, 'land'); fogL.append(el); fogs.push({ el: el, k: k }); }); });
+    cam.append(fogL);
+    var lglow = h('div', { 'class': 'lt-glow', style: 'left:' + P1.at[0] + 'px;top:' + P1.at[1] + 'px;width:380px;height:270px;margin:-135px 0 0 -190px;opacity:.75' }); cam.append(lglow);
+    var lWalker = walkerEl(); cam.append(lWalker);
+    /* mapa ogrodu w polu mapy krainy (drzwi ogrodu na drzwiach muru) */
+    var gw = h('div', { 'class': 'lt-gwrap', style: 'opacity:0;transform:translate(' + LG[0] + 'px,' + LG[1] + 'px) scale(' + LS + ')' });
+    gw.append(h('img', { 'class': 'map', src: CFG.img, alt: '' }));
+    var trailAnim = trailFor(gw, 0, 1);
+    var glow = h('div', { 'class': 'lt-glow', style: 'left:' + c.el.at[0] + 'px;top:' + c.el.at[1] + 'px' }); gw.append(glow);
+    var fog = fogLayer(1); gw.append(fog.L);
+    var gWalker = walkerEl(); gw.append(gWalker); var gocc = occluders(gw);
+    cam.append(gw);
+    var dim = h('div', { 'class': 'lt-dim', style: 'opacity:0' });
+    mapL.append(cam, h('div', { 'class': 'lt-vign' }), dim);
+    var game = gameEl(W, H, phone, 'og.'); game.style.opacity = 0;
+    var light = h('div', { 'class': 'lt-layer lt-light', style: 'opacity:0' });
+    var veil = h('div', { 'class': 'lt-layer lt-veil', style: 'opacity:0' }), clouds = h('div', { 'class': 'lt-layer' });
+    [[18, 30, 60], [70, 22, 70], [45, 62, 80], [85, 70, 55], [8, 78, 65], [55, 8, 50], [30, 45, 45]].forEach(function (q) { clouds.append(h('div', { 'class': 'lt-cloud', style: 'left:' + q[0] + '%;top:' + q[1] + '%;width:' + q[2] + 'vmax;height:' + q[2] * .55 + 'vmax;opacity:0' })); });
+    var sparks = h('div', { 'class': 'lt-layer' }); for (var i = 0; i < 10; i++) sparks.append(h('div', { 'class': 'lt-spark', style: 'opacity:0', html: sparkSVG }));
+    var prevLand = GI === 0 ? WORLD.lands[LI - 1] : null, prevName = GI === 0 ? prevLand.name : LAND.gardens[GI - 1].name; /* pierwszy ogród krainy: kadr końca zmiany krainy */
+    var oldTitle = h('div', { 'class': 'lt-title lt-title-end' }, h('div', { 'class': 't1' }, h('small', {}, (GI === 0 ? 'Kraina ukończona · ' : 'Ogród ukończony · ') + prevName), GI === 0 ? 'Nowa kraina · ' + LAND.name : 'Nowy ogród · ' + GARDEN), h('br'), h('div', { 'class': 't2', html: '<span style="display:inline-block;width:1.4em;height:1.4em">' + blossom(FCOL[4]) + '</span>' + (GI === 0 ? 'Ogród · ' + GARDEN : LAND.name + ' · ' + ORD[GI] + ' ogród krainy') }));
+    var title = h('div', { 'class': 'lt-title', style: 'opacity:0' }, h('div', { 'class': 't1' }, h('small', {}, 'Poziom 1 · ' + GARDEN), c.el.name), h('br'), h('div', { 'class': 't2', html: '<span style="display:inline-block;width:1.4em;height:1.4em">' + blossom(FCOL[1]) + '</span>Odkryte 1 z ' + N + ' miejsc ogrodu' }));
+    var pill = h('div', { 'class': 'lt-pill lt-pill-g' }, h('span', {}, 'Wejście do ogrodu · ' + GARDEN), h('span', { style: 'opacity:0' }, 'Poziom 1 · ' + GARDEN));
+    screen.append(mapL, game, light, veil, clouds, sparks, oldTitle, title, pill);
+    frame.replaceChildren(screen);
+    return { screen: screen, mapL: mapL, cam: cam, land: land, fogs: fogs, lglow: lglow, lWalker: lWalker, gw: gw, trailAnim: trailAnim, glow: glow, fog: fog, gWalker: gWalker, gocc: gocc, dim: dim, game: game, light: light, veil: veil, clouds: clouds, sparks: sparks, oldTitle: oldTitle, title: title, pill: pill, W: W, H: H, phone: phone };
+  }
+  function scheduleEntry(s) {
+    var c = C, phone = s.phone, W = s.W, H = s.H, plan = c.plan;
+    master = s.screen.animate([{ opacity: 1 }, { opacity: 1 }], { duration: DUR, fill: 'both' }); anims.push(master);
+    var STEP = 20, T1 = DUR, cover = Math.max(W / 1376, H / 768), sWalk = cover * (phone ? 1.3 : 1.55), sLand = phone ? Math.max(cover, 1.5) : Math.max(cover, 1.55);
+    var clampA = function (X, sc, lo0, hi0, Wd) { var lo = Wd - hi0 * sc, hi = -lo0 * sc; return lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, X)); };
+    /* kadr startu = kadr końca poprzedniego ogrodu (ogrodnik przed murem i ogród, lekko z góry) */
+    var st = CFG.entry.door[0], dr = CFG.entry.door[CFG.entry.door.length - 1], s1p = sLand * (phone ? 1.12 : 1.28) * 1.03;
+    var F0 = [phone ? st[0] * .7 + P1.at[0] * .3 : st[0] * .55 + P1.at[0] * .45, (st[1] - 45) * .5 + P1.at[1] * .5], ay0 = H / 2 - H * .08;
+    var D0 = [dr[0], dr[1] - 60], sD = s1p * 1.12;
+    /* kadr ogrodu po zejściu: ogrodnik w progu drzwi ogrodu */
+    var gtx = GM.entrance[0], gty = GM.entrance[1] - 100, Xg0 = clampA(W / 2 - gtx * sWalk, sWalk, 0, 1376, W), Yg0 = clampA(H / 2 - gty * sWalk, sWalk, 0, 768, H);
+    var gcx = (W / 2 - Xg0) / sWalk, gcy = (H / 2 - Yg0) / sWalk, gsc = sWalk, SCg = sWalk / LS, GE = [LG[0] + gcx * LS, LG[1] + gcy * LS];
+    var stop = c.el.stop, at = c.el.at, F = [phone ? stop[0] * .65 + at[0] * .35 : stop[0] * .5 + at[0] * .5, (stop[1] - 45) * .5 + at[1] * .5], f1 = bgFrame(1, W, H);
+    var camKF = [], X, Y, SC;
+    for (var t = 0; t <= T1; t += STEP) {
+      if (t < c.DESC) { var q = smooth((t - 600) / (c.DESC - 600)), cx = lerp(F0[0], D0[0], q), cy = lerp(F0[1], D0[1], q), ay = lerp(ay0, H / 2, q); SC = lerp(s1p, sD, q);
+        X = clampA(W / 2 - cx * SC, SC, 0, 1376, W); Y = clampA(ay - cy * SC, SC, 0, 768, H); }
+      else if (t < c.DESC_END) { var u = (t - c.DESC) / c.DESC_MS, e = smooth(u), ea = -(Math.cos(Math.PI * u) - 1) / 2;
+        SC = Math.exp(lerp(Math.log(sD), Math.log(SCg), ea));
+        var cxF = lerp(D0[0], GE[0], e), cyF = lerp(D0[1], GE[1], e), qg = smooth((u - .5) / .45);
+        var cxG = (W / 2 - clampA(W / 2 - cxF * SC, SC, LG[0], LG[0] + 1376 * LS, W)) / SC, cyG = (H / 2 - clampA(H / 2 - cyF * SC, SC, LG[1], LG[1] + 768 * LS, H)) / SC;
+        X = clampA(W / 2 - lerp(cxF, cxG, qg) * SC, SC, 0, 1376, W); Y = clampA(H / 2 - lerp(cyF, cyG, qg) * SC, SC, 0, 768, H); }
+      else { var w = c.pe.getPointAtLength(plan.dist(t)), tx, ty, ts, kk = 1 - Math.exp(-STEP / 260), ay2 = H / 2;
+        if (t < c.G_W0 + 300) { tx = gtx; ty = gty; ts = sWalk; }
+        else if (t < c.CAM) { var ah = c.pe.getPointAtLength(plan.dist(t + 450)); tx = (w.x + ah.x) / 2; ty = (w.y + ah.y) / 2 - 30; ts = sWalk; kk = (1 - Math.exp(-STEP / 300)) * smooth((t - c.G_W0 - 300) / 900); }
+        else if (t < c.FADE) { var q3 = smooth((t - c.CAM) / 1300); tx = lerp(w.x, F[0], q3); ty = lerp(w.y - 30, F[1], q3); ts = sWalk * (1 + .12 * q3); ay2 = H / 2 - H * .08 * q3; }
+        else { var q2 = smooth((t - c.FADE) / 1100); tx = lerp(F[0], (W / 2 - f1.X) / f1.sc, q2); ty = lerp(F[1], (H / 2 - f1.Y) / f1.sc, q2); ts = lerp(sWalk * 1.12, f1.sc, q2); ay2 = lerp(H / 2 - H * .08, H / 2, q2); kk = 1 - Math.exp(-STEP / 140); }
+        gcx += (tx - gcx) * kk; gcy += (ty - gcy) * kk; gsc += (ts - gsc) * kk;
+        var Xg = clampA(W / 2 - gcx * gsc, gsc, 0, 1376, W), Yg = clampA(ay2 - gcy * gsc, gsc, 0, 768, H);
+        SC = gsc / LS; X = Xg - SC * LG[0]; Y = Yg - SC * LG[1]; }
+      camKF.push({ offset: t / T1, transform: 'translate(' + X.toFixed(2) + 'px,' + Y.toFixed(2) + 'px) scale(' + SC.toFixed(4) + ')' });
+    }
+    A(s.cam, camKF, 0, T1, 'linear');
+    /* napis poprzedniego ogrodu gaśnie */
+    A(s.oldTitle, [{ opacity: 1, transform: 'translate(-50%,0) scale(1)', filter: 'blur(0)' }, { opacity: 0, transform: 'translate(-50%,6%) scale(.98)', filter: 'blur(3px)' }], 200, 700, EASE.soft);
+    /* ogrodnik na mapie krainy: przodem, obraca się, idzie do drzwi w murze i znika w nich */
+    walkerKF(s, s.lWalker, ENTRYP.el, c.lplan, { TURN_AT: 1e9, HAND_UP: 1e9, HAND_DOWN: 1e9, preFront: true }, T1, STEP);
+    A(s.lWalker, [{ opacity: 1 }, { opacity: 0 }], c.DOOR_FADE, c.L_ARR - c.DOOR_FADE, 'ease-in', { fill: 'forwards' });
+    s.fogs.forEach(function (f) { A(f.el, [{ transform: 'translate(0,0)' }, { transform: 'translate(' + (Math.cos(f.k) * 14).toFixed(1) + 'px,' + (Math.sin(f.k) * 8).toFixed(1) + 'px)' }], 0, DUR, EASE.soft); });
+    A(s.lglow, [{ opacity: .75, transform: 'scale(1)' }, { opacity: 1, transform: 'scale(1.15)', offset: .4 }, { opacity: 0, transform: 'scale(1.3)' }], c.DOOR_FADE - 400, 2200, EASE.soft);
+    /* zejście: ogród rośnie z miękkimi brzegami i wyostrza się, kraina się rozmywa, mgiełka i obłoki mijane w dół */
+    var D = c.DESC, DM = c.DESC_MS;
+    A(s.gw, [{ opacity: 0 }, { opacity: 1 }], D + DM * .22, DM * .45, EASE.soft);
+    A(s.gw, [{ maskSize: '100% 100%', webkitMaskSize: '100% 100%' }, { maskSize: '150% 150%', webkitMaskSize: '150% 150%' }], D + DM * .55, DM * .4, EASE.soft);
+    A(s.land, [{ filter: 'blur(0) brightness(1)' }, { filter: 'blur(6px) brightness(1.12)' }], D + DM * .4, DM * .45, EASE.soft);
+    A(s.veil, [{ opacity: 0 }, { opacity: .5, offset: .5 }, { opacity: 0 }], D + DM * .12, DM * .62, EASE.soft);
+    [].forEach.call(s.clouds.children, function (cl, i) { var dx = ((cl.style.left.replace('%', '') - 50) / 50) * W * .5;
+      A(cl, [{ opacity: 0, transform: 'translate(-50%,-50%) translate(' + dx.toFixed(0) + 'px,' + (H * .45).toFixed(0) + 'px) scale(1.5)' }, { opacity: .85, offset: .55 }, { opacity: 0, transform: 'translate(-50%,-50%) translateY(' + (-H * .25) + 'px) scale(.7)' }], D + DM * (.05 + i * .05), DM * .65, 'cubic-bezier(.3,.1,.5,1)'); });
+    /* ogrodnik w ogrodzie: staje w progu drzwi, idzie do pierwszego miejsca */
+    walkerKF(s, s.gWalker, c.pe, plan, c, T1, STEP);
+    A(s.gWalker, [{ opacity: 0 }, { opacity: 1 }], c.G_IN, 600, EASE.soft);
+    occAnim(s.gocc, function (t) { return c.pe.getPointAtLength(plan.dist(t)); }, T1, STEP);
+    s.trailAnim.forEach(function (o) { A(o.el, [{ opacity: 0, transform: 'scale(0) rotate(-60deg)' }, { opacity: 1, transform: 'scale(1.25) rotate(8deg)', offset: .6 }, { opacity: 1, transform: 'scale(1) rotate(0)' }], plan.timeAt(o.d) + 140, 520, EASE.out); });
+    s.fog.list.forEach(function (f, j) { var dir = Math.atan2(f.dy || -1, f.dx || -1);
+      if (f.n === 1) A(f.el, [{ opacity: 1, transform: 'translate(0,0) scale(1)' }, { opacity: 0, transform: 'translate(' + (Math.cos(dir) * 60).toFixed(1) + 'px,' + (Math.sin(dir) * 40 - 20).toFixed(1) + 'px) scale(1.4)' }], c.LIFT + f.i * 80, c.LIFT_MS - f.i * 80, EASE.soft, { fill: 'forwards' });
+      else A(f.el, [{ transform: 'translate(0,0)' }, { transform: 'translate(' + (j % 2 ? 9 : -9) + 'px,' + (j % 3 - 1) * 4 + 'px)' }], 0, DUR, EASE.soft); });
+    A(s.glow, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.1)', offset: .45 }, { opacity: .7, transform: 'scale(1)' }], c.LIFT, 1300, EASE.out);
+    /* etykieta, napis, tło gry i plansza (jak przejście poziomu) */
+    var sp = s.pill.querySelectorAll('span');
+    A(sp[0], [{ opacity: 1 }, { opacity: 0 }], c.PILL, 500, EASE.soft); A(sp[1], [{ opacity: 0 }, { opacity: 1 }], c.PILL, 500, EASE.soft);
+    A(s.pill, [{ transform: 'translateX(-50%) scale(1)' }, { transform: 'translateX(-50%) scale(1.12)', offset: .45 }, { transform: 'translateX(-50%) scale(1)' }], c.PILL, 600, EASE.out);
+    var t1r = s.title.querySelector('.t1').getBoundingClientRect(), scr = s.screen.getBoundingClientRect(), k1 = scr.width / W, tcx = (t1r.left + t1r.width / 2 - scr.left) / k1, tcy = (t1r.top + t1r.height / 2 - scr.top) / k1, trx = t1r.width / k1 / 2 + (phone ? 8 : 24), try_ = t1r.height / k1 / 2 + (phone ? 10 : 18);
+    A(s.title, [{ opacity: 0, transform: 'translate(-50%,18%) scale(.9)', filter: 'blur(6px)' }, { opacity: 1, transform: 'translate(-50%,0) scale(1.02)', filter: 'blur(0)', offset: .2 }, { opacity: 1, transform: 'translate(-50%,0) scale(1)', offset: .32 }, { opacity: 1, filter: 'blur(0)', offset: .86 }, { opacity: 0, transform: 'translate(-50%,6%) scale(.98)', filter: 'blur(3px)' }], c.TITLE, 2000, EASE.out);
+    A(s.title.querySelector('.t2'), [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], c.TITLE + 450, 500, EASE.out);
+    [].forEach.call(s.sparks.children, function (sp2, i) { sp2.style.left = (tcx + Math.cos(i / 10 * 6.283) * trx).toFixed(1) + 'px'; sp2.style.top = (tcy + Math.sin(i / 10 * 6.283) * try_).toFixed(1) + 'px';
+      A(sp2, [{ opacity: 0, transform: 'scale(0) rotate(0)' }, { opacity: 1, transform: 'scale(1.3) rotate(45deg)', offset: .4 }, { opacity: 0, transform: 'scale(.4) rotate(90deg)' }], c.TITLE + 150 + i * 90, 900, EASE.out); });
+    A(s.light, [{ opacity: 0 }, { opacity: .35, offset: .3 }, { opacity: 0 }], c.TITLE, 1800, EASE.soft);
+    A(s.dim, [{ opacity: 0 }, { opacity: 1 }], c.FADE, 900, EASE.soft);
+    A(s.game, [{ opacity: 0, transform: 'scale(.96) translateY(2%)', filter: 'blur(4px)' }, { opacity: 1, transform: 'none', filter: 'none' }], c.BACK, 800, EASE.out);
+  }
+  function layersEntry(c) {
+    var walk = c.plan.segs.map(function (g) { return [g.t0, g.t1, g.turn ? 'obrót' : 'marsz']; });
+    return [
+      { id: 'W1', name: 'Plansza, trójka, wynik', color: '#7A5230', parts: [[c.BACK, c.BACK + 800, 'pojawia się na tle ogrodu']] },
+      { id: 'W2', name: 'Mapa krainy → mapa ogrodu', color: '#5A8F80', parts: [[c.DESC + c.DESC_MS * .22, c.DESC + c.DESC_MS * .67, 'ogród rośnie i wyostrza się'], [c.FADE, c.FADE + 900, 'przygaszenie (tło gry)']] },
+      { id: 'W3', name: 'Kamera', color: '#2F6BB0', parts: [[600, c.DESC, 'ku drzwiom w murze'], [c.DESC, c.DESC_END, 'zniża się do ogrodu'], [c.G_W0, c.CAM, 'za ogrodnikiem'], [c.CAM, c.CAM + 1300, 'kadr: ogrodnik i miejsce'], [c.FADE, c.FADE + 1100, 'kadr tła gry']] },
+      { id: 'W4', name: 'Ogrodnik i ślad kwiatów', color: '#3E8E3A', parts: c.lplan.segs.map(function (g) { return [g.t0, g.t1, 'do drzwi']; }).concat([[c.DOOR_FADE, c.L_ARR, 'znika w drzwiach'], [c.G_IN, c.G_IN + 600, 'w progu ogrodu']]).concat(walk).concat([[c.ARR, c.HAND_UP, 'staje, przodem'], [c.HAND_UP, c.HAND_DOWN, 'ręka w górze']]) },
+      { id: 'W5', name: 'Mgiełka, obłoki, mgła', color: '#8A99A8', parts: [[c.DESC + c.DESC_MS * .05, c.DESC + c.DESC_MS * .9, 'mgiełka i obłoki zejścia'], [c.LIFT, c.GONE, 'rozwiewa się nad: ' + c.el.name]] },
+      { id: 'W6', name: 'Etykieta i napis', color: '#B4321E', parts: [[200, 900, 'napis „Nowy ogród” gaśnie'], [c.PILL, c.PILL + 500, 'etykieta'], [c.TITLE, c.TITLE + 2000, 'napis poziomu']] },
+      { id: 'D', name: 'Dźwięk (opis)', color: '#222', parts: [[1100, c.L_ARR, 'kroki, skrzypnięcie drzwi'], [c.DESC, c.DESC_END, 'wiatr, zejście'], [c.G_W0, c.ARR, 'kroki, muzyka ogrodu'], [c.LIFT, c.GONE, 'rozwianie mgły'], [c.TITLE, c.TITLE + 600, 'akord napisu']] }
+    ];
+  }
+  function describeEntry(c) {
+    var walk = c.plan.segs.map(function (g) { return (g.turn ? 'obrót przez klatkę przodem ' : 'marsz ') + sec(g.t0) + '–' + sec(g.t1) + ' s'; }).join(', ');
+    return [
+      '0,0 s — kadr, którym kończy się poprzedni ogród: mapa krainy, ogrodnik przodem przed murem „' + GARDEN + '”, napis „Nowy ogród · ' + GARDEN + '”; 0,2–0,9 s napis gaśnie.',
+      '0,8–' + sec(c.L_ARR) + ' s — ogrodnik obraca się przez klatkę i idzie do drzwi w murze (marsz ' + sec(c.lplan.w0) + '–' + sec(c.L_ARR) + ' s), od ' + sec(c.DOOR_FADE) + ' s znika w drzwiach; kamera przesuwa się ku drzwiom.',
+      sec(c.DESC) + '–' + sec(c.DESC_END) + ' s — kamera zniża się: mapa ogrodu, położona tak, że jej drzwi wejścia leżą na drzwiach muru, rośnie z miękkimi brzegami i wyostrza się, kraina rozmywa się za nią, mgiełka i obłoki mijane w dół; od ' + sec(c.G_IN) + ' s ogrodnik stoi w progu drzwi ogrodu. Bez cięcia.',
+      sec(c.G_W0) + '–' + sec(c.ARR) + ' s — ogrodnik idzie drogą i trawą do miejsca „' + c.el.name + '”: ' + walk + '; za nim rozkwitają kwiaty; miejsca 1–' + N + ' pod mgłą.',
+      sec(c.ARR) + ' s — staje; ' + sec(c.TURN_AT) + ' s obraca się przodem, ' + sec(c.HAND_UP) + ' s podnosi rękę; ' + sec(c.LIFT) + '–' + sec(c.GONE) + ' s mgła nad „' + c.el.name + '” rozwiewa się; ' + sec(c.HAND_DOWN) + ' s opuszcza rękę; ' + sec(c.PILL) + ' s etykieta „Poziom 1 · ' + GARDEN + '”.',
+      sec(c.TITLE) + '–' + sec(c.TITLE + 2000) + ' s — napis „Poziom 1 · ' + GARDEN + '” nad „' + c.el.name + '”, „Odkryte 1 z ' + N + ' miejsc ogrodu”; ' + sec(c.FADE) + '–' + sec(c.DUR) + ' s kadr tła gry wokół miejsca, przygaszenie, plansza się pojawia (' + sec(c.BACK) + ' s).'
+    ];
+  }
+  /* ===== Zmiana krainy (BLG-22 etap 3, 2026-11-28; Tomasz o A3: „co miałem zobaczyć?” — scena ma mówić sama) =====
+     Ostatni ogród krainy → pierwszy ogród następnej krainy. Plansza odpływa; ogrodnik wychodzi bramą ogrodu, kamera unosi się w mapę krainy;
+     ogrodnik idzie drogą krainy do jej wyjścia i znika; kamera odjeżdża na całą krainę, napis „Kraina ukończona · …”; kamera płynie w bok
+     przez granicę pór roku: mapa następnej krainy leży obok (po prawej, brzeg zmiękczony), widać, jak jedna pora roku przechodzi w drugą;
+     ogrodnik wchodzi wejściem nowej krainy i idzie do pierwszego ogrodu, staje, obraca się przodem, podnosi rękę, mgła nad ogrodem się rozwiewa,
+     napis „Nowa kraina · …” i pod nim „Ogród · …”. Jedna oś kamery (mapa krainy A w 0…1376, mapa B przesunięta o OX), bez cięcia. */
+  var OX = 1376 - 140, BMJ = null, BLP = null, BPATH = null, BSTART = null;
+  if (P2.cross && NEXTLAND) {
+    BMJ = await (await fetch(NEXTLAND.map.json, { cache: 'no-store' })).json(); var BLPATH = {};
+    Object.keys(BMJ.path || {}).forEach(function (k) { BLPATH[k] = BMJ.path[k].points; }); Object.keys(NEXTLAND.paths || {}).forEach(function (k) { BLPATH[k] = NEXTLAND.paths[k]; });
+    BLP = function (keys) { var out = []; (keys || []).forEach(function (k) { BLPATH[k].forEach(function (q, i) { if (out.length && i === 0) return; out.push(q); }); }); return out; };
+    var bpts = BLP(NEXT.pathIn); BPATH = mkPath(bpts); BSTART = bpts[0];
+    var imB = new Image(); imB.src = NEXTLAND.map.img; await imB.decode();
+  }
+  function setupCross() {
+    var c = { k: N + 1, end: true, cross: true, el: EL[N - 1], last: true };
+    c.gplan = walkPlan(EXIT.el, EXIT.len, 1600, 7000); /* wyjście z ogrodu: limit 7 s jak w innych marszach */ c.G_ARR = c.gplan.tArr; c.GATE = c.gplan.timeAt(EXIT.len - 34);
+    c.RISE = c.G_ARR - 300; c.RISE_MS = 2600; c.RISE_END = c.RISE + c.RISE_MS; c.LAND_IN = c.RISE + 1500; c.L_W0 = c.RISE_END + 200;
+    c.aplan = walkPlan(LANDW.el, LANDW.len, c.L_W0, 3600); c.A_ARR = c.aplan.tArr; c.A_FADE = c.aplan.timeAt(Math.max(0, LANDW.len - 26));
+    c.OUT = c.A_ARR - 200; c.OUT_MS = 1500; c.KTITLE = c.A_ARR + 100; c.PAN = c.OUT + c.OUT_MS + 400; c.PAN_MS = 2800; c.PAN_END = c.PAN + c.PAN_MS;
+    c.B_IN = c.PAN_END - 700; c.B_W0 = c.PAN_END - 200;
+    c.bplan = walkPlan(BPATH.el, BPATH.len, c.B_W0, 4200); c.plan = c.bplan; c.pe = BPATH.el; c.ARR = c.bplan.tArr;
+    c.CAM = c.ARR - 500; c.TURN_AT = c.ARR + 150; c.HAND_UP = c.ARR + 450; c.LIFT = c.ARR + 650; c.LIFT_MS = 1500; c.GONE = c.LIFT + c.LIFT_MS; c.HAND_DOWN = c.GONE + 100;
+    c.PILL0 = 1300; c.PILL_K = c.A_ARR; c.PILL_B = c.PAN_END - 300; c.PILL = c.GONE + 200; c.TITLE = c.GONE + 400; c.DUR = c.TITLE + 2800;
+    C = c; DUR = c.DUR; document.getElementById('scrub').max = DUR;
+  }
+  function trailOn(layer, pe, len, hidden) { var out = []; for (var d = 14; d < len - 6; d += 16) { var a = pe.getPointAtLength(d), b2 = pe.getPointAtLength(Math.min(len, d + 1)), nx = -(b2.y - a.y), ny = b2.x - a.x, nl = Math.hypot(nx, ny) || 1, side = (d / 16 | 0) % 2 ? 1 : -1;
+    var fl = h('div', { 'class': 'lt-trail', style: 'left:' + (a.x + nx / nl * 6 * side).toFixed(1) + 'px;top:' + (a.y + ny / nl * 6 * side).toFixed(1) + 'px' + (hidden ? ';opacity:0' : ''), html: blossom(FCOL[(d / 16 | 0) % 5]) }); layer.append(fl); out.push({ el: fl, d: d }); } return out; }
+  function fogBlobs(layer, list, shiftX) { var out = []; list.forEach(function (F) { F.blobs.forEach(function (b, k) { var el = BG.fog(b, 'land'); layer.append(el); out.push({ el: el, n: F.n, k: k, dx: (b[0] - F.at[0]) || -1, dy: (b[1] - F.at[1]) || -1 }); }); }); return out; }
+  function buildCross() {
+    anims.forEach(function (a) { a.cancel(); }); anims = [];
+    var phone = view === 'phone', W = phone ? 393 : 1440, H = phone ? 852 : 900, c = C, scale = fitScale(W, H, phone);
+    frame.style.width = W * scale + 'px'; frame.style.height = H * scale + 'px';
+    var screen = h('div', { 'class': 'lt-screen ' + (phone ? 'lt-phone bg-phone' : 'lt-wide bg-wide'), style: 'width:' + W + 'px;height:' + H + 'px;transform:scale(' + scale + ')' });
+    var mapL = h('div', { 'class': 'lt-map' }), cam = h('div', { 'class': 'lt-cam' });
+    var land = h('img', { 'class': 'map', src: LAND.map.img, alt: '' }); cam.append(land);
+    var glow1 = h('div', { 'class': 'lt-glow', style: 'left:' + P1.at[0] + 'px;top:' + (P1.at[1] - 10) + 'px;width:240px;height:170px;margin:-85px 0 0 -120px' });
+    var gw = h('div', { 'class': 'lt-gwrap', style: 'transform:translate(' + LG[0] + 'px,' + LG[1] + 'px) scale(' + LS + ')' });
+    gw.append(h('img', { 'class': 'map', src: CFG.img, alt: '' })); trailFor(gw, N, N);
+    var exitGlow = h('div', { 'class': 'lt-glow', style: 'left:' + GM.exit[0] + 'px;top:' + (GM.exit[1] + 10) + 'px;width:220px;height:200px;margin:-100px 0 0 -110px' }); gw.append(exitGlow);
+    var etrail = h('div', { 'class': 'lt-layer' }), eAnim = []; gw.append(etrail);
+    for (var d = 14; d < EXIT.len - 40; d += 16) { if (!blooms(GM.exitWalk, d, EXIT0.len)) continue; var a = EXIT.el.getPointAtLength(d), b2 = EXIT.el.getPointAtLength(Math.min(EXIT.len, d + 1)), nx = -(b2.y - a.y), ny = b2.x - a.x, nl = Math.hypot(nx, ny) || 1, side = (d / 16 | 0) % 2 ? 1 : -1;
+      var fl = h('div', { 'class': 'lt-trail', style: 'left:' + (a.x + nx / nl * 6 * side).toFixed(1) + 'px;top:' + (a.y + ny / nl * 6 * side).toFixed(1) + 'px', html: blossom(FCOL[(d / 16 | 0) % 5]) }); etrail.append(fl); eAnim.push({ el: fl, d: d }); }
+    var gWalker = walkerEl(); gw.append(gWalker); var gocc = occluders(gw);
+    cam.append(gw, glow1); prevLandTrail(cam);
+    var atrail = h('div', { 'class': 'lt-layer' }); cam.append(atrail); var aAnim = trailOn(atrail, LANDW.el, LANDW.len, true);
+    var afogL = h('div', { 'class': 'lt-layer' }); cam.append(afogL); var afogs = fogBlobs(afogL, FOGL.filter(function (F) { return F.n > N; }));
+    var aWalker = walkerEl(); cam.append(aWalker);
+    /* mapa następnej krainy obok, z miękkim lewym brzegiem (granica pór roku) */
+    var bw = h('div', { 'class': 'lt-landb', style: 'transform:translate(' + OX + 'px,0)' });
+    var landB = h('img', { 'class': 'lt-landb-img', src: NEXTLAND.map.img, alt: '' }); bw.append(landB);
+    var btrail = h('div', { 'class': 'lt-layer' }); bw.append(btrail); var bAnim = trailOn(btrail, BPATH.el, BPATH.len, true);
+    var FOGB = []; NEXTLAND.gardens.forEach(function (g, i) { FOGB.push({ n: i + 1, at: g.at, blobs: g.fog }); }); (NEXTLAND.decorFog || []).forEach(function (b) { FOGB.push({ n: 1000, at: [b[0] + 1, b[1] + 1], blobs: [b] }); });
+    var bfogL = h('div', { 'class': 'lt-layer' }); bw.append(bfogL); var bfogs = fogBlobs(bfogL, FOGB);
+    var glowB = h('div', { 'class': 'lt-glow', style: 'left:' + NEXT.at[0] + 'px;top:' + NEXT.at[1] + 'px;width:380px;height:270px;margin:-135px 0 0 -190px;opacity:0' }); bw.append(glowB);
+    var bWalker = walkerEl(); bw.append(bWalker); cam.append(bw);
+    var dim = h('div', { 'class': 'lt-dim' });
+    mapL.append(cam, h('div', { 'class': 'lt-vign' }), dim);
+    var game = gameEl(W, H, phone, 'og.');
+    var light = h('div', { 'class': 'lt-layer lt-light', style: 'opacity:0' }), burst = h('div', { 'class': 'lt-layer' }), conf = h('div', { 'class': 'lt-layer' });
+    for (var i = 0; i < 22; i++) conf.append(h('img', { 'class': 'lt-conf', src: 'assets/img/petal-' + COLS[i % 5] + '.webp', alt: '', style: 'width:' + (phone ? 16 : 24) + 'px;height:' + (phone ? 16 : 24) + 'px;left:' + ((i * 37) % 100) + '%;top:-6%;opacity:0' }));
+    var veil = h('div', { 'class': 'lt-layer lt-veil', style: 'opacity:0' }), clouds = h('div', { 'class': 'lt-layer' });
+    [[18, 30, 60], [70, 22, 70], [45, 62, 80], [85, 70, 55], [8, 78, 65], [55, 8, 50], [30, 45, 45]].forEach(function (q) { clouds.append(h('div', { 'class': 'lt-cloud', style: 'left:' + q[0] + '%;top:' + q[1] + '%;width:' + q[2] + 'vmax;height:' + q[2] * .55 + 'vmax;opacity:0' })); });
+    var sparks = h('div', { 'class': 'lt-layer' }); for (i = 0; i < 10; i++) sparks.append(h('div', { 'class': 'lt-spark', style: 'opacity:0', html: sparkSVG }));
+    var B1 = function (c2) { return '<span style="display:inline-block;width:1.4em;height:1.4em">' + blossom(FCOL[c2]) + '</span>'; };
+    var kTitle = h('div', { 'class': 'lt-title lt-title-end', style: 'opacity:0' }, h('div', { 'class': 't1' }, h('small', {}, 'Kraina ukończona'), LAND.name), h('br'), h('div', { 'class': 't2', html: B1(2) + 'Wszystkie 4 ogrody rozkwitły · dalej: ' + NEXTLAND.name }));
+    var title = h('div', { 'class': 'lt-title lt-title-end', style: 'opacity:0' }, h('div', { 'class': 't1' }, h('small', {}, 'Kraina ukończona · ' + LAND.name), 'Nowa kraina · ' + NEXTLAND.name), h('br'), h('div', { 'class': 't2', html: B1(4) + 'Ogród · ' + NEXT.name }));
+    var pill = h('div', { 'class': 'lt-pill lt-pill-g' }, h('span', {}, 'Poziom ' + GLV(N) + ' · ' + GARDEN), h('span', { style: 'opacity:0' }, 'Ogród ukończony · ' + GARDEN), h('span', { style: 'opacity:0' }, 'Kraina ukończona · ' + LAND.name), h('span', { style: 'opacity:0' }, 'Wejście do krainy · ' + NEXTLAND.name), h('span', { style: 'opacity:0' }, 'Ogród · ' + NEXT.name));
+    screen.append(mapL, game, light, burst, conf, veil, clouds, sparks, kTitle, title, pill);
+    frame.replaceChildren(screen);
+    return { screen: screen, mapL: mapL, cam: cam, land: land, gw: gw, glow1: glow1, exitGlow: exitGlow, eAnim: eAnim, gWalker: gWalker, gocc: gocc, aAnim: aAnim, afogs: afogs, aWalker: aWalker, bw: bw, landB: landB, bAnim: bAnim, bfogs: bfogs, glowB: glowB, bWalker: bWalker, dim: dim, game: game, light: light, burst: burst, conf: conf, veil: veil, clouds: clouds, sparks: sparks, kTitle: kTitle, title: title, pill: pill, W: W, H: H, phone: phone };
+  }
+  function scheduleCross(s) {
+    var c = C, phone = s.phone, W = s.W, H = s.H;
+    master = s.screen.animate([{ opacity: 1 }, { opacity: 1 }], { duration: DUR, fill: 'both' }); anims.push(master);
+    A(s.game, [{ opacity: 1, transform: 'none', filter: 'none' }, { opacity: 0, transform: 'scale(.9) translateY(3%)', filter: 'blur(6px)' }], 0, 900, EASE.soft);
+    var sr = s.screen.getBoundingClientRect(), k0 = sr.width / W, bc = s.game.querySelector('.bg-board').getBoundingClientRect(), bcx = (bc.left + bc.width / 2 - sr.left) / k0, bcy = (bc.top + bc.height / 2 - sr.top) / k0;
+    [].forEach.call(s.game.querySelectorAll('.bg-board .bg-cell[data-variant=filled]'), function (cell, i) { var r = cell.getBoundingClientRect(), x = (r.left + r.width / 2 - sr.left) / k0, y = (r.top + r.height / 2 - sr.top) / k0, dx = x - bcx, dy = y - bcy, d = Math.hypot(dx, dy) || 1, sz = r.width / k0 * .8;
+      var p = s.burst.appendChild(h('img', { src: 'assets/img/petal-' + (cell.getAttribute('data-color') || 'berry') + '.webp', alt: '', style: 'position:absolute;left:' + (x - sz / 2) + 'px;top:' + (y - sz / 2) + 'px;width:' + sz + 'px;height:' + sz + 'px;opacity:0;filter:drop-shadow(0 4px 6px rgba(80,40,0,.3))' }));
+      var fly = (phone ? 120 : 220) + (i % 5) * (phone ? 18 : 34), rot = (i % 2 ? 1 : -1) * (180 + i * 23);
+      A(p, [{ opacity: 0, transform: 'scale(.4) rotate(0)' }, { opacity: 1, transform: 'scale(1.15) rotate(' + rot * .2 + 'deg)', offset: .18 }, { opacity: 0, transform: 'translate(' + (dx / d * fly).toFixed(1) + 'px,' + (dy / d * fly - 30).toFixed(1) + 'px) scale(.7) rotate(' + rot + 'deg)' }], 40 + d * (phone ? 1.2 : .9), 1300, EASE.out); });
+    A(s.light, [{ opacity: 0 }, { opacity: .8, offset: .3 }, { opacity: 0 }], 150, 1600, EASE.soft);
+    [].forEach.call(s.conf.children, function (p, i) { var sway = (i % 2 ? 1 : -1) * (phone ? 30 : 60), fall = H * (1 + (i % 5) * .05);
+      A(p, [{ opacity: 0, transform: 'translate(0,0) rotate(0)' }, { opacity: 1, offset: .12 }, { transform: 'translate(' + sway + 'px,' + fall * .45 + 'px) rotate(' + (i * 50) + 'deg)', offset: .45 }, { opacity: 0, transform: 'translate(' + (-sway * .4) + 'px,' + fall + 'px) rotate(' + (i * 110) + 'deg)' }], 300 + (i * 53) % 700, 2200, 'cubic-bezier(.3,.1,.5,1)'); });
+    A(s.dim, [{ opacity: 1 }, { opacity: 0 }], 200, 900, EASE.soft);
+    /* kamera: oś świata (mapa A 0…1376, mapa B od OX); w ogrodzie liczona w polu ogrodu i przeliczana (skala / LS) */
+    var STEP = 20, T1 = DUR, cover = Math.max(W / 1376, H / 768), sWalk = cover * (phone ? 1.3 : 1.55), UW = OX + 1376;
+    var f0 = bgFrame(N, W, H), gcx = (W / 2 - f0.X) / f0.sc, gcy = (H / 2 - f0.Y) / f0.sc, gsc = f0.sc;
+    var sLand = phone ? Math.max(cover, 1.5) : Math.max(cover, 1.55), sE = sLand * 1.15, sMin = sE * .78, s1 = sLand * (phone ? 1.12 : 1.28);
+    var lw0 = LANDW.el.getPointAtLength(0), lwE = LANDW.el.getPointAtLength(LANDW.len), E = [lw0.x + (phone ? 20 : 60), lw0.y - 40];
+    var AC = phone ? [lwE.x, lwE.y + 120] : [688, 384], sAll = cover * (phone ? 1.02 : 1.0);
+    var BE = [OX + BSTART[0] + (phone ? 30 : 110), BSTART[1] - 60], sB = sLand * 1.1, bw1 = BPATH.el.getPointAtLength(BPATH.len);
+    var F = [OX + (phone ? bw1.x * .7 + NEXT.at[0] * .3 : bw1.x * .55 + NEXT.at[0] * .45), (bw1.y - 45) * .5 + NEXT.at[1] * .5];
+    var clampA = function (X, sc, lo0, hi0, Wd) { var lo = Wd - hi0 * sc, hi = -lo0 * sc; return lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, X)); };
+    var R0 = { cx: gcx * LS + LG[0], cy: gcy * LS + LG[1], sc: gsc / LS }, lcx = E[0], lcy = E[1], lsc = sE, camKF = [], S0 = null;
+    var sFit = cover / LS, R0sc = null, riseSc = function (u) { var ea = -(Math.cos(Math.PI * Math.min(1, u / .8)) - 1) / 2, eb = smooth((u - .62) / .38); return Math.exp(lerp(Math.log(R0sc), Math.log(sMin), ea) + Math.log(sE / sMin) * eb); }, uFit = .3;
+    for (var t = 0; t <= T1; t += STEP) {
+      var X, Y, SC, tx, ty, ts, kk, w, ah, q;
+      if (t < c.RISE) {
+        w = EXIT.el.getPointAtLength(c.gplan.dist(t)); kk = 1 - Math.exp(-STEP / 260);
+        if (t < 700) { tx = gcx; ty = gcy; ts = gsc; }
+        else { ah = EXIT.el.getPointAtLength(c.gplan.dist(t + 450)); tx = (w.x + ah.x) / 2; ty = (w.y + ah.y) / 2 - 30; ts = sWalk; kk = (1 - Math.exp(-STEP / (t < 1600 ? 200 : 300))) * smooth((t - 700) / 900); }
+        gcx += (tx - gcx) * kk; gcy += (ty - gcy) * kk; gsc += (ts - gsc) * kk;
+        var Xg = clampA(W / 2 - gcx * gsc, gsc, 0, 1376, W), Yg = clampA(H / 2 - gcy * gsc, gsc, 0, 768, H);
+        SC = gsc / LS; X = Xg - SC * LG[0]; Y = Yg - SC * LG[1]; R0 = { cx: (W / 2 - X) / SC, cy: (H / 2 - Y) / SC, sc: SC };
+      } else if (t < c.RISE_END) {
+        var u = (t - c.RISE) / c.RISE_MS, e = smooth(Math.min(1, u / .9));
+        if (R0sc === null) { R0sc = R0.sc; for (uFit = 0; uFit < .8 && riseSc(uFit) > sFit; uFit += .005); }
+        SC = riseSc(u); q = smooth((u - uFit + .1) / .34);
+        var cxF = lerp(R0.cx, E[0], e), cyF = lerp(R0.cy, E[1], e), cxG = (W / 2 - clampA(W / 2 - cxF * SC, SC, LG[0], LG[0] + 1376 * LS, W)) / SC, cyG = (H / 2 - clampA(H / 2 - cyF * SC, SC, LG[1], LG[1] + 768 * LS, H)) / SC;
+        X = clampA(W / 2 - lerp(cxG, cxF, q) * SC, SC, 0, 1376, W); Y = clampA(H / 2 - lerp(cyG, cyF, q) * SC, SC, 0, 768, H);
+        lcx = (W / 2 - X) / SC; lcy = (H / 2 - Y) / SC; lsc = SC;
+      } else if (t < c.OUT) {
+        w = LANDW.el.getPointAtLength(c.aplan.dist(t));
+        if (t < c.L_W0) { tx = E[0]; ty = E[1]; ts = sE; kk = 1 - Math.exp(-STEP / 300); }
+        else { ah = LANDW.el.getPointAtLength(c.aplan.dist(t + 450)); tx = (w.x + ah.x) / 2; ty = (w.y + ah.y) / 2 - 30; ts = sLand; kk = 1 - Math.exp(-STEP / (phone ? 160 : 260)); }
+        lcx += (tx - lcx) * kk; lcy += (ty - lcy) * kk; lsc += (ts - lsc) * kk; SC = lsc;
+        X = clampA(W / 2 - lcx * SC, SC, 0, 1376, W); Y = clampA(H / 2 - lcy * SC, SC, 0, 768, H); lcx = (W / 2 - X) / SC; lcy = (H / 2 - Y) / SC;
+      } else if (t < c.PAN_END) {
+        if (!S0) S0 = { cx: lcx, cy: lcy, sc: lsc };
+        var u1 = smooth((t - c.OUT) / c.OUT_MS), u2 = smooth((t - c.PAN) / c.PAN_MS);
+        var cxA = lerp(S0.cx, AC[0], u1), cyA = lerp(S0.cy, AC[1], u1), scA = Math.exp(lerp(Math.log(S0.sc), Math.log(sAll), u1));
+        lcx = lerp(cxA, BE[0], u2); lcy = lerp(cyA, BE[1], u2); lsc = Math.exp(lerp(Math.log(scA), Math.log(sB), u2)) * (1 - .1 * Math.sin(Math.PI * u2)); SC = lsc;
+        X = clampA(W / 2 - lcx * SC, SC, 0, UW, W); Y = clampA(H / 2 - lcy * SC, SC, 0, 768, H);
+      } else {
+        var ay = H / 2; w = BPATH.el.getPointAtLength(c.bplan.dist(t));
+        if (t < c.B_W0 + 200) { tx = BE[0]; ty = BE[1]; ts = sB; kk = 1 - Math.exp(-STEP / 300); }
+        else if (t < c.CAM) { ah = BPATH.el.getPointAtLength(c.bplan.dist(t + 450)); tx = OX + (w.x + ah.x) / 2; ty = (w.y + ah.y) / 2 - 30; ts = sLand; kk = 1 - Math.exp(-STEP / (phone ? 160 : 300)); }
+        else { q = smooth((t - c.CAM) / 1300); tx = lerp(OX + w.x, F[0], q); ty = lerp(w.y - 30, F[1], q); ts = lerp(sLand * 1.04, s1, q) + s1 * .03 * smooth((t - c.CAM - 1300) / 3400); ay = H / 2 - H * .08 * q; kk = 1 - Math.exp(-STEP / 260); }
+        lcx += (tx - lcx) * kk; lcy += (ty - lcy) * kk; lsc += (ts - lsc) * kk; SC = lsc;
+        X = clampA(W / 2 - lcx * SC, SC, OX * smooth((t - c.PAN_END) / 2500), UW, W); Y = clampA(ay - lcy * SC, SC, 0, 768, H);
+      }
+      camKF.push({ offset: t / T1, transform: 'translate(' + X.toFixed(2) + 'px,' + Y.toFixed(2) + 'px) scale(' + SC.toFixed(4) + ')' });
+    }
+    A(s.cam, camKF, 0, T1, 'linear');
+    /* ogrodnik w ogrodzie: od ostatniego miejsca do bramy, znika w bramie */
+    walkerKF(s, s.gWalker, EXIT.el, c.gplan, NOPOSE, T1, STEP);
+    occAnim(s.gocc, function (t) { return EXIT.el.getPointAtLength(c.gplan.dist(t)); }, T1, STEP);
+    A(s.gWalker, [{ opacity: 0 }, { opacity: 1 }], 700, 400, EASE.soft);
+    A(s.gWalker, [{ opacity: 1 }, { opacity: 0 }], c.GATE, c.G_ARR - c.GATE, 'ease-in', { fill: 'forwards' });
+    s.eAnim.forEach(function (o) { A(o.el, [{ opacity: 0, transform: 'scale(0) rotate(-60deg)' }, { opacity: 1, transform: 'scale(1.25) rotate(8deg)', offset: .6 }, { opacity: 1, transform: 'scale(1) rotate(0)' }], c.gplan.timeAt(o.d) + 140, 520, EASE.out); });
+    A(s.exitGlow, [{ opacity: .8, transform: 'scale(1)' }, { opacity: 1, transform: 'scale(1.2)' }], 900, c.GATE - 900, EASE.soft);
+    A(s.exitGlow, [{ opacity: 1, transform: 'scale(1.2)' }, { opacity: 1, transform: 'scale(1.7)', offset: .35 }, { opacity: 0, transform: 'scale(2)' }], c.GATE, 1800, EASE.out, { fill: 'forwards' });
+    /* wzlot z ogrodu w mapę krainy (jak zmiana ogrodu) */
+    var R = c.RISE, RM = c.RISE_MS, UF = uFit;
+    A(s.gw, [{ maskSize: '150% 150%', webkitMaskSize: '150% 150%' }, { maskSize: '100% 100%', webkitMaskSize: '100% 100%' }], R + RM * (UF - .18), RM * .3, EASE.soft);
+    A(s.gw, [{ opacity: 1 }, { opacity: .85, offset: .35 }, { opacity: 0 }], R + RM * UF, RM * .48, EASE.soft);
+    A(s.land, [{ filter: 'blur(6px) brightness(1.12)' }, { filter: 'blur(0) brightness(1)' }], R + RM * (UF - .1), RM * .5, EASE.soft);
+    A(s.glow1, [{ opacity: 0, transform: 'scale(.7)' }, { opacity: 1, transform: 'scale(1.1)', offset: .4 }, { opacity: 0, transform: 'scale(1.2)' }], R + RM * (UF + .1), 2600, EASE.soft);
+    A(s.veil, [{ opacity: 0 }, { opacity: .5, offset: .5 }, { opacity: 0 }], R + RM * Math.max(0, UF - .22), RM * .6, EASE.soft);
+    [].forEach.call(s.clouds.children, function (cl, i) { var dx = ((cl.style.left.replace('%', '') - 50) / 50) * W * .5;
+      A(cl, [{ opacity: 0, transform: 'translate(-50%,-50%) translateY(' + (-H * .25) + 'px) scale(.7)' }, { opacity: .85, offset: .45 }, { opacity: 0, transform: 'translate(-50%,-50%) translate(' + dx.toFixed(0) + 'px,' + (H * .45).toFixed(0) + 'px) scale(1.5)' }], R + RM * (.05 + i * .05), RM * .65, 'cubic-bezier(.3,.1,.5,1)'); });
+    /* ogrodnik na mapie krainy A: do wyjścia krainy, znika */
+    walkerKF(s, s.aWalker, LANDW.el, c.aplan, NOPOSE, T1, STEP);
+    A(s.aWalker, [{ opacity: 0 }, { opacity: 1 }], c.LAND_IN, 700, EASE.soft);
+    A(s.aWalker, [{ opacity: 1 }, { opacity: 0 }], c.A_FADE, Math.max(200, c.A_ARR - c.A_FADE), 'ease-in', { fill: 'forwards' });
+    s.aAnim.forEach(function (o) { A(o.el, [{ opacity: 0, transform: 'scale(0) rotate(-60deg)' }, { opacity: 1, transform: 'scale(1.25) rotate(8deg)', offset: .6 }, { opacity: 1, transform: 'scale(1) rotate(0)' }], c.aplan.timeAt(o.d) + 140, 520, EASE.out); });
+    s.afogs.forEach(function (f) { A(f.el, [{ transform: 'translate(0,0)' }, { transform: 'translate(' + (Math.cos(f.k) * 14).toFixed(1) + 'px,' + (Math.sin(f.k) * 8).toFixed(1) + 'px)' }], 0, DUR, EASE.soft); });
+    /* napis „Kraina ukończona” podczas odjazdu i początku przejścia granicy */
+    A(s.kTitle, [{ opacity: 0, transform: 'translate(-50%,18%) scale(.9)', filter: 'blur(6px)' }, { opacity: 1, transform: 'translate(-50%,0) scale(1.02)', filter: 'blur(0)', offset: .14 }, { opacity: 1, transform: 'translate(-50%,0) scale(1)', offset: .25 }, { opacity: 1, filter: 'blur(0)', offset: .84 }, { opacity: 0, transform: 'translate(-50%,6%) scale(.98)', filter: 'blur(3px)' }], c.KTITLE, c.PAN + 1500 - c.KTITLE, EASE.out);
+    A(s.light, [{ opacity: 0 }, { opacity: .3, offset: .3 }, { opacity: 0 }], c.KTITLE, 1800, EASE.soft, { fill: 'forwards' });
+    /* nowa kraina: ogrodnik wchodzi jej wejściem, idzie do pierwszego ogrodu, przodem, ręka, mgła się rozwiewa */
+    walkerKF(s, s.bWalker, BPATH.el, c.bplan, c, T1, STEP);
+    A(s.bWalker, [{ opacity: 0 }, { opacity: 1 }], c.B_IN, 600, EASE.soft);
+    s.bAnim.forEach(function (o) { A(o.el, [{ opacity: 0, transform: 'scale(0) rotate(-60deg)' }, { opacity: 1, transform: 'scale(1.25) rotate(8deg)', offset: .6 }, { opacity: 1, transform: 'scale(1) rotate(0)' }], c.bplan.timeAt(o.d) + 140, 520, EASE.out); });
+    s.bfogs.forEach(function (f) { var dir = Math.atan2(f.dy, f.dx);
+      if (f.n === 1) A(f.el, [{ opacity: 1, transform: 'translate(0,0) scale(1)' }, { opacity: 0, transform: 'translate(' + (Math.cos(dir) * 70).toFixed(1) + 'px,' + (Math.sin(dir) * 45 - 20).toFixed(1) + 'px) scale(1.4)' }], c.LIFT + f.k * 80, c.LIFT_MS - f.k * 80, EASE.soft, { fill: 'forwards' });
+      else A(f.el, [{ transform: 'translate(0,0)' }, { transform: 'translate(' + (Math.cos(f.k) * 14).toFixed(1) + 'px,' + (Math.sin(f.k) * 8).toFixed(1) + 'px)' }], 0, DUR, EASE.soft); });
+    A(s.glowB, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.1)', offset: .45 }, { opacity: .75, transform: 'scale(1)' }], c.LIFT, 1300, EASE.out);
+    /* etykieta: poziom → ogród ukończony → kraina ukończona → wejście do krainy → ogród */
+    var sp = s.pill.querySelectorAll('span'), PT = [0, c.PILL0, c.PILL_K, c.PILL_B, c.PILL, DUR + 1000];
+    [].forEach.call(sp, function (el, i) { var kf = [], a = PT[i], b = PT[i + 1], o = function (t) { return Math.max(0, Math.min(1, t / DUR)); };
+      kf.push({ offset: 0, opacity: i === 0 ? 1 : 0 }); if (i > 0) { kf.push({ offset: o(a), opacity: 0 }); kf.push({ offset: o(a + 500), opacity: 1 }); }
+      if (b < DUR) { kf.push({ offset: o(b), opacity: 1 }); kf.push({ offset: o(b + 500), opacity: 0 }); } kf.push({ offset: 1, opacity: b < DUR ? 0 : 1 });
+      A(el, kf, 0, DUR, 'linear'); });
+    PT.slice(1, 5).forEach(function (tt) { A(s.pill, [{ transform: 'translateX(-50%) scale(1)' }, { transform: 'translateX(-50%) scale(1.12)', offset: .45 }, { transform: 'translateX(-50%) scale(1)' }], tt, 600, EASE.out, { fill: 'none' }); });
+    /* napis końcowy zostaje */
+    var t1r = s.title.querySelector('.t1').getBoundingClientRect(), scr = s.screen.getBoundingClientRect(), k1 = scr.width / W, tcx = (t1r.left + t1r.width / 2 - scr.left) / k1, tcy = (t1r.top + t1r.height / 2 - scr.top) / k1, trx = t1r.width / k1 / 2 + (phone ? 8 : 24), try_ = t1r.height / k1 / 2 + (phone ? 10 : 18);
+    A(s.title, [{ opacity: 0, transform: 'translate(-50%,18%) scale(.9)', filter: 'blur(6px)' }, { opacity: 1, transform: 'translate(-50%,0) scale(1.02)', filter: 'blur(0)', offset: .5 }, { opacity: 1, transform: 'translate(-50%,0) scale(1)', filter: 'blur(0)' }], c.TITLE, 800, EASE.out);
+    A(s.title.querySelector('.t2'), [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], c.TITLE + 450, 500, EASE.out);
+    [].forEach.call(s.sparks.children, function (sp2, i) { sp2.style.left = (tcx + Math.cos(i / 10 * 6.283) * trx).toFixed(1) + 'px'; sp2.style.top = (tcy + Math.sin(i / 10 * 6.283) * try_).toFixed(1) + 'px';
+      A(sp2, [{ opacity: 0, transform: 'scale(0) rotate(0)' }, { opacity: 1, transform: 'scale(1.3) rotate(45deg)', offset: .4 }, { opacity: 0, transform: 'scale(.4) rotate(90deg)' }], c.TITLE + 150 + i * 90, 900, EASE.out); });
+    A(s.light, [{ opacity: 0 }, { opacity: .35, offset: .3 }, { opacity: 0 }], c.TITLE, 1800, EASE.soft, { fill: 'forwards' });
+  }
+  function layersCross(c) {
+    return [
+      { id: 'W1', name: 'Plansza, trójka, wynik', color: '#7A5230', parts: [[0, 900, 'odpływa, płatki z kafli']] },
+      { id: 'W2', name: 'Ogród → kraina → kraina', color: '#5A8F80', parts: [[c.RISE, c.RISE_END, 'ogród rozpływa się w krainę'], [c.PAN, c.PAN_END, 'granica pór roku: ' + LAND.name + ' → ' + NEXTLAND.name]] },
+      { id: 'W3', name: 'Kamera', color: '#2F6BB0', parts: [[700, c.RISE, 'za ogrodnikiem do bramy'], [c.RISE, c.RISE_END, 'unosi się'], [c.L_W0, c.OUT, 'za ogrodnikiem do wyjścia krainy'], [c.OUT, c.OUT + c.OUT_MS, 'odjazd: cała kraina'], [c.PAN, c.PAN_END, 'przez granicę'], [c.B_W0, c.CAM, 'za ogrodnikiem'], [c.CAM, c.CAM + 1300, 'kadr: ogrodnik i ogród']] },
+      { id: 'W4', name: 'Ogrodnik i ślad kwiatów', color: '#3E8E3A', parts: [[1600, c.G_ARR, 'do bramy ogrodu'], [c.L_W0, c.A_ARR, 'do wyjścia krainy'], [c.B_W0, c.ARR, 'do pierwszego ogrodu'], [c.ARR, c.HAND_UP, 'przodem'], [c.HAND_UP, c.HAND_DOWN, 'ręka w górze']] },
+      { id: 'W5', name: 'Mgła', color: '#8A99A8', parts: [[c.LIFT, c.GONE, 'rozwiewa się nad: ' + NEXT.name]] },
+      { id: 'W6', name: 'Etykieta i napisy', color: '#B4321E', parts: [[c.KTITLE, c.PAN + 1500, '„Kraina ukończona · ' + LAND.name + '”'], [c.TITLE, c.DUR, '„Nowa kraina · ' + NEXTLAND.name + '”']] },
+      { id: 'D', name: 'Dźwięk (opis)', color: '#222', parts: [[100, 1300, 'fanfara ogrodu'], [c.KTITLE, c.KTITLE + 1200, 'fanfara krainy'], [c.PAN, c.PAN_END, 'wiatr, zmiana pory roku'], [c.LIFT, c.GONE, 'rozwianie mgły'], [c.TITLE, c.TITLE + 600, 'akord nowej krainy']] }
+    ];
+  }
+  function describeCross(c) {
+    return [
+      '0,0–1,1 s — plansza odpływa w płatki i nie wraca; ' + sec(c.PILL0) + ' s etykieta „Ogród ukończony · ' + GARDEN + '”.',
+      '1,6–' + sec(c.G_ARR) + ' s — ogrodnik idzie do bramy wyjścia ogrodu i znika w niej; ' + sec(c.RISE) + '–' + sec(c.RISE_END) + ' s kamera unosi się, ogród rozpływa się w mapę krainy ' + LAND.name + '.',
+      sec(c.L_W0) + '–' + sec(c.A_ARR) + ' s — ogrodnik idzie drogą krainy do jej wyjścia (' + LAND.exitPath.join(', ') + ') i znika na jej brzegu.',
+      sec(c.OUT) + '–' + sec(c.OUT + c.OUT_MS) + ' s — kamera odjeżdża na całą krainę; od ' + sec(c.KTITLE) + ' s napis „Kraina ukończona · ' + LAND.name + '” (wszystkie 4 ogrody rozkwitły), etykieta „Kraina ukończona”.',
+      sec(c.PAN) + '–' + sec(c.PAN_END) + ' s — kamera płynie w bok przez granicę pór roku: obok leży mapa krainy ' + NEXTLAND.name + ', jej brzeg łagodnie przechodzi w krainę ' + LAND.name + '; etykieta „Wejście do krainy · ' + NEXTLAND.name + '”.',
+      sec(c.B_IN) + '–' + sec(c.ARR) + ' s — ogrodnik pojawia się przy wejściu nowej krainy i idzie do ogrodu „' + NEXT.name + '” (pod mgłą, jak pozostałe ogrody krainy).',
+      sec(c.ARR) + ' s — staje; ' + sec(c.TURN_AT) + ' s obraca się przodem, ' + sec(c.HAND_UP) + ' s podnosi rękę; ' + sec(c.LIFT) + '–' + sec(c.GONE) + ' s mgła nad ogrodem rozwiewa się; ' + sec(c.TITLE) + ' s napis „Nowa kraina · ' + NEXTLAND.name + '”, pod nim „Ogród · ' + NEXT.name + '” — zostaje do końca (' + sec(c.DUR) + ' s). Dalej: wejście do ogrodu (ogrod.html?garden=' + NEXT.id + ').',
+      'Powtórka: stuknięcie przyspiesza całą scenę ×3, nie pomija niczego.'
+    ];
+  }
+  var raf = 0, cur = null, head, allRun = 0, tl = document.getElementById('tl'); head = h('div', { 'class': 'lt-head' });
+  function tick() { if (!master) return; var t = master.currentTime || 0; scrub.value = Math.min(DUR, t); tOut.textContent = (Math.min(DUR, t) / 1000).toFixed(1).replace('.', ',') + ' s'; head.style.left = 'calc(250px + (100% - 250px) * ' + Math.min(1, t / DUR) + ')'; if (master.playState === 'running') raf = requestAnimationFrame(tick); }
+  /* Napisy sceny mieszczą się w szerokości ekranu (Tomasz 2026-11-28: nazwa ogrodu wychodziła poza ekran telefonu): napis szerszy niż
+     ekran minus margines 12 px z każdej strony dostaje proporcjonalnie mniejszą czcionkę (najmniej 14 px); gdy i tak się nie mieści —
+     zawija się. Działa dla każdego napisu sceny (nazwa miejsca, podpis, etykieta u góry), także ukrytych wariantów etykiety. */
+  function fitTexts() {
+    var scr = frame.querySelector('.lt-screen'); if (!scr) return;
+    var maxW = scr.offsetWidth - 24;
+    var els = [].slice.call(frame.querySelectorAll('.lt-title .t1, .lt-title .t2, .lt-pill'));
+    els.forEach(function (el) { el.style.fontSize = ''; el.style.whiteSpace = ''; el.style.maxWidth = ''; });
+    els.forEach(function (el) {
+      var w = Math.max(el.scrollWidth, el.offsetWidth, [].reduce.call(el.children, function (m, c) { return Math.max(m, c.scrollWidth); }, 0));
+      if (w <= maxW) return;
+      var fs = parseFloat(getComputedStyle(el).fontSize), nfs = Math.max(14, Math.floor(fs * maxW / w * 0.97));
+      el.style.fontSize = nfs + 'px';
+      var w2 = Math.max(el.scrollWidth, el.offsetWidth, [].reduce.call(el.children, function (m, c) { return Math.max(m, c.scrollWidth); }, 0));
+      if (w2 > maxW) { el.style.whiteSpace = 'normal'; el.style.maxWidth = maxW + 'px'; }
+    });
+  }
+  window.__ogFit = function () { fitTexts(); var scr = frame.querySelector('.lt-screen'), maxW = scr ? scr.offsetWidth - 24 : 0;
+    return [].slice.call(frame.querySelectorAll('.lt-title .t1, .lt-title .t2, .lt-pill')).map(function (el) { return { text: el.textContent.slice(0, 60), w: Math.max(el.offsetWidth, el.scrollWidth), max: maxW, fs: getComputedStyle(el).fontSize }; }); };
+  function bs() { if (C.cross) { cur = buildCross(); fitTexts(); scheduleCross(cur); } else if (C.end) { cur = buildEnd(); fitTexts(); scheduleEnd(cur); } else if (C.entry) { cur = buildEntry(); fitTexts(); scheduleEntry(cur); } else { cur = build(); fitTexts(); schedule(cur); } }
+  /* rate: prędkość odtwarzania (podroz.html ×3); replay: stuknięcie w scenę przyspiesza ją ×3 do końca (nie pomija) */
+  function play(rate, replay) { bs(); if (rate && rate !== 1) anims.forEach(function (a) { a.playbackRate = rate; }); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
+    if (replay) { var hint = h('div', { 'class': 'lt-hint' }, 'Stuknij, aby przyspieszyć ×3'); frame.append(hint); frame.onpointerdown = function () { anims.forEach(function (a) { a.playbackRate = 3; }); hint.textContent = 'Przyspieszone ×3'; }; } else frame.onpointerdown = null; }
+  function show(t) { if (!cur || !master) bs(); anims.forEach(function (a) { a.pause(); a.currentTime = t; }); tick(); }
+  function renderTimeline() {
+    var marks = []; for (var sx = 0; sx * 1000 <= DUR; sx++) marks.push(sx);
+    tl.replaceChildren(h('div', { 'class': 'lt-scale' }, h('span'), h('div', { style: 'position:relative;height:14px;display:block', html: marks.map(function (s) { return '<span style="position:absolute;left:' + (s * 1000 / DUR * 100) + '%;transform:translateX(' + (s ? '-50%' : '0') + ')">' + s + ' s</span>'; }).join('') })));
+    (C.cross ? layersCross(C) : C.end ? layersEnd(C) : C.entry ? layersEntry(C) : layers(C)).forEach(function (Ly) { var tr = h('div', { 'class': 'lt-track' });
+      Ly.parts.forEach(function (p) { tr.append(h('div', { 'class': 'lt-bar', title: p[2] + ' (' + sec(p[0]) + '–' + sec(p[1]) + ' s)', style: 'left:' + (p[0] / DUR * 100) + '%;width:' + ((p[1] - p[0]) / DUR * 100) + '%;background:' + Ly.color }, p[2])); });
+      tr.style.background = 'repeating-linear-gradient(90deg,rgba(90,60,30,.08) 0 calc(' + (1000 / DUR * 100) + '% - 1px),rgba(90,60,30,.25) calc(' + (1000 / DUR * 100) + '% - 1px) ' + (1000 / DUR * 100) + '%)';
+      tl.append(h('div', { 'class': 'lt-row', 'data-layer': Ly.id }, h('span', { 'class': 'lab' }, Ly.id + ' · ' + Ly.name), tr)); });
+    tl.append(head);
+    var desc = document.getElementById('desc'); desc.replaceChildren(); (C.cross ? describeCross(C) : C.end ? describeEnd(C) : C.entry ? describeEntry(C) : describe(C)).forEach(function (d) { desc.append(h('li', {}, d)); });
+    document.getElementById('st-title').textContent = C.cross ? 'Poziom ' + N + ' → kraina ukończona → ' + NEXTLAND.name + ': wyjście z ogrodu i z krainy, przez granicę pór roku do ogrodu „' + NEXT.name + '” · scena ' + sec(DUR) + ' s' : C.entry ? 'Wejście z mapy krainy przez drzwi w murze → poziom 1: odkrycie miejsca „' + C.el.name + '” · scena ' + sec(DUR) + ' s' : C.end ? 'Poziom ' + N + ' → ogród ukończony → ' + P2.name + ': wyjście bramą i droga po mapie krainy · scena ' + sec(DUR) + ' s' : (C.k === 1 ? 'Wejście do ogrodu → poziom 1' : 'Poziom ' + (C.k - 1) + ' → ' + C.k) + ': odkrycie miejsca „' + C.el.name + '” · scena ' + sec(DUR) + ' s';
+  }
+  /* Podgląd tła gry (Q435): po każdym poziomie — plansza na fragmencie mapy wokół ostatnio odsłoniętego miejsca, przygaszonym */
+  function renderPreviews() {
+    var box = document.getElementById('prev'); box.replaceChildren();
+    EL.forEach(function (e) { var k = e.n;
+      var W = 1440, H = 900, sc = .3, mini = h('div', { 'class': 'lt-mini', 'data-preview': k, style: 'width:' + W * sc + 'px;height:' + H * sc + 'px' });
+      var screen = h('div', { 'class': 'lt-screen lt-wide bg-wide', style: 'width:' + W + 'px;height:' + H + 'px;transform:scale(' + sc + ')' });
+      var f = bgFrame(k, W, H), cam = h('div', { 'class': 'lt-cam', style: 'transform:' + camT(f) });
+      cam.append(h('img', { 'class': 'map', src: CFG.img, alt: '' }));
+      trailFor(cam, k, k); var fg = fogLayer(k + 1); cam.append(fg.L);
+      var mapL = h('div', { 'class': 'lt-map' }, cam, h('div', { 'class': 'lt-vign' }), h('div', { 'class': 'lt-dim' }));
+      var saved = C; C = { k: k }; var game = gameEl(W, H, false, 'pv' + k + '.'); C = saved;
+      screen.append(mapL, game, h('div', { 'class': 'lt-pill' }, 'Poziom ' + GLV(k) + ' · ' + GARDEN));
+      mini.append(screen);
+      box.append(h('figure', {}, h('figcaption', {}, ('Poziom ' + k) + ': tło wokół „' + EL[k - 1].name + '”, przygaszone pod planszą'), mini));
+    });
+  }
+  var stBox = document.getElementById('steps'), stBtns = [];
+  EL.map(function (e) { return [e.n, e.n === 1 ? (CFG.entry ? 'Wejście z mapy krainy → poziom 1' : 'Wejście → poziom 1') : 'Poziom ' + (e.n - 1) + ' → ' + e.n]; }).concat([[N + 1, P2.cross && NEXTLAND ? 'Poziom ' + N + ' → kraina ukończona → ' + NEXTLAND.name : 'Poziom ' + N + ' → ogród ukończony → ' + P2.name]]).forEach(function (x) { var b = h('button', { type: 'button', 'aria-pressed': 'false', 'data-step': x[0] }, x[1]); b.onclick = function () { allRun++; select(x[0]); }; stBtns.push(b); stBox.append(b); });
+  function select(k) { setup(k); renderTimeline(); stBtns.forEach(function (b) { b.setAttribute('aria-pressed', +b.getAttribute('data-step') === k); }); cur = null; master = null; show(0); }
+  async function playAll() { var id = ++allRun; for (var k = 1; k <= N + 1; k++) { if (id !== allRun) return; select(k); play(); try { await master.finished; } catch (e) { return; } if (id !== allRun) return; await new Promise(function (r) { setTimeout(r, 900); }); } }
+  var setView = function (v) { view = v; document.getElementById('b-wide').setAttribute('aria-pressed', v === 'wide'); document.getElementById('b-phone').setAttribute('aria-pressed', v === 'phone'); cur = null; master = null; show(0); };
+  document.getElementById('b-wide').onclick = function () { allRun++; setView('wide'); };
+  document.getElementById('b-phone').onclick = function () { allRun++; setView('phone'); };
+  document.getElementById('b-play').onclick = function () { allRun++; play(); };
+  document.getElementById('b-replay').onclick = function () { allRun++; play(1, true); };
+  document.getElementById('b-all').onclick = function () { playAll(); };
+  scrub.oninput = function () { allRun++; show(+scrub.value); };
+  var q = new URLSearchParams(location.search);
+  if (q.get('view') === 'phone') view = 'phone';
+  document.getElementById('b-wide').setAttribute('aria-pressed', view === 'wide'); document.getElementById('b-phone').setAttribute('aria-pressed', view === 'phone');
+  renderPreviews();
+  var k0 = +(q.get('step') || 1); select(k0 >= 1 && k0 <= N + 1 ? k0 : 1);
+  if (q.get('t')) show(+q.get('t'));
+  window.__ogSelect = function (k) { select(k); return { k: C.k, DUR: DUR, ARR: C.ARR, TITLE: C.TITLE, DESC: C.DESC, DESC_END: C.DESC_END, L_ARR: C.L_ARR, DOOR_FADE: C.DOOR_FADE, G_IN: C.G_IN, G_W0: C.G_W0, lsegs: C.lplan ? C.lplan.segs.map(function (g) { return [g.turn ? 'obrót' : 'marsz', g.t0, g.t1]; }) : null, G_ARR: C.G_ARR, GATE: C.GATE, RISE: C.RISE, RISE_END: C.RISE_END, L_W0: C.L_W0, gsegs: C.gplan ? C.gplan.segs.map(function (g) { return [g.turn ? 'obrót' : 'marsz', g.t0, g.t1]; }) : null, segs: C.plan.segs.map(function (g) { return [g.turn ? 'obrót' : 'marsz', g.t0, g.t1]; }) }; };
+  /* podroz.html: odtwórz przejście k z prędkością rate i poczekaj na koniec */
+  window.__ogPlay = async function (k, rate) { allRun++; select(k); play(rate || 1); try { await master.finished; } catch (e) { return false; } return true; };
+  /* Ekran startowy (szkic mapy podróży, Tomasz 2026-11-28): powrót do poziomu, w który gracz już grał — tylko końcówka przejścia k
+     (ogrodnik stoi przy odsłoniętym miejscu, mgły już nie ma, plansza wraca), od chwili rozwiania mgły (GONE). */
+  /* Tomasz 2026-11-28: mózg potrzebuje czasu, żeby zauważyć elementy — najpierw obraz z ogrodnikiem wyłania się (FADE), chwila postoju
+     (HOLD), dopiero potem reszta końcówki (3 s: napis miejsca, powrót planszy). Razem ok. 4,8 s. */
+  window.__ogPlayTail = async function (k) {
+    var FADE = 800, HOLD = 1000;
+    allRun++; select(k); var t0 = C.GONE || 0; show(t0);
+    /* etykieta u góry zmienia się w scenie z poprzedniego poziomu na bieżący — przy powrocie gracz jest już na bieżącym, więc bez niej
+       (bieżący poziom mówi napis miejsca u dołu) */
+    frame.querySelectorAll('.lt-pill').forEach(function (el) { el.style.visibility = 'hidden'; });
+    var veil = h('div', { style: 'position:absolute;inset:0;z-index:50;background:#000;pointer-events:none' }); frame.append(veil);
+    veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE, easing: 'ease-out', fill: 'forwards' });
+    await new Promise(function (r) { setTimeout(r, FADE + HOLD); }); veil.remove();
+    /* play() na animacji już zakończonej przewija ją do początku (np. mgła wracałaby nad odkryte miejsce) — wznawiamy tylko trwające. */
+    anims.forEach(function (a) { var end = a.effect ? a.effect.getComputedTiming().endTime : Infinity; if ((a.currentTime || 0) < end) a.play(); }); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
+    /* Koniec przed powrotem przykładowej planszy sceny: napis miejsca stoi 1,4 s, potem gra (prawdziwa plansza) wchodzi u wołającego. */
+    var stopAt = Math.min(DUR, (C.TITLE || t0) + 1400);
+    await new Promise(function (r) { setTimeout(r, Math.max(0, stopAt - t0)); });
+    anims.forEach(function (a) { a.pause(); }); return true;
+  };
+  /* r8: scena w grze (index.html: element.game.level-scene, element.game.level-entry). board=0 — bez przykładowej planszy sceny (gra ma pod sceną
+     własną planszę, trójkę i wynik, Q428). __ogScene(k): całe przejście k; koniec w chwili powrotu planszy (C.BACK), a scena końca ogrodu
+     i zmiany krainy — do końca (DUR); gra wraca u wołającego. __ogStill(k, mode): stała klatka do capture — tail: postój wejścia do poziomu
+     (C.GONE, bez etykiety sceny), title: napis sceny (C.TITLE + 0,7 s). */
+  if (q.get('board') === '0') document.body.classList.add('lt-noboard');
+  window.__ogScene = async function (k) {
+    allRun++; select(k); play(1);
+    var end = C.BACK && !C.last ? C.BACK : DUR;
+    await new Promise(function (r) { setTimeout(r, end); });
+    anims.forEach(function (a) { a.pause(); });
+    return { end: end, garden: !!(C.end || C.cross), cross: !!C.cross };
+  };
+  window.__ogStill = function (k, mode) {
+    allRun++; select(k);
+    var t = mode === 'tail' ? (C.GONE || 0) : Math.min(DUR, (C.TITLE || DUR / 2) + 700);
+    show(t);
+    if (mode === 'tail') frame.querySelectorAll('.lt-pill').forEach(function (el) { el.style.visibility = 'hidden'; });
+    return t;
+  };
+  /* Pokaz całości (pokaz.html): bieżący czas sceny (ms) — dźwięki zdarzeń sceny (mgła, napis) liczone z czasów __ogC(). */
+  window.__ogT = function () { return master ? (master.currentTime || 0) : null; };
+  window.__ogSteps = N + 1;
+  window.__ogC = function () { var o = {}; Object.keys(C).forEach(function (k) { if (typeof C[k] === 'number' || typeof C[k] === 'boolean') o[k] = C[k]; }); o.DUR = DUR; return o; }; /* czasy bieżącej sceny (sprawdzenia) */
+  window.__ogFeet = function (t) { var p = C.pe.getPointAtLength(C.plan.dist(t)); return [+p.x.toFixed(1), +(p.y + 4).toFixed(1)]; };
+  document.documentElement.setAttribute('data-prototype-ready', 'true');
+})();
+</script>
+</body>
+</html>
