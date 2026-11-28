@@ -9,8 +9,8 @@
 <script src="assets/showcase-sound.js?v=p2"></script>
 <style>
   /* Pokaz całości (Tomasz 2026-11-28): droga gracza — obraz z prototypu r8.1 i dźwięk z silnika gry. Poprawka 2026-11-28 (p2):
-     na telefonie od razu widok telefonu; menu etapów nad prezentacją (każdy etap osobno albo całość); muzyka ogrodów liczona raz
-     przy wczytaniu (OfflineAudioContext) i grana z gotowych nagrań na jednym AudioContext, obrazy pobrane z góry. */
+     na telefonie od razu widok telefonu; menu etapów nad prezentacją (każdy etap osobno albo całość); muzyka ogrodów
+     zbudowana raz skryptem tmp/showcase/build-music.cjs (assets/music/*.m4a), pokaz tylko ją pobiera; jeden AudioContext, obrazy pobrane z góry. */
   html,body{margin:0;height:100%;background:#1b140c;color:#f6ecd6;font:600 15px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
   *{box-sizing:border-box}
   .pk{display:flex;flex-direction:column;height:100%;height:100dvh;padding:10px max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));gap:10px}
@@ -92,38 +92,41 @@
 
   /* ——— Dźwięk: jeden AudioContext pokazu (BGSound.context), wspólny dla silnika efektów gry, kroków i dźwięków scen. ——— */
   var ctx = window.BGSound ? BGSound.context() : null;
-  /* Silnik gry tylko dla efektów: muzyka silnika wyłączona, bo muzyka ogrodów gra z nagrań policzonych przy wczytaniu.
+  /* Silnik gry tylko dla efektów: muzyka silnika wyłączona, bo muzyka ogrodów gra z plików zbudowanych raz (assets/music).
      Silnik tworzy sesję przy pierwszym geście (pointerup/keydown), więc istnieje od wczytania strony. */
   var eng = window.BGSound ? BGSound.create() : null;
   if (eng) eng.setMusicEnabled(false);
-  /* Muzyka ogrodów: nagranie LOOP_S s (plus BLEND_S s na zszycie pętli) w OfflineAudioContext, raz przy wczytaniu, po kolei według
-     potrzeby pokazu; grana w pętli z AudioBufferSourceNode — główny wątek nie planuje nut, więc jego zacięcia nie rwą muzyki. */
-  var LOOP_S = 48, BLEND_S = 3, RATE = 24000, XFADE_S = 2;
-  var REC = {}, queue = [], rendering = false, onReady = [];
+  /* Muzyka ogrodów: gotowe pliki assets/music/<ogród>.m4a zbudowane raz przez tmp/showcase/build-music.cjs (ten sam silnik muzyki co gra,
+     OfflineAudioContext; Tomasz 2026-11-28: „liczenie muzyki powinno być podczas buildu”). Pokaz tylko pobiera i dekoduje pliki, po kolei
+     według potrzeby (pierwszy ogród przed startem, reszta w tle), z tym samym limitem czasu co obrazy; gra je w pętli z loopStart i loopEnd
+     z manifestu music.json — złączenie pętli jest ciągłe. Główny wątek nie planuje nut, więc jego zacięcia nie rwą muzyki. */
+  var XFADE_S = 2, MAN = null, LOOP_S = 48;
+  var REC = {}, MISS = {}, queue = [], busy = false, onReady = [];
   var mus = { bus: null, cur: null, want: null };
-  function seamless(buf) {
-    var n = Math.round(LOOP_S * buf.sampleRate), b = Math.round(BLEND_S * buf.sampleRate);
-    var out = ctx.createBuffer(buf.numberOfChannels, n, buf.sampleRate);
-    for (var c = 0; c < buf.numberOfChannels; c++) {
-      var src = buf.getChannelData(c), dst = out.getChannelData(c);
-      dst.set(src.subarray(0, n));
-      for (var i = 0; i < b; i++) { var x = i / b; dst[i] = src[i] * Math.sin(x * Math.PI / 2) + src[n + i] * Math.cos(x * Math.PI / 2); }
-    }
-    return out;
+  function getWithin(u, ms, as) {
+    var ac = typeof AbortController === 'function' ? new AbortController() : null, t = setTimeout(function () { if (ac) ac.abort(); }, ms);
+    return Promise.race([
+      fetch(u, { cache: 'force-cache', signal: ac ? ac.signal : undefined }).then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return as === 'json' ? r.json() : r.arrayBuffer(); }),
+      new Promise(function (r, j) { setTimeout(function () { j(new Error('timeout ' + u)); }, ms + 1000); })
+    ]).then(function (v) { clearTimeout(t); return v; }, function (e) { clearTimeout(t); throw e; });
   }
+  var manifest = getWithin('assets/music/music.json', 20000, 'json').then(function (m) { MAN = m; LOOP_S = m.loop; return m; }, function (e) { L('music.fail', 'music.json'); console.warn('[pokaz] muzyka', e); return null; });
   function need(gardens, front) {
-    gardens.forEach(function (g) { if (REC[g] || queue.indexOf(g) >= 0) { if (front && queue.indexOf(g) > 0) { queue.splice(queue.indexOf(g), 1); queue.unshift(g); } return; } if (front) queue.unshift(g); else queue.push(g); });
+    gardens.forEach(function (g) { if (REC[g] || MISS[g] || queue.indexOf(g) >= 0) { if (front && queue.indexOf(g) > 0) { queue.splice(queue.indexOf(g), 1); queue.unshift(g); } return; } if (front) queue.unshift(g); else queue.push(g); });
     pump();
   }
   function pump() {
-    if (rendering || !queue.length || !ctx) return;
-    var g = queue.shift(); rendering = true; var t = performance.now();
-    BGSound.renderMusic(g, LOOP_S + BLEND_S, RATE).then(function (r) {
-      REC[g] = { buffer: seamless(r.buffer), chords: r.chords };
-      L('music.ready', g + ' ' + Math.round(performance.now() - t) + 'ms');
-      rendering = false; onReady.forEach(function (f) { f(g); }); pump();
-      if (mus.want === g) musicTo(g);
-    }, function (e) { console.warn('[pokaz] muzyka', g, e); rendering = false; pump(); });
+    if (busy || !queue.length || !ctx) return;
+    var g = queue.shift(); busy = true; var t = performance.now();
+    manifest.then(function (m) {
+      if (!m || !m.gardens[g]) throw new Error('brak ' + g + ' w music.json');
+      return getWithin('assets/music/' + m.gardens[g].file, 20000).then(function (ab) {
+        return new Promise(function (res, rej) { var p = ctx.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); });
+      }).then(function (buf) { REC[g] = { buffer: buf, chords: m.gardens[g].chords }; L('music.ready', g + ' ' + Math.round(performance.now() - t) + 'ms'); });
+    }).catch(function (e) { MISS[g] = true; L('music.fail', g); console.warn('[pokaz] muzyka', g, String(e)); }).then(function () {
+      busy = false; onReady.forEach(function (f) { f(g); }); pump();
+      if (mus.want === g && REC[g]) musicTo(g);
+    });
   }
   function musicBus() {
     if (!mus.bus) { mus.bus = ctx.createGain(); mus.bus.gain.value = 0.85; mus.bus.connect(ctx.destination); }
@@ -132,11 +135,11 @@
   function musicTo(g, fade) {
     mus.want = g;
     if (!ctx || (mus.cur && mus.cur.garden === g)) return;
-    var rec = REC[g]; if (!rec) { L('music.wait', g); need([g], true); return; }
+    var rec = REC[g]; if (!rec) { if (!MISS[g]) { L('music.wait', g); need([g], true); } return; }
     var now = ctx.currentTime + 0.03, f = fade == null ? XFADE_S : fade, old = mus.cur;
-    var src = ctx.createBufferSource(); src.buffer = rec.buffer; src.loop = true;
+    var src = ctx.createBufferSource(); src.buffer = rec.buffer; src.loop = true; src.loopStart = MAN.loopStart; src.loopEnd = MAN.loopEnd;
     var gn = ctx.createGain(); gn.gain.setValueAtTime(0.0001, now); gn.gain.exponentialRampToValueAtTime(1, now + Math.max(0.05, f));
-    src.connect(gn); gn.connect(musicBus()); src.start(now);
+    src.connect(gn); gn.connect(musicBus()); src.start(now, MAN.loopStart);
     mus.cur = { garden: g, src: src, gain: gn, at: now, chords: rec.chords };
     if (old) { old.gain.gain.cancelScheduledValues(now); old.gain.gain.setValueAtTime(old.gain.gain.value || 1, now); old.gain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.05, f)); old.src.stop(now + f + 0.1); }
     L('music.start', g);
@@ -150,7 +153,7 @@
   }
   function chordNow() {
     var c = mus.cur; if (!c || !ctx) return null;
-    var p = (ctx.currentTime - c.at) % LOOP_S, ch = c.chords, k = null;
+    var p = MAN.loopStart + (ctx.currentTime - c.at) % LOOP_S, ch = c.chords, k = null; if (p >= LOOP_S) p -= LOOP_S;
     for (var i = 0; i < ch.length; i++) { if (ch[i].t <= p) k = ch[i].chord; else break; }
     return k || (ch[0] && ch[0].chord) || null;
   }
@@ -460,7 +463,7 @@
     try {
       if (from === to) {
         var need0 = CH[from].music.filter(function (g) { return !REC[g]; });
-        if (need0.length) { setLoad('Przygotowuję muzykę etapu…'); need(CH[from].music, true); while (CH[from].music.some(function (g) { return !REC[g]; })) await sleep(200, id); }
+        if (need0.length) { setLoad('Pobieram muzykę etapu…'); need(CH[from].music, true); while (CH[from].music.some(function (g) { return !REC[g] && !MISS[g]; })) await sleep(200, id); }
       }
       for (var i = from; i <= to; i++) {
         var c = CH[i]; nowCh = i; markMenu(); L('chapter', i + ' ' + c.t);
@@ -511,12 +514,12 @@
   function progress() {
     var m = ALL_MUSIC.filter(function (g) { return REC[g]; }).length, p = (loaded + m * 6) / Math.max(1, total + ALL_MUSIC.length * 6);
     var bar = document.getElementById('prog'); if (bar) bar.style.width = Math.round(p * 100) + '%';
-    if (!started) setLoad(!imgsDone ? 'Pobieram obrazy: ' + loaded + ' z ' + total : ready0() ? 'Gotowe. Muzykę kolejnych ogrodów liczę w tle (' + m + ' z ' + ALL_MUSIC.length + ').' : 'Liczę muzykę pierwszego ogrodu…');
+    if (!started) setLoad(!imgsDone ? 'Pobieram obrazy: ' + loaded + ' z ' + total : ready0() ? 'Gotowe. Muzykę kolejnych ogrodów pobieram w tle (' + m + ' z ' + ALL_MUSIC.length + ').' : 'Pobieram muzykę pierwszego ogrodu…');
     var go = document.getElementById('go'); if (go) go.disabled = !ready0();
     if (ready0() && pendingStart !== null) { var w = pendingStart; pendingStart = null; begin(w); }
   }
   /* Start, gdy obrazy są pobrane i jest nagranie pierwszego ogrodu; reszta ogrodów liczy się dalej (zdąży przed swoim etapem). */
-  function ready0() { return imgsDone && ['dawn-meadow'].every(function (g) { return REC[g]; }); }
+  function ready0() { return imgsDone && ['dawn-meadow'].every(function (g) { return REC[g] || MISS[g]; }); }
   onReady.push(progress);
   function prefetch(list) {
     total = list.length; progress();
