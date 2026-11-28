@@ -524,8 +524,17 @@
     return new Promise(function (done) {
       function next() {
         if (i >= list.length && act === 0) return done();
-        while (act < 6 && i < list.length) { act++; fetch(list[i++], { cache: 'force-cache' }).then(function (r) { return r.blob(); }).catch(function () {}).then(function () { act--; loaded++; progress(); next(); }); }
+        while (act < 6 && i < list.length) { act++; one(list[i++]).then(function () { act--; loaded++; progress(); next(); }); }
       }
+      /* Zawieszone pobranie (słaba sieć komórkowa) nie blokuje startu: każde ma limit 20 s, całość 45 s; brakujący obraz strona dociągnie sama w trakcie pokazu. */
+      function one(u) {
+        var ac = typeof AbortController === 'function' ? new AbortController() : null, t = setTimeout(function () { if (ac) ac.abort(); }, 20000);
+        return Promise.race([
+          fetch(u, { cache: 'force-cache', signal: ac ? ac.signal : undefined }).then(function (r) { return r.blob(); }),
+          new Promise(function (r) { setTimeout(r, 21000); })
+        ]).catch(function () {}).then(function () { clearTimeout(t); });
+      }
+      setTimeout(function () { if (!imgsDone) { L('load.timeout', loaded); done(); } }, 45000);
       next();
     });
   }
