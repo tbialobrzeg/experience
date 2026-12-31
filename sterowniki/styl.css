@@ -1,0 +1,134 @@
+/* Pismo: zmiana zestawu to ten wiersz i pięć zmiennych --head, --hw, --ls, --txt, --mono niżej. */
+@import url(https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400&family=Instrument+Sans:wght@400;500;600&family=Source+Code+Pro:wght@400;500;600&display=swap);
+/* Wygląd „Katalog”. Inny kolor niż reszta mają tylko tytuły h1–h3: zmienna --tyt. */
+:root{--tyt:#0f5a4a;
+  --head:Newsreader,Georgia,serif;--hw:400;--ls:-.022em;--ink:#15171b;--mut:#646a73;--line:#dcdfe3;--acc:#ff4f12;--kw:#c93400;--sec:#f1f2f4;--code:#f5f6f7;--r:14px;
+  --p1:#fff;--p2:#d5d9de;--p3:#25282e;--st:#15171b;--txt:"Instrument Sans","Helvetica Neue",Arial,sans-serif;--mono:"Source Code Pro",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);color-scheme:light;font:17px/1.6 var(--txt);overflow-x:clip;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+.w{width:min(1320px,92vw);margin:auto}
+.band{padding:clamp(56px,8vw,108px) 0}
+.jasne{background:var(--sec)}
+h1,h2,h3{color:var(--tyt);font-family:var(--head);font-weight:var(--hw);letter-spacing:var(--ls);margin:0;text-wrap:balance}
+h1{font-size:clamp(42px,5vw,78px);line-height:1}
+h2{font-size:clamp(32px,3.8vw,54px);line-height:1.06}
+h3{font-size:clamp(24px,2.4vw,32px);line-height:1.2}
+h4{font-size:20px;line-height:1.3;margin:0;font-weight:600;letter-spacing:-.015em}
+p{margin:0}p+p{margin-top:10px}
+.lead{font-size:20px;line-height:1.55;color:var(--mut);margin-top:20px}
+i.nw{font-style:normal;white-space:nowrap}
+html{scroll-padding-top:20px}@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+a{color:var(--ink);text-decoration-color:var(--acc);text-decoration-thickness:1.5px;text-underline-offset:3px}
+svg{display:block;width:100%;height:auto}svg text{font-family:var(--txt)}
+code{font-family:var(--mono);font-size:.9em;overflow-wrap:anywhere}
+ul,ol{margin:14px 0 0;padding-left:22px}li{margin-top:6px}
+button,summary{font:500 16px/1.3 var(--txt);min-height:44px;padding:10px 20px;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--ink);cursor:pointer}
+button:hover,summary:hover{border-color:var(--ink)}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+button:focus-visible,a:focus-visible,summary:focus-visible,pre:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.rz{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+
+/* otwarcie strony: tytuł po lewej, grafika po prawej */
+.hero{background:linear-gradient(#e9ebee,#f7f8f9 80%,#fff);padding:clamp(28px,4vw,56px) 0 clamp(40px,5vw,72px)}
+.hero .w{display:grid;grid-template-columns:minmax(0,1fr);gap:12px 24px;align-items:center}
+.hero figure{margin:0}
+.hero .lead{color:var(--ink)}
+@media(min-width:1020px){.hero .w{grid-template-columns:minmax(0,4.4fr) minmax(0,7.6fr)}}
+
+/* grafika 3D; dopóki się nie wczyta (albo nie działa), widać obraz */
+.scena{position:relative;aspect-ratio:4/3;width:100%}
+.scena canvas,.scena>picture,.scena picture img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scena picture img{object-fit:contain}
+.scena canvas{opacity:0}.scena.zyje canvas{opacity:1}.scena.zyje>picture{visibility:hidden}
+.scena.szafa{aspect-ratio:2/1}
+.pin{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;opacity:0}.zyje .pin{opacity:1}
+.pin path{fill:none;stroke:var(--ink);stroke-width:1}.pin .dot{fill:var(--acc)}
+.pin .nr-kolo{fill:var(--ink);stroke:#fff;stroke-width:1.5}.pin .nr-liczba{fill:#fff;font:600 13px var(--txt);text-anchor:middle}
+.pin .podpis{fill:var(--ink);font:500 15px var(--txt)}
+@media(max-width:640px){.scena{aspect-ratio:1/1}.scena.wozek{aspect-ratio:5/6}.scena.szafa{aspect-ratio:2/3}.pin .nr-liczba{font-size:11px}.pin .podpis{font-size:12.5px}}
+
+/* liczby i legenda */
+.liczby{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid #c6cad0;margin-top:18px;grid-column:1/-1}
+.liczby>div{padding:20px 20px 0 0}.liczby b{display:block;font:var(--hw) clamp(30px,3.2vw,48px)/1.1 var(--head);letter-spacing:var(--ls)}.liczby span{display:block;font-size:15px;color:var(--mut);margin-top:4px}
+@media(min-width:760px){.liczby{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.nr{font-size:14.5px;columns:2;column-gap:24px;padding:0;margin:12px 0 0;list-style:none;color:var(--mut)}.nr li{margin:0;padding-bottom:5px;break-inside:avoid;display:flex;gap:8px}.nr b{flex:0 0 1.4em;color:var(--ink);font-weight:600}
+
+/* urządzenia rysowane jednym stylem (obrazek pętli, połączenia) */
+.a{fill:var(--p1)}.b{fill:var(--p2)}.c{fill:var(--p3)}.d{fill:var(--acc)}.ln{fill:none;stroke:var(--st);stroke-width:1.6}
+.dane{fill:none;stroke:var(--acc);stroke-width:2}.kt{font-size:17px;font-weight:600;fill:var(--ink)}.nm{font-size:15px;font-weight:500;fill:var(--mut)}
+.num{font-family:var(--head)!important;font-size:48px;font-weight:var(--hw);letter-spacing:var(--ls);fill:var(--acc)}
+.kr{fill:#fff;filter:drop-shadow(0 6px 14px rgba(26,32,48,.1))}
+.wazne{font-size:14px;font-weight:500;fill:var(--kw)}
+
+/* karty z rysunkami */
+.ramka{background:#fff;border-radius:var(--r);padding:clamp(14px,2.4vw,32px);margin-top:34px;border:1px solid var(--line)}
+.petla{background:var(--sec);border:0}.jasne .ramka{border:0;box-shadow:0 10px 30px rgba(26,32,48,.07)}
+.tylko-szeroko{display:none}
+.waski{max-width:460px;margin:auto}
+@media(min-width:1020px){.tylko-szeroko{display:block}.tylko-wasko{display:none}}
+
+/* pseudokod */
+.zdanie{margin:40px 0 0}
+.pseudo{background:var(--code);border:1px solid var(--line);border-radius:var(--r);margin:14px 0 0;padding:22px 22px 22px 10px;font:14.5px/1.85 var(--mono);white-space:pre;overflow-x:auto;tab-size:4}
+.pseudo .t{display:block;position:sticky;left:0;white-space:normal;padding-left:14px;margin-bottom:4px;font:var(--hw) 24px/1.3 var(--head);letter-spacing:var(--ls);color:var(--tyt)}
+.pseudo .o{display:block;height:10px;overflow:hidden}
+.pseudo .l{display:block}.pseudo .l::before,.kod pre .l::before{content:attr(data-n);display:inline-block;width:3.2em;padding-right:1.4em;text-align:right;color:#9aa0a9;user-select:none;-webkit-user-select:none}
+.pseudo .c{font-weight:600}.pseudo i.k{color:var(--kw)}
+@media(max-width:759px){.pseudo{font-size:12.5px}}
+
+/* prawdziwy kod */
+.kod{margin-top:14px;border:1px solid var(--line);border-radius:var(--r);background:#fff;overflow:hidden}
+.nazwa{padding:9px 16px;border-bottom:1px solid var(--line);background:var(--code);font:500 13px/1.4 var(--mono);color:var(--mut);overflow-wrap:anywhere}
+.kod pre{margin:0;padding:14px 0;overflow-x:auto;font:13px/1.65 var(--mono);tab-size:4}
+.kod pre .l{display:block}.kod pre .l::before{width:4.2em;padding-right:1.2em}
+.kom{display:block}
+@media(max-width:759px){.kod pre .kom{position:sticky;left:0;white-space:normal;padding:0 10px 0 calc(5.4em + min(var(--w),8) * 1ch)}.kod pre .kom .l{display:inline}.kod pre .kom .l::before{content:none}}
+pre i{font-style:normal}pre i.c{color:#54705a}pre i.k{color:var(--kw);font-weight:600}pre i.s{color:#7a4b00}
+details{margin-top:14px}summary{display:inline-block}details[open]>summary{margin-bottom:14px}details .kod{margin-top:0}
+.pomocne{margin-top:30px}.pom{margin-top:22px;padding-left:16px;border-left:3px solid var(--line)}
+
+/* kafelki, objaśnienia, droga */
+.trzy{display:grid;gap:16px;margin-top:34px;padding:0;list-style:none}.trzy li{margin:0;padding:24px;background:var(--sec);border-radius:var(--r)}.trzy b{display:block;font-size:20px;line-height:1.3;font-weight:600;letter-spacing:-.02em;margin-bottom:8px}
+.grupa{margin-top:84px;padding-top:30px;border-top:1px solid var(--ink)}
+.na-przykladzie{margin:44px 0 8px}
+.droga{display:grid;margin:30px 0 0;padding:0;list-style:none;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.droga>*{margin:0;padding:22px;background:#fff}
+ol.droga b{display:block;font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.25;margin-bottom:8px}ol.droga .kto{margin-top:14px;font-size:15px;color:var(--mut)}ol.droga b.czyn{display:inline;font-size:inherit;margin:0;letter-spacing:0;color:var(--ink)}
+.droga .dana{display:block;margin-top:12px;font-weight:600}
+@media(min-width:1020px){.droga{grid-template-columns:repeat(4,1fr)}}
+
+/* dwie kolumny, tabele, listy */
+.dwa{display:grid;gap:40px;margin-top:40px}
+table{border-collapse:collapse;width:100%;margin-top:34px;font-size:16px}th{text-align:left;font-size:13px;color:var(--mut);font-weight:500;padding:0 18px 12px 0;border-bottom:1px solid var(--ink)}td{padding:17px 18px 17px 0;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{font-family:var(--head);font-weight:var(--hw);font-size:26px;width:64px;white-space:nowrap}td b{font-weight:600}.zab td:first-child{width:auto;white-space:normal;font:600 17px/1.6 var(--txt)}
+dl{margin:28px 0 0;display:grid;gap:22px 44px}dt{font-weight:600;font-size:18px}dd{margin:4px 0 0;color:var(--mut)}
+.szuk{display:inline;white-space:nowrap;border:1px solid var(--acc);border-radius:6px;padding:0 7px;color:var(--kw);font-weight:500;font-size:.94em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+ul.pyt{padding-left:20px;margin:24px 0 0;display:grid;gap:10px 44px}.pyt li{padding-left:4px}ul li::marker{color:var(--acc)}
+.pod{margin-top:18px;font-size:18px;min-height:3.2em}
+.przed{margin-top:22px;font-size:15px;font-weight:500}
+.male{font-size:15px;color:var(--mut)}
+@media(min-width:760px){.dwa{grid-template-columns:1fr 1fr}dl,ul.pyt{grid-template-columns:1fr 1fr}}
+@media(min-width:1020px){dl{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:641px){.mech{table-layout:fixed}.mech th:nth-child(1){width:80px}.mech th:nth-child(2){width:24%}.mech th:nth-child(3){width:26%}.mech th:nth-child(4){width:104px}}
+@media(max-width:640px){thead{display:none}tr{display:grid;grid-template-columns:58px 1fr;border-bottom:1px solid var(--line);padding:16px 0}td{border:0;padding:1px 0;grid-column:2}td:first-child{grid-column:1;grid-row:1/9;font-size:22px}.zab tr{display:block}.zab td{display:block}td[data-l]::before{content:attr(data-l)": ";color:var(--mut)}}
+
+.spis{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+@media(min-width:760px){.spis{columns:4}}
+.pin .podpis{stroke:#fff;stroke-width:5px;stroke-linejoin:round;paint-order:stroke}
+
+/* spis treści nad ploterem */
+.spis-tresci{display:flex;flex-wrap:wrap;gap:4px 28px;margin-bottom:clamp(20px,3vw,36px);padding-bottom:12px;border-bottom:1px solid #c6cad0}
+.hero nav.w{display:flex;gap:4px 28px}
+.spis-tresci a{font-size:15px;font-weight:500;text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}.spis-tresci a:hover{border-color:var(--acc)}
+@media(max-width:640px){.hero nav.w{gap:0 18px}.spis-tresci a{font-size:14px}}
+
+/* zwinięte: czynności programu i dodatek; rozwija kliknięcie całego wiersza */
+details.czynnosc,details.dodatek{margin-top:10px}
+details.czynnosc>summary,details.dodatek>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 24px;position:relative;min-height:0;border-radius:var(--r);padding:16px 48px 16px 20px;list-style:none}
+details.czynnosc>summary::-webkit-details-marker,details.dodatek>summary::-webkit-details-marker{display:none}
+details.czynnosc>summary::after,details.dodatek>summary::after{content:"+";position:absolute;right:20px;top:50%;translate:0 -50%;font:400 24px/1 var(--txt);color:var(--mut)}
+details.czynnosc[open]>summary::after,details.dodatek[open]>summary::after{content:"–"}
+details.czynnosc>summary b{font:600 17px/1.35 var(--txt);flex:0 0 min(100%,440px)}
+details.czynnosc>summary span{flex:1 1 320px;font:400 15px/1.45 var(--txt);color:var(--mut)}
+details.czynnosc[open]{padding-bottom:28px}
+.czynnosc .pseudo{margin-top:0}.czynnosc .pseudo .t,.czynnosc .pseudo .o{display:none}
+details.dodatek>summary h2{font-size:clamp(28px,3vw,42px)}details.dodatek>summary>span{font:500 18px/1.4 var(--txt)}
