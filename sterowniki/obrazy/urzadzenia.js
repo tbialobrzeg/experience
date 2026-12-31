@@ -15,6 +15,7 @@ window.URZ = (() => {
   const czujnik = `<rect class="b" x="-52" y="-22" width="72" height="30" rx="14"/><rect class="c" x="6" y="-25" width="20" height="36" rx="3"/><rect class="d" x="26" y="-17" width="9" height="20" rx="2"/><path class="ln" d="M-52-7c-18 0-6 34-24 34"/><path class="dane" d="M42-18a18 18 0 0 1 0 22M51-25a30 30 0 0 1 0 36"/>`;
   const przekaznik = `<path class="b" d="M-30-56l10-8h60v110l-10 8z"/><rect x="-30" y="-56" width="60" height="110" rx="5" style="fill:#ffc81e"/><rect class="c" x="-23" y="-48" width="46" height="18" rx="2"/><rect class="c" x="-23" y="28" width="46" height="18" rx="2"/><circle class="d" cx="0" cy="-2" r="10"/>`;
   const grzybek = `<rect x="-48" y="-48" width="96" height="96" rx="12" style="fill:#ffc81e"/><circle class="b" cx="0" cy="6" r="35"/><circle cx="0" cy="0" r="35" style="fill:#c9230c"/><ellipse cx="-5" cy="-7" rx="24" ry="20" style="fill:#ee3f22"/>`;
-  return {panel, karta, silnik, magnes, lampki, komputer, sterownik, moduly, naped, krancowka, czujnik, przekaznik, grzybek,
+  const drzwiczki = `<rect class="c" x="-52" y="-56" width="104" height="112" rx="6"/><rect class="a" x="-42" y="-46" width="84" height="92" rx="3" ${obrys}/><path class="ln" d="M0-46V46M-30 22l22-44M14 22l22-44"/><rect class="d" x="-12" y="-9" width="7" height="22" rx="3"/><rect class="d" x="5" y="-9" width="7" height="22" rx="3"/>`;
+  return {drzwiczki, panel, karta, silnik, magnes, lampki, komputer, sterownik, moduly, naped, krancowka, czujnik, przekaznik, grzybek,
     w: (x, y, skala, rysunek) => `<g transform="translate(${x} ${y}) scale(${skala})">${rysunek}</g>`};
 })();

@@ -61,7 +61,7 @@ function scena(host, {cienie = 2048, az, el, dist, look, waska = 1.28, obrot = I
   c.onpointerdown = e => { drag = [e.clientX, kat]; c.setPointerCapture(e.pointerId); };
   c.onpointermove = e => { if (drag) kat = Math.max(az - obrot, Math.min(az + obrot, drag[1] - (e.clientX - drag[0]) * .006)); };
   c.onpointerup = c.onpointercancel = () => drag = null;
-  new IntersectionObserver(e => vis = e[0].isIntersecting).observe(host); new ResizeObserver(size).observe(host); size();
+  new IntersectionObserver(e => vis = e.at(-1).isIntersecting).observe(host); new ResizeObserver(size).observe(host); size();
   const v = new T.Vector3();
   const naEkran = (obiekt, p) => { v.copy(p); obiekt.localToWorld(v).project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
   let opisz = () => {};
@@ -86,7 +86,7 @@ function scena(host, {cienie = 2048, az, el, dist, look, waska = 1.28, obrot = I
 }
 
 /* ---------- ploter ---------- */
-function zbuduj(S, rysunek) {
+function zbuduj(S, rysunek, obudowany) {
   const {add, box, cyl, grupa} = czesci(), {scene} = S;
   // profil aluminiowy 40 × 40 z rowkami
   const prof = (() => { const s = new T.Shape(), a = .2, o = .045, d = .085, w = .1, q = [[-a, -a], [-o, -a], [-o, -a + .04], [-w, -a + .04], [-w * .5, -a + d + .03], [w * .5, -a + d + .03], [w, -a + .04], [o, -a + .04], [o, -a]];
@@ -137,7 +137,26 @@ function zbuduj(S, rysunek) {
   const pose = (x, z) => { const mx = x - .62; bridge.position.x = mx; car.position.z = z;
     chX(-1.2, mx, (o, u, v, a) => { o.position.set(u, .18 + v, 4.6); o.rotation.z = a; });
     chY(-.6, z, (o, u, v, a) => { o.position.set(-.62, 1.2 + v, u); o.rotation.order = 'YZX'; o.rotation.set(0, -Q, a); }); };
+  if (obudowany) obudowa(root, add, box);
   return {root, bridge, car, pen, lampka, pose, pt, ink, blank};
+}
+
+// przezroczysta obudowa nad całym ruchem: cienkie krawędzie, z przodu dwuskrzydłowe drzwiczki
+function obudowa(root, add, box) {
+  const X = 4.55, Z0 = -4.4, Z1 = 5.0, Y0 = -.08, Y1 = 2.35, Zs = (Z0 + Z1) / 2, H = Y1 - Y0, Ys = (Y0 + Y1) / 2;
+  const szyba = new T.MeshStandardMaterial({color: '#a9c8e4', roughness: .08, transparent: true, opacity: .07, depthWrite: false, side: T.DoubleSide});
+  const tafla = (w, h, x, y, z, rot) => { const o = add(root, new T.PlaneGeometry(w, h), szyba, x, y, z, rot); o.castShadow = o.receiveShadow = false; };
+  tafla(2 * X, H, 0, Ys, Z0); tafla(2 * X, H, 0, Ys, Z1); for (const s of [-1, 1]) tafla(Z1 - Z0, H, s * X, Ys, Zs, [0, Q, 0]);
+  tafla(2 * X, Z1 - Z0, 0, Y1, Zs, [-Q, 0, 0]);
+  const g = .03, listwa = (w, h, d, x, y, z, m = 'alu') => { box(root, w, h, d, m, x, y, z, .012).castShadow = false; };
+  for (const x of [-X, X]) { for (const z of [Z0, Z1]) listwa(g, H, g, x, Ys, z); for (const y of [Y0, Y1]) listwa(g, g, Z1 - Z0, x, y, Zs); }
+  for (const z of [Z0, Z1]) for (const y of [Y0, Y1]) listwa(2 * X, g, g, 0, y, z);
+  for (const s of [-1, 1]) {
+    for (const y of [Y0 + .12, Y1 - .12]) listwa(3.1, .025, .03, s * 1.6, y, Z1 + .03, 'drive');
+    for (const x of [.05, 3.15]) listwa(.025, H - .24, .03, s * x, Ys, Z1 + .03, 'drive');
+    listwa(.09, .6, .1, s * .28, Y1 - .62, Z1 + .09, 'drive');
+    for (const y of [Y0 + .5, Y1 - .5]) listwa(.14, .3, .09, s * 3.17, y, Z1 + .06, 'steel');
+  }
 }
 
 const UJECIA = {
@@ -146,14 +165,14 @@ const UJECIA = {
 };
 
 export function ploter(host, widok = 'calosc') {
-  const u = UJECIA[widok], S = scena(host, u), p = zbuduj(S, ACC);
+  const u = UJECIA[widok], S = scena(host, u), p = zbuduj(S, ACC, widok === 'calosc');
   let t = stoi ? 1 : u.start, done = 0, hold = 0, dol = false, jedzie = !stoi, z = 0;
   p.blank(); p.ink(0, t); done = t; p.pose(0, .5);
   const lampki = () => p.lampka.forEach((m, i) => { const on = (i === 1) === dol; m.color.set(on ? ACC : '#3a3f4a'); m.emissive.set(on ? ACC : '#000000'); m.emissiveIntensity = on ? .9 : 0; });
   if (widok === 'calosc') S.opisy(S.numery([
     [1, p.root, [-4.02, .4, 4.45], -46, 62], [2, p.root, [-2.2, .46, 3.72], 8, 92], [3, p.root, [1.6, .36, -3.72], 40, -84],
     [4, p.bridge, [0, 1.42, -1.9], -30, -96], [5, p.bridge, [0, 1.45, 4.3], -108, -92], [6, p.car, [.62, 1.45, 0], 66, -112],
-    [7, p.root, [3.45, .5, 4.12], 46, 70], [8, p.root, [2.5, .08, 1.9], 118, 40]]));
+    [7, p.root, [3.45, .5, 4.12], 46, 70], [8, p.root, [2.5, .08, 1.9], 118, 40], [15, p.root, [.8, 2.35, -4.4], 30, -62]]));
   if (widok === 'wozek') S.opisy(S.podpisy([
     ['elektromagnes', p.car, [.76, 1.3, 0], 1, .14], ['sprężyna', p.car, [.66, .94, -.04], 1, .42], ['flamaster', p.pen, [.68, .45, -.04], 1, .7],
     ['czujnik „góra”', p.car, [.52, .96, .38], -1, .34], ['czujnik „dół”', p.car, [.52, .87, .38], -1, .58]]));

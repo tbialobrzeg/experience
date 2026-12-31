@@ -9,13 +9,13 @@
 </head><body>
 
 <header class="hero">
-<nav class="w spis-tresci" aria-label="Spis treści"><a href="#budowa">Budowa</a><a href="#polaczenia">Kto z kim rozmawia</a><a href="#jak">Jak działa program</a><a href="#program">Program krok po kroku</a><a href="#dodatek">Części i koszty</a></nav>
+<nav class="w spis-tresci" aria-label="Spis treści"><a href="#budowa">Budowa</a><a href="#polaczenia">Kto z kim rozmawia</a><a href="#jak">Jak działa program</a><a href="#program">Program krok po kroku</a><a href="#ce">Deklaracja CE</a><a href="#dodatek">Części i koszty</a></nav>
 <div class="w">
 <div><h1>Ploter, który rysuje flamastrem z pliku</h1>
 <p class="lead">Dwa silniki przesuwają flamaster nad kartką, a elektromagnes opuszcza go na papier. Wszystkim kieruje sterownik Lenze c520, czyli mały komputer przemysłowy, który czyta z pliku listę poleceń <i class="nw">G-code</i>, tekstowy zapis ruchów.</p>
 <p class="przed">To projekt sprawdzony w symulacji: maszyny jeszcze nie zbudowano, a program nie był uruchomiony w PLC Designer, czyli w programie Lenze, którym wgrywa się go do sterownika.</p></div>
-<figure><div class="scena" id="scena-ploter"><picture><source media="(max-width:640px)" srcset="obrazy/ploter-wasko.webp"><img src="obrazy/ploter.webp" alt="Rysunek plotera: most jedzie po dwóch prowadnicach, a wózek z flamastrem jedzie po moście i rysuje na kartce"></picture></div>
-<ol class="nr" id="nr"><li><b>1</b>silnik X z enkoderem, czyli czujnikiem obrotu</li><li><b>2</b>prowadnica X z paskiem</li><li><b>3</b>prowadnica pomocnicza</li><li><b>4</b>most: prowadnica Y z paskiem</li><li><b>5</b>silnik Y z enkoderem</li><li><b>6</b>wózek: flamaster i elektromagnes</li><li><b>7</b>krańcówki: czujniki końca drogi, po dwie na oś</li><li><b>8</b>kartka na stole</li></ol><div class="rz"><button id="ruch" aria-pressed="false">Zatrzymaj ruch</button></div></figure>
+<figure><div class="scena" id="scena-ploter"><picture><source media="(max-width:640px)" srcset="obrazy/ploter-wasko.webp"><img src="obrazy/ploter.webp" alt="Rysunek plotera: most jedzie po dwóch prowadnicach, a wózek z flamastrem jedzie po moście i rysuje na kartce; całość zakrywa przezroczysta obudowa z drzwiczkami"></picture></div>
+<ol class="nr" id="nr"><li><b>1</b>silnik X z enkoderem, czyli czujnikiem obrotu</li><li><b>2</b>prowadnica X z paskiem</li><li><b>3</b>prowadnica pomocnicza</li><li><b>4</b>most: prowadnica Y z paskiem</li><li><b>5</b>silnik Y z enkoderem</li><li><b>6</b>wózek: flamaster i elektromagnes</li><li><b>7</b>krańcówki: czujniki końca drogi, po dwie na oś</li><li><b>8</b>kartka na stole</li><li><b>15</b>obudowa z drzwiczkami</li></ol><div class="rz"><button id="ruch" aria-pressed="false">Zatrzymaj ruch</button></div></figure>
 <div class="liczby"><div><b>60 × 60 cm</b><span>pole rysowania</span></div><div><b>50 mm/s</b><span>prędkość rysowania</span></div><div><b>100 razy/s</b><span>program sprawdza maszynę i poprawia ruch</span></div><div><b>0,014 mm</b><span>najmniejszy krok, jaki widzi czujnik silnika</span></div></div>
 </div></header>
 
@@ -34,7 +34,7 @@
 
 <section class="band jasne" id="polaczenia"><div class="w"><h2>Kto z kim rozmawia</h2>
 <div class="rz" id="wyb"></div><p id="kop" class="pod" aria-live="polite"></p>
-<div class="ramka"><div class="tylko-szeroko"><svg id="siec" viewBox="0 0 1230 700" role="img" aria-label="Schemat połączeń: komputer, sterownik, moduły wejść i wyjść, dwa napędy, silniki, czujniki i układ bezpieczeństwa"></svg></div><div class="tylko-wasko waski"><svg id="siec-w" viewBox="0 0 390 1250" role="img" aria-label="Schemat połączeń: komputer, sterownik, moduły wejść i wyjść, dwa napędy, silniki, czujniki i układ bezpieczeństwa"></svg></div></div></div></section>
+<div class="ramka"><div class="tylko-szeroko"><svg id="siec" viewBox="0 0 1230 700" role="img" aria-label="Schemat połączeń: komputer, sterownik, moduły wejść i wyjść, dwa napędy, silniki, czujniki i układ bezpieczeństwa"></svg></div><div class="tylko-wasko waski"><svg id="siec-w" viewBox="0 0 390 1420" role="img" aria-label="Schemat połączeń: komputer, sterownik, moduły wejść i wyjść, dwa napędy, silniki, czujniki i układ bezpieczeństwa"></svg></div></div></div></section>
 
 <section class="band" id="jak"><div class="w"><h2>Jak działa program</h2>
 <p class="lead">Włącz zasilanie, naciśnij przycisk Bazuj, żeby ploter znalazł punkt zero, wgraj plik z listą poleceń <i class="nw">G-code</i> i naciśnij Rysuj.</p>
@@ -106,7 +106,7 @@
 </ul>
 <h3 style="margin-top:72px">Siedem etapów</h3>
 <p class="lead">Tak jak pralka, ploter jest zawsze w jednym etapie, a etap zmienia się najwyżej raz na cykl.</p>
-<p>Krańcówka to czujnik na końcu prowadnicy, a szukanie zera to powolny dojazd każdej osi do niej, żeby ploter wiedział, od którego punktu liczyć. Bazuj, Rysuj, Stop i Reset to przyciski na drzwiach szafy. STOP awaryjny odcina energię, a zwykły Stop tylko zatrzymuje ploter.</p>
+<p>Krańcówka to czujnik na końcu prowadnicy, a szukanie zera to powolny dojazd każdej osi do niej, żeby ploter wiedział, od którego punktu liczyć. Bazuj, Rysuj, Stop i Reset to przyciski na drzwiach szafy. STOP awaryjny i otwarcie drzwiczek obudowy odcinają energię, a zwykły Stop tylko zatrzymuje ploter.</p>
 <div class="ramka"><div class="tylko-szeroko"><svg id="stany-s" viewBox="0 0 1240 610" role="img" aria-label="Siedem etapów plotera i przejścia między nimi"></svg></div>
 <div class="tylko-wasko"><svg id="stany-w" viewBox="0 0 340 900" role="img" aria-label="Siedem etapów plotera i przejścia między nimi"></svg></div></div>
 <p class="zdanie" data-sentence="ObliczCoSilnikiIFlamasterMajaTerazZrobic">Tu program decyduje, czym ploter się teraz zajmuje, i robi jeden mały krok tej pracy.</p>
@@ -726,7 +726,8 @@
 </span></span><span class="l" data-n="20">	ProwadzonaOs.PolozenieNaKartce := ProwadzonaOs.PolecenieDlaNapedu.Polozenie - ProwadzonaOs.PolozenieZera;
 </span><span class="l" data-n="21"><i class=k>END_FUNCTION_BLOCK</i>
 </span></pre></div></details></div></div></details>
-<p style="margin-top:34px"><b>Awaria</b> (STOP awaryjny, najechana krańcówka, zablokowany silnik, brak łączności z napędami, zacięty flamaster) zatrzymuje oba silniki i podnosi flamaster. Potem operator usuwa przyczynę, naciska Reset i Bazuj, bo po awarii położenie nie jest pewne.</p>
+<p style="margin-top:34px"><b>Awaria</b> (otwarte drzwiczki, STOP awaryjny, najechana krańcówka, zablokowany silnik, brak łączności z napędami, zacięty flamaster) zatrzymuje oba silniki i podnosi flamaster. Potem operator usuwa przyczynę, naciska Reset i Bazuj, bo po awarii położenie nie jest pewne.</p>
+<p>Żeby zmienić kartkę: otwórz drzwiczki, zmień kartkę, zamknij je, naciśnij Reset, Bazuj i Rysuj.</p>
 </div></section>
 
 <section class="band jasne" id="program"><div class="w"><h2>Program krok po kroku</h2>
@@ -2531,16 +2532,17 @@
 </span><span class="o">
 </span><span class="l" data-n="1"><i class=k>CASE</i> pierwsza z tych rzeczy, która jest prawdą <i class=k>OF</i>
 </span><span class="l" data-n="2">    przyciski i czujniki nie przysyłają sygnałów:  zgłoś brak sygnałów
-</span><span class="l" data-n="3">    ktoś wcisnął STOP awaryjny:                    zgłoś STOP awaryjny
-</span><span class="l" data-n="4">    silnik nie odpowiada albo ma złe ustawienia:   zgłoś ten kłopot z silnikiem
-</span><span class="l" data-n="5">    oś nie nadąża za poleceniami:                  zgłoś ten kłopot z silnikiem
-</span><span class="l" data-n="6">    silnik zgłasza błąd albo nie działa:           zgłoś ten kłopot z silnikiem
-</span><span class="l" data-n="7">    oś naciska krańcówkę, choć nie powinna:        zgłoś, którą krańcówkę
-</span><span class="l" data-n="8">    krańcówka nie puściła przy szukaniu zera:      zgłoś krańcówkę przy zerze
-</span><span class="l" data-n="9">    szukanie zera trwa dłużej niż 30 s:            zgłoś za długie szukanie zera
-</span><span class="l" data-n="10">    flamaster się zaciął:                          zgłoś zacięty flamaster
-</span><span class="l" data-n="11">    wszystko jest w porządku:                      niczego nie zgłaszaj
-</span><span class="l" data-n="12"><i class=k>END_CASE</i></span></pre>
+</span><span class="l" data-n="3">    ktoś otworzył drzwiczki obudowy:               zgłoś otwarte drzwiczki
+</span><span class="l" data-n="4">    ktoś wcisnął STOP awaryjny:                    zgłoś STOP awaryjny
+</span><span class="l" data-n="5">    silnik nie odpowiada albo ma złe ustawienia:   zgłoś ten kłopot z silnikiem
+</span><span class="l" data-n="6">    oś nie nadąża za poleceniami:                  zgłoś ten kłopot z silnikiem
+</span><span class="l" data-n="7">    silnik zgłasza błąd albo nie działa:           zgłoś ten kłopot z silnikiem
+</span><span class="l" data-n="8">    oś naciska krańcówkę, choć nie powinna:        zgłoś, którą krańcówkę
+</span><span class="l" data-n="9">    krańcówka nie puściła przy szukaniu zera:      zgłoś krańcówkę przy zerze
+</span><span class="l" data-n="10">    szukanie zera trwa dłużej niż 30 s:            zgłoś za długie szukanie zera
+</span><span class="l" data-n="11">    flamaster się zaciął:                          zgłoś zacięty flamaster
+</span><span class="l" data-n="12">    wszystko jest w porządku:                      niczego nie zgłaszaj
+</span><span class="l" data-n="13"><i class=k>END_CASE</i></span></pre>
 <details class="prawdziwy"><summary>Pokaż prawdziwy kod</summary><div class="kod"><div class="nazwa">WykryjAwarie.st</div><pre tabindex="0" data-file="WykryjAwarie.st"><span class="kom" style="--w:0"><span class="l" data-n="1"><i class=c>(* Szuka awarii, gdy jeszcze żadnej nie ma. Sprawdza po kolei od najważniejszej, a pierwsza</i>
 </span><span class="l" data-n="2"><i class=c>   znaleziona wygrywa, więc zapamiętana jest najważniejsza przyczyna. *)</i>
 </span></span><span class="l" data-n="3"><i class=k>FUNCTION_BLOCK</i> WykryjAwarie
@@ -2566,59 +2568,64 @@
 </span></span><span class="l" data-n="23">	<i class=k>IF</i> <i class=k>NOT</i> Sygnaly.SygnalyAktualne <i class=k>THEN</i>
 </span><span class="l" data-n="24">		WykrytaAwaria := RodzajAwarii.BrakSygnalowZSzafy;
 </span><span class="l" data-n="25">
-</span><span class="kom" style="--w:4"><span class="l" data-n="26">	<i class=c>(* „Ktoś wcisnął STOP awaryjny”. *)</i>
-</span></span><span class="l" data-n="27">	<i class=k>ELSIF</i> <i class=k>NOT</i> Sygnaly.StopAwaryjnyZwolniony <i class=k>THEN</i>
-</span><span class="l" data-n="28">		WykrytaAwaria := RodzajAwarii.StopAwaryjny;
-</span><span class="l" data-n="29">
-</span><span class="kom" style="--w:4"><span class="l" data-n="30">	<i class=c>(* „Silnik nie odpowiada”: brak łączności z napędem. Liczy się, gdy etap jest inny niż „nie zna</i>
-</span><span class="l" data-n="31"><i class=c>	   zera”, także przy szukaniu zera, bo przed nim silniki nie pracują. *)</i>
-</span></span><span class="l" data-n="32">	<i class=k>ELSIF</i> Stan &lt;&gt; StanPlotera.NieZnaZera <i class=k>AND</i> <i class=k>NOT</i> NapedyOdpowiadaja <i class=k>THEN</i>
-</span><span class="l" data-n="33">		WykrytaAwaria := RodzajAwarii.BrakLacznosciZNapedem;
+</span><span class="kom" style="--w:4"><span class="l" data-n="26">	<i class=c>(* „Ktoś otworzył drzwiczki obudowy”. Przed STOP awaryjnym, bo otwarte drzwiczki otwierają też</i>
+</span><span class="l" data-n="27"><i class=c>	   obwód bezpieczeństwa. *)</i>
+</span></span><span class="l" data-n="28">	<i class=k>ELSIF</i> <i class=k>NOT</i> Sygnaly.DrzwiczkiZamkniete <i class=k>THEN</i>
+</span><span class="l" data-n="29">		WykrytaAwaria := RodzajAwarii.DrzwiczkiOtwarte;
+</span><span class="l" data-n="30">
+</span><span class="kom" style="--w:4"><span class="l" data-n="31">	<i class=c>(* „Ktoś wcisnął STOP awaryjny”. *)</i>
+</span></span><span class="l" data-n="32">	<i class=k>ELSIF</i> <i class=k>NOT</i> Sygnaly.StopAwaryjnyZwolniony <i class=k>THEN</i>
+</span><span class="l" data-n="33">		WykrytaAwaria := RodzajAwarii.StopAwaryjny;
 </span><span class="l" data-n="34">
-</span><span class="kom" style="--w:4"><span class="l" data-n="35">	<i class=c>(* „Silnik ma złe ustawienia”. *)</i>
-</span></span><span class="l" data-n="36">	<i class=k>ELSIF</i> OdczytOsiX.UstawieniaNiezgodne <i class=k>OR</i> OdczytOsiY.UstawieniaNiezgodne <i class=k>THEN</i>
-</span><span class="l" data-n="37">		WykrytaAwaria := RodzajAwarii.ZleUstawieniaNapedu;
-</span><span class="l" data-n="38">
-</span><span class="kom" style="--w:4"><span class="l" data-n="39">	<i class=c>(* „Oś nie nadąża za poleceniami”, np. gdy coś ją blokuje. Liczy się, gdy etap jest inny niż</i>
-</span><span class="l" data-n="40"><i class=c>	   „nie zna zera”. *)</i>
-</span></span><span class="l" data-n="41">	<i class=k>ELSIF</i> Stan &lt;&gt; StanPlotera.NieZnaZera <i class=k>AND</i> (OdczytOsiX.OsOpozniona <i class=k>OR</i> OdczytOsiY.OsOpozniona) <i class=k>THEN</i>
-</span><span class="l" data-n="42">		WykrytaAwaria := RodzajAwarii.OpoznienieOsi;
+</span><span class="kom" style="--w:4"><span class="l" data-n="35">	<i class=c>(* „Silnik nie odpowiada”: brak łączności z napędem. Liczy się, gdy etap jest inny niż „nie zna</i>
+</span><span class="l" data-n="36"><i class=c>	   zera”, także przy szukaniu zera, bo przed nim silniki nie pracują. *)</i>
+</span></span><span class="l" data-n="37">	<i class=k>ELSIF</i> Stan &lt;&gt; StanPlotera.NieZnaZera <i class=k>AND</i> <i class=k>NOT</i> NapedyOdpowiadaja <i class=k>THEN</i>
+</span><span class="l" data-n="38">		WykrytaAwaria := RodzajAwarii.BrakLacznosciZNapedem;
+</span><span class="l" data-n="39">
+</span><span class="kom" style="--w:4"><span class="l" data-n="40">	<i class=c>(* „Silnik ma złe ustawienia”. *)</i>
+</span></span><span class="l" data-n="41">	<i class=k>ELSIF</i> OdczytOsiX.UstawieniaNiezgodne <i class=k>OR</i> OdczytOsiY.UstawieniaNiezgodne <i class=k>THEN</i>
+</span><span class="l" data-n="42">		WykrytaAwaria := RodzajAwarii.ZleUstawieniaNapedu;
 </span><span class="l" data-n="43">
-</span><span class="kom" style="--w:4"><span class="l" data-n="44">	<i class=c>(* „Silnik zgłasza błąd albo nie działa”: napęd zgłosił błąd albo sam się wyłączył. *)</i>
-</span></span><span class="l" data-n="45">	<i class=k>ELSIF</i> (OdczytOsiX.NapedOdpowiada <i class=k>AND</i> OdczytOsiX.BladNapedu)
-</span><span class="l" data-n="46">			<i class=k>OR</i> (OdczytOsiY.NapedOdpowiada <i class=k>AND</i> OdczytOsiY.BladNapedu)
-</span><span class="l" data-n="47">			<i class=k>OR</i> ProwadzonaOsX.NapedNiespodziewanieWylaczony
-</span><span class="l" data-n="48">			<i class=k>OR</i> ProwadzonaOsY.NapedNiespodziewanieWylaczony <i class=k>THEN</i>
-</span><span class="l" data-n="49">		WykrytaAwaria := RodzajAwarii.BladNapedu;
-</span><span class="l" data-n="50">
-</span><span class="kom" style="--w:4"><span class="l" data-n="51">	<i class=c>(* „Oś naciska krańcówkę, choć nie powinna”: najpierw krańcówki na końcu drogi osi. *)</i>
-</span></span><span class="l" data-n="52">	<i class=k>ELSIF</i> <i class=k>NOT</i> OdczytOsiX.KrancowkaNaKoncuWolna <i class=k>OR</i> <i class=k>NOT</i> OdczytOsiY.KrancowkaNaKoncuWolna <i class=k>THEN</i>
-</span><span class="l" data-n="53">		WykrytaAwaria := RodzajAwarii.KrancowkaNaKoncu;
-</span><span class="l" data-n="54">
-</span><span class="kom" style="--w:4"><span class="l" data-n="55">	<i class=c>(* Ten sam przypadek dla krańcówki przy zerze, gdy ploter jest gotowy, sprawdza plik, rysuje</i>
-</span><span class="l" data-n="56"><i class=c>	   albo zatrzymuje się, znając zero. Przy szukaniu zera oś naciska ją celowo. *)</i>
-</span></span><span class="l" data-n="57">	<i class=k>ELSIF</i> (Stan = StanPlotera.Gotowy
-</span><span class="l" data-n="58">				<i class=k>OR</i> Stan = StanPlotera.SprawdzaPlik
-</span><span class="l" data-n="59">				<i class=k>OR</i> Stan = StanPlotera.Rysuje
-</span><span class="l" data-n="60">				<i class=k>OR</i> (Stan = StanPlotera.ZatrzymujeSie <i class=k>AND</i> ZeroZnane))
-</span><span class="l" data-n="61">			<i class=k>AND</i> (<i class=k>NOT</i> OdczytOsiX.KrancowkaPrzyZerzeWolna <i class=k>OR</i> <i class=k>NOT</i> OdczytOsiY.KrancowkaPrzyZerzeWolna) <i class=k>THEN</i>
-</span><span class="l" data-n="62">		WykrytaAwaria := RodzajAwarii.KrancowkaPrzyZerze;
-</span><span class="l" data-n="63">
-</span><span class="kom" style="--w:4"><span class="l" data-n="64">	<i class=c>(* „Krańcówka nie puściła przy szukaniu zera”. *)</i>
-</span></span><span class="l" data-n="65">	<i class=k>ELSIF</i> Stan = StanPlotera.SzukaZera
-</span><span class="l" data-n="66">			<i class=k>AND</i> (ProwadzonaOsX.KrancowkaNadalZajeta <i class=k>OR</i> ProwadzonaOsY.KrancowkaNadalZajeta) <i class=k>THEN</i>
+</span><span class="kom" style="--w:4"><span class="l" data-n="44">	<i class=c>(* „Oś nie nadąża za poleceniami”, np. gdy coś ją blokuje. Liczy się, gdy etap jest inny niż</i>
+</span><span class="l" data-n="45"><i class=c>	   „nie zna zera”. *)</i>
+</span></span><span class="l" data-n="46">	<i class=k>ELSIF</i> Stan &lt;&gt; StanPlotera.NieZnaZera <i class=k>AND</i> (OdczytOsiX.OsOpozniona <i class=k>OR</i> OdczytOsiY.OsOpozniona) <i class=k>THEN</i>
+</span><span class="l" data-n="47">		WykrytaAwaria := RodzajAwarii.OpoznienieOsi;
+</span><span class="l" data-n="48">
+</span><span class="kom" style="--w:4"><span class="l" data-n="49">	<i class=c>(* „Silnik zgłasza błąd albo nie działa”: napęd zgłosił błąd albo sam się wyłączył. *)</i>
+</span></span><span class="l" data-n="50">	<i class=k>ELSIF</i> (OdczytOsiX.NapedOdpowiada <i class=k>AND</i> OdczytOsiX.BladNapedu)
+</span><span class="l" data-n="51">			<i class=k>OR</i> (OdczytOsiY.NapedOdpowiada <i class=k>AND</i> OdczytOsiY.BladNapedu)
+</span><span class="l" data-n="52">			<i class=k>OR</i> ProwadzonaOsX.NapedNiespodziewanieWylaczony
+</span><span class="l" data-n="53">			<i class=k>OR</i> ProwadzonaOsY.NapedNiespodziewanieWylaczony <i class=k>THEN</i>
+</span><span class="l" data-n="54">		WykrytaAwaria := RodzajAwarii.BladNapedu;
+</span><span class="l" data-n="55">
+</span><span class="kom" style="--w:4"><span class="l" data-n="56">	<i class=c>(* „Oś naciska krańcówkę, choć nie powinna”: najpierw krańcówki na końcu drogi osi. *)</i>
+</span></span><span class="l" data-n="57">	<i class=k>ELSIF</i> <i class=k>NOT</i> OdczytOsiX.KrancowkaNaKoncuWolna <i class=k>OR</i> <i class=k>NOT</i> OdczytOsiY.KrancowkaNaKoncuWolna <i class=k>THEN</i>
+</span><span class="l" data-n="58">		WykrytaAwaria := RodzajAwarii.KrancowkaNaKoncu;
+</span><span class="l" data-n="59">
+</span><span class="kom" style="--w:4"><span class="l" data-n="60">	<i class=c>(* Ten sam przypadek dla krańcówki przy zerze, gdy ploter jest gotowy, sprawdza plik, rysuje</i>
+</span><span class="l" data-n="61"><i class=c>	   albo zatrzymuje się, znając zero. Przy szukaniu zera oś naciska ją celowo. *)</i>
+</span></span><span class="l" data-n="62">	<i class=k>ELSIF</i> (Stan = StanPlotera.Gotowy
+</span><span class="l" data-n="63">				<i class=k>OR</i> Stan = StanPlotera.SprawdzaPlik
+</span><span class="l" data-n="64">				<i class=k>OR</i> Stan = StanPlotera.Rysuje
+</span><span class="l" data-n="65">				<i class=k>OR</i> (Stan = StanPlotera.ZatrzymujeSie <i class=k>AND</i> ZeroZnane))
+</span><span class="l" data-n="66">			<i class=k>AND</i> (<i class=k>NOT</i> OdczytOsiX.KrancowkaPrzyZerzeWolna <i class=k>OR</i> <i class=k>NOT</i> OdczytOsiY.KrancowkaPrzyZerzeWolna) <i class=k>THEN</i>
 </span><span class="l" data-n="67">		WykrytaAwaria := RodzajAwarii.KrancowkaPrzyZerze;
 </span><span class="l" data-n="68">
-</span><span class="kom" style="--w:4"><span class="l" data-n="69">	<i class=c>(* „Szukanie zera trwa dłużej niż 30 s”. *)</i>
+</span><span class="kom" style="--w:4"><span class="l" data-n="69">	<i class=c>(* „Krańcówka nie puściła przy szukaniu zera”. *)</i>
 </span></span><span class="l" data-n="70">	<i class=k>ELSIF</i> Stan = StanPlotera.SzukaZera
-</span><span class="l" data-n="71">			<i class=k>AND</i> (ProwadzonaOsX.SzukanieZeraTrwaZaDlugo <i class=k>OR</i> ProwadzonaOsY.SzukanieZeraTrwaZaDlugo) <i class=k>THEN</i>
-</span><span class="l" data-n="72">		WykrytaAwaria := RodzajAwarii.PrzekroczonyCzasSzukaniaZera;
+</span><span class="l" data-n="71">			<i class=k>AND</i> (ProwadzonaOsX.KrancowkaNadalZajeta <i class=k>OR</i> ProwadzonaOsY.KrancowkaNadalZajeta) <i class=k>THEN</i>
+</span><span class="l" data-n="72">		WykrytaAwaria := RodzajAwarii.KrancowkaPrzyZerze;
 </span><span class="l" data-n="73">
-</span><span class="kom" style="--w:4"><span class="l" data-n="74">	<i class=c>(* „Flamaster się zaciął”. *)</i>
-</span></span><span class="l" data-n="75">	<i class=k>ELSIF</i> FlamasterSieZacial <i class=k>THEN</i>
-</span><span class="l" data-n="76">		WykrytaAwaria := RodzajAwarii.FlamasterZaciety;
-</span><span class="l" data-n="77">	<i class=k>END_IF</i>
-</span><span class="l" data-n="78"><i class=k>END_FUNCTION_BLOCK</i>
+</span><span class="kom" style="--w:4"><span class="l" data-n="74">	<i class=c>(* „Szukanie zera trwa dłużej niż 30 s”. *)</i>
+</span></span><span class="l" data-n="75">	<i class=k>ELSIF</i> Stan = StanPlotera.SzukaZera
+</span><span class="l" data-n="76">			<i class=k>AND</i> (ProwadzonaOsX.SzukanieZeraTrwaZaDlugo <i class=k>OR</i> ProwadzonaOsY.SzukanieZeraTrwaZaDlugo) <i class=k>THEN</i>
+</span><span class="l" data-n="77">		WykrytaAwaria := RodzajAwarii.PrzekroczonyCzasSzukaniaZera;
+</span><span class="l" data-n="78">
+</span><span class="kom" style="--w:4"><span class="l" data-n="79">	<i class=c>(* „Flamaster się zaciął”. *)</i>
+</span></span><span class="l" data-n="80">	<i class=k>ELSIF</i> FlamasterSieZacial <i class=k>THEN</i>
+</span><span class="l" data-n="81">		WykrytaAwaria := RodzajAwarii.FlamasterZaciety;
+</span><span class="l" data-n="82">	<i class=k>END_IF</i>
+</span><span class="l" data-n="83"><i class=k>END_FUNCTION_BLOCK</i>
 </span></pre></div></details>
 </details>
 <details class="czynnosc"><summary><b>Zatrzymaj ploter, podnieś flamaster i zapomnij zero</b><span data-sentence="ZatrzymajPloterPodniesFlamasterIZapomnijZero">Po awarii ploter ma bezpiecznie stanąć, a ponieważ mógł się przesunąć, dawne zero nie jest już pewne i trzeba je znaleźć od nowa.</span></summary>
@@ -2682,18 +2689,19 @@
 </span><span class="o">
 </span><span class="l" data-n="1"><i class=k>CASE</i> jaka to awaria <i class=k>OF</i>
 </span><span class="l" data-n="2">    brak sygnałów:           sprawdź, czy przyciski i czujniki znów przysyłają sygnały
-</span><span class="l" data-n="3">    STOP awaryjny:           sprawdź, czy przycisk odblokowano i czy silniki odpowiadają
-</span><span class="l" data-n="4">    kłopot z silnikiem:      sprawdź, czy ten kłopot minął w obu silnikach
-</span><span class="l" data-n="5">    krańcówka na końcu osi:  sprawdź, czy oś już jej nie naciska
-</span><span class="l" data-n="6">    krańcówka przy zerze:    uznaj, że przyczyna zniknęła, bo szukanie zera samo zjedzie z krańcówki
-</span><span class="l" data-n="7">    za długie szukanie zera: uznaj, że przyczyna zniknęła, bo szukanie można zacząć od nowa
-</span><span class="l" data-n="8">    zacięty flamaster:       sprawdź czujnikami, czy flamaster jest w górze
-</span><span class="l" data-n="9"><i class=k>END_CASE</i>
-</span><span class="l" data-n="10"><i class=k>IF</i> przyczyna zniknęła w ciągu 1 s od przycisku Reset <i class=k>THEN</i>
-</span><span class="l" data-n="11">    zakończ awarię i czekaj na przycisk Bazuj
-</span><span class="l" data-n="12"><i class=k>ELSE</i>
-</span><span class="l" data-n="13">    zostań w awarii i czekaj na ponowny Reset
-</span><span class="l" data-n="14"><i class=k>END_IF</i></span></pre>
+</span><span class="l" data-n="3">    otwarte drzwiczki:       sprawdź, czy je zamknięto, STOP awaryjny odblokowano i silniki odpowiadają
+</span><span class="l" data-n="4">    STOP awaryjny:           sprawdź, czy przycisk odblokowano i czy silniki odpowiadają
+</span><span class="l" data-n="5">    kłopot z silnikiem:      sprawdź, czy ten kłopot minął w obu silnikach
+</span><span class="l" data-n="6">    krańcówka na końcu osi:  sprawdź, czy oś już jej nie naciska
+</span><span class="l" data-n="7">    krańcówka przy zerze:    uznaj, że przyczyna zniknęła, bo szukanie zera samo zjedzie z krańcówki
+</span><span class="l" data-n="8">    za długie szukanie zera: uznaj, że przyczyna zniknęła, bo szukanie można zacząć od nowa
+</span><span class="l" data-n="9">    zacięty flamaster:       sprawdź czujnikami, czy flamaster jest w górze
+</span><span class="l" data-n="10"><i class=k>END_CASE</i>
+</span><span class="l" data-n="11"><i class=k>IF</i> przyczyna zniknęła w ciągu 1 s od przycisku Reset <i class=k>THEN</i>
+</span><span class="l" data-n="12">    zakończ awarię i czekaj na przycisk Bazuj
+</span><span class="l" data-n="13"><i class=k>ELSE</i>
+</span><span class="l" data-n="14">    zostań w awarii i czekaj na ponowny Reset
+</span><span class="l" data-n="15"><i class=k>END_IF</i></span></pre>
 <details class="prawdziwy"><summary>Pokaż prawdziwy kod</summary><div class="kod"><div class="nazwa">SprawdzCzyPrzyczynaAwariiZniknela.st</div><pre tabindex="0" data-file="SprawdzCzyPrzyczynaAwariiZniknela.st"><span class="kom" style="--w:0"><span class="l" data-n="1"><i class=c>(* Po naciśnięciu Reset sprawdza, czy to, co wywołało awarię, już minęło. *)</i>
 </span></span><span class="l" data-n="2"><i class=k>FUNCTION_BLOCK</i> SprawdzCzyPrzyczynaAwariiZniknela
 </span><span class="l" data-n="3"><i class=k>VAR_INPUT</i>
@@ -2712,55 +2720,61 @@
 </span><span class="l" data-n="16">
 </span><span class="kom" style="--w:4"><span class="l" data-n="17">	<i class=c>(* Krok „jaka to awaria”. *)</i>
 </span></span><span class="l" data-n="18">	<i class=k>CASE</i> ObecnaAwaria <i class=k>OF</i>
-</span><span class="kom" style="--w:8"><span class="l" data-n="19">		<i class=c>(* „STOP awaryjny”: przycisk odblokowano i oba silniki odpowiadają. *)</i>
-</span></span><span class="l" data-n="20">		RodzajAwarii.StopAwaryjny:
-</span><span class="l" data-n="21">			PrzyczynaZniknela := Sygnaly.StopAwaryjnyZwolniony <i class=k>AND</i> NapedyOdpowiadaja;
-</span><span class="l" data-n="22">
-</span><span class="kom" style="--w:8"><span class="l" data-n="23">		<i class=c>(* „Brak sygnałów”: czy sygnały wróciły, sprawdza ostatni warunek na dole. *)</i>
-</span></span><span class="l" data-n="24">		RodzajAwarii.BrakSygnalowZSzafy:
-</span><span class="l" data-n="25">			PrzyczynaZniknela := <i class=k>TRUE</i>;
-</span><span class="l" data-n="26">
-</span><span class="kom" style="--w:8"><span class="l" data-n="27">		<i class=c>(* „Kłopot z silnikiem”, brak łączności: oba silniki znów odpowiadają. *)</i>
-</span></span><span class="l" data-n="28">		RodzajAwarii.BrakLacznosciZNapedem:
-</span><span class="l" data-n="29">			PrzyczynaZniknela := NapedyOdpowiadaja;
-</span><span class="l" data-n="30">
-</span><span class="kom" style="--w:8"><span class="l" data-n="31">		<i class=c>(* „Kłopot z silnikiem”, złe ustawienia: ustawienia obu napędów są sprawdzone i dobre. *)</i>
-</span></span><span class="l" data-n="32">		RodzajAwarii.ZleUstawieniaNapedu:
-</span><span class="l" data-n="33">			PrzyczynaZniknela := OdczytOsiX.UstawieniaZgodne
-</span><span class="l" data-n="34">				<i class=k>AND</i> OdczytOsiY.UstawieniaZgodne
-</span><span class="l" data-n="35">				<i class=k>AND</i> <i class=k>NOT</i> OdczytOsiX.UstawieniaNiezgodne
-</span><span class="l" data-n="36">				<i class=k>AND</i> <i class=k>NOT</i> OdczytOsiY.UstawieniaNiezgodne;
-</span><span class="l" data-n="37">
-</span><span class="kom" style="--w:8"><span class="l" data-n="38">		<i class=c>(* „Kłopot z silnikiem”, opóźnienie: napędy odpowiadają i żadna oś nie jest spóźniona. *)</i>
-</span></span><span class="l" data-n="39">		RodzajAwarii.OpoznienieOsi:
-</span><span class="l" data-n="40">			PrzyczynaZniknela :=
-</span><span class="l" data-n="41">				NapedyOdpowiadaja <i class=k>AND</i> <i class=k>NOT</i> OdczytOsiX.OsOpozniona <i class=k>AND</i> <i class=k>NOT</i> OdczytOsiY.OsOpozniona;
-</span><span class="l" data-n="42">
-</span><span class="kom" style="--w:8"><span class="l" data-n="43">		<i class=c>(* „Kłopot z silnikiem”, błąd napędu: napędy odpowiadają i żaden nie zgłasza błędu. *)</i>
-</span></span><span class="l" data-n="44">		RodzajAwarii.BladNapedu:
-</span><span class="l" data-n="45">			PrzyczynaZniknela :=
-</span><span class="l" data-n="46">				NapedyOdpowiadaja <i class=k>AND</i> <i class=k>NOT</i> OdczytOsiX.BladNapedu <i class=k>AND</i> <i class=k>NOT</i> OdczytOsiY.BladNapedu;
-</span><span class="l" data-n="47">
-</span><span class="kom" style="--w:8"><span class="l" data-n="48">		<i class=c>(* „Krańcówka na końcu osi”: obie są wolne. Oś trzeba przesunąć ręką. *)</i>
-</span></span><span class="l" data-n="49">		RodzajAwarii.KrancowkaNaKoncu:
-</span><span class="l" data-n="50">			PrzyczynaZniknela := OdczytOsiX.KrancowkaNaKoncuWolna <i class=k>AND</i> OdczytOsiY.KrancowkaNaKoncuWolna;
-</span><span class="l" data-n="51">
-</span><span class="kom" style="--w:8"><span class="l" data-n="52">		<i class=c>(* „Krańcówka przy zerze” i „za długie szukanie zera”: przyczyna zniknęła od razu, bo</i>
-</span><span class="l" data-n="53"><i class=c>		   szukanie zera po Bazuj samo z niej zjedzie. *)</i>
-</span></span><span class="l" data-n="54">		RodzajAwarii.KrancowkaPrzyZerze, RodzajAwarii.PrzekroczonyCzasSzukaniaZera:
-</span><span class="l" data-n="55">			PrzyczynaZniknela := <i class=k>TRUE</i>;
-</span><span class="l" data-n="56">
-</span><span class="kom" style="--w:8"><span class="l" data-n="57">		<i class=c>(* „Zacięty flamaster”: czujniki pokazują, że jest w górze. *)</i>
-</span></span><span class="l" data-n="58">		RodzajAwarii.FlamasterZaciety:
-</span><span class="l" data-n="59">			PrzyczynaZniknela := FlamasterWGorze;
-</span><span class="l" data-n="60">	<i class=k>ELSE</i>
-</span><span class="l" data-n="61">		;
-</span><span class="l" data-n="62">	<i class=k>END_CASE</i>
-</span><span class="l" data-n="63">
-</span><span class="kom" style="--w:4"><span class="l" data-n="64">	<i class=c>(* W każdym przypadku szafa musi też przysyłać sygnały. O tym, ile czasu jest na zniknięcie</i>
-</span><span class="l" data-n="65"><i class=c>	   przyczyny (1 s), decyduje czynność wywołująca. *)</i>
-</span></span><span class="l" data-n="66">	PrzyczynaZniknela := PrzyczynaZniknela <i class=k>AND</i> Sygnaly.SygnalyAktualne;
-</span><span class="l" data-n="67"><i class=k>END_FUNCTION_BLOCK</i>
+</span><span class="kom" style="--w:8"><span class="l" data-n="19">		<i class=c>(* „Otwarte drzwiczki”: zamknięto je, STOP awaryjny odblokowano i oba silniki odpowiadają. *)</i>
+</span></span><span class="l" data-n="20">		RodzajAwarii.DrzwiczkiOtwarte:
+</span><span class="l" data-n="21">			PrzyczynaZniknela := Sygnaly.DrzwiczkiZamkniete
+</span><span class="l" data-n="22">				<i class=k>AND</i> Sygnaly.StopAwaryjnyZwolniony
+</span><span class="l" data-n="23">				<i class=k>AND</i> NapedyOdpowiadaja;
+</span><span class="l" data-n="24">
+</span><span class="kom" style="--w:8"><span class="l" data-n="25">		<i class=c>(* „STOP awaryjny”: przycisk odblokowano i oba silniki odpowiadają. *)</i>
+</span></span><span class="l" data-n="26">		RodzajAwarii.StopAwaryjny:
+</span><span class="l" data-n="27">			PrzyczynaZniknela := Sygnaly.StopAwaryjnyZwolniony <i class=k>AND</i> NapedyOdpowiadaja;
+</span><span class="l" data-n="28">
+</span><span class="kom" style="--w:8"><span class="l" data-n="29">		<i class=c>(* „Brak sygnałów”: czy sygnały wróciły, sprawdza ostatni warunek na dole. *)</i>
+</span></span><span class="l" data-n="30">		RodzajAwarii.BrakSygnalowZSzafy:
+</span><span class="l" data-n="31">			PrzyczynaZniknela := <i class=k>TRUE</i>;
+</span><span class="l" data-n="32">
+</span><span class="kom" style="--w:8"><span class="l" data-n="33">		<i class=c>(* „Kłopot z silnikiem”, brak łączności: oba silniki znów odpowiadają. *)</i>
+</span></span><span class="l" data-n="34">		RodzajAwarii.BrakLacznosciZNapedem:
+</span><span class="l" data-n="35">			PrzyczynaZniknela := NapedyOdpowiadaja;
+</span><span class="l" data-n="36">
+</span><span class="kom" style="--w:8"><span class="l" data-n="37">		<i class=c>(* „Kłopot z silnikiem”, złe ustawienia: ustawienia obu napędów są sprawdzone i dobre. *)</i>
+</span></span><span class="l" data-n="38">		RodzajAwarii.ZleUstawieniaNapedu:
+</span><span class="l" data-n="39">			PrzyczynaZniknela := OdczytOsiX.UstawieniaZgodne
+</span><span class="l" data-n="40">				<i class=k>AND</i> OdczytOsiY.UstawieniaZgodne
+</span><span class="l" data-n="41">				<i class=k>AND</i> <i class=k>NOT</i> OdczytOsiX.UstawieniaNiezgodne
+</span><span class="l" data-n="42">				<i class=k>AND</i> <i class=k>NOT</i> OdczytOsiY.UstawieniaNiezgodne;
+</span><span class="l" data-n="43">
+</span><span class="kom" style="--w:8"><span class="l" data-n="44">		<i class=c>(* „Kłopot z silnikiem”, opóźnienie: napędy odpowiadają i żadna oś nie jest spóźniona. *)</i>
+</span></span><span class="l" data-n="45">		RodzajAwarii.OpoznienieOsi:
+</span><span class="l" data-n="46">			PrzyczynaZniknela :=
+</span><span class="l" data-n="47">				NapedyOdpowiadaja <i class=k>AND</i> <i class=k>NOT</i> OdczytOsiX.OsOpozniona <i class=k>AND</i> <i class=k>NOT</i> OdczytOsiY.OsOpozniona;
+</span><span class="l" data-n="48">
+</span><span class="kom" style="--w:8"><span class="l" data-n="49">		<i class=c>(* „Kłopot z silnikiem”, błąd napędu: napędy odpowiadają i żaden nie zgłasza błędu. *)</i>
+</span></span><span class="l" data-n="50">		RodzajAwarii.BladNapedu:
+</span><span class="l" data-n="51">			PrzyczynaZniknela :=
+</span><span class="l" data-n="52">				NapedyOdpowiadaja <i class=k>AND</i> <i class=k>NOT</i> OdczytOsiX.BladNapedu <i class=k>AND</i> <i class=k>NOT</i> OdczytOsiY.BladNapedu;
+</span><span class="l" data-n="53">
+</span><span class="kom" style="--w:8"><span class="l" data-n="54">		<i class=c>(* „Krańcówka na końcu osi”: obie są wolne. Oś trzeba przesunąć ręką. *)</i>
+</span></span><span class="l" data-n="55">		RodzajAwarii.KrancowkaNaKoncu:
+</span><span class="l" data-n="56">			PrzyczynaZniknela := OdczytOsiX.KrancowkaNaKoncuWolna <i class=k>AND</i> OdczytOsiY.KrancowkaNaKoncuWolna;
+</span><span class="l" data-n="57">
+</span><span class="kom" style="--w:8"><span class="l" data-n="58">		<i class=c>(* „Krańcówka przy zerze” i „za długie szukanie zera”: przyczyna zniknęła od razu, bo</i>
+</span><span class="l" data-n="59"><i class=c>		   szukanie zera po Bazuj samo z niej zjedzie. *)</i>
+</span></span><span class="l" data-n="60">		RodzajAwarii.KrancowkaPrzyZerze, RodzajAwarii.PrzekroczonyCzasSzukaniaZera:
+</span><span class="l" data-n="61">			PrzyczynaZniknela := <i class=k>TRUE</i>;
+</span><span class="l" data-n="62">
+</span><span class="kom" style="--w:8"><span class="l" data-n="63">		<i class=c>(* „Zacięty flamaster”: czujniki pokazują, że jest w górze. *)</i>
+</span></span><span class="l" data-n="64">		RodzajAwarii.FlamasterZaciety:
+</span><span class="l" data-n="65">			PrzyczynaZniknela := FlamasterWGorze;
+</span><span class="l" data-n="66">	<i class=k>ELSE</i>
+</span><span class="l" data-n="67">		;
+</span><span class="l" data-n="68">	<i class=k>END_CASE</i>
+</span><span class="l" data-n="69">
+</span><span class="kom" style="--w:4"><span class="l" data-n="70">	<i class=c>(* W każdym przypadku szafa musi też przysyłać sygnały. O tym, ile czasu jest na zniknięcie</i>
+</span><span class="l" data-n="71"><i class=c>	   przyczyny (1 s), decyduje czynność wywołująca. *)</i>
+</span></span><span class="l" data-n="72">	PrzyczynaZniknela := PrzyczynaZniknela <i class=k>AND</i> Sygnaly.SygnalyAktualne;
+</span><span class="l" data-n="73"><i class=k>END_FUNCTION_BLOCK</i>
 </span></pre></div></details>
 </details>
 <h3 class="grupa">Rozmowa ze sprzętem</h3>
@@ -2769,12 +2783,13 @@
 </span><span class="o">
 </span><span class="l" data-n="1">sprawdź, czy przyciski i czujniki w ogóle przysyłają sygnały
 </span><span class="l" data-n="2">odczytaj przyciski Bazuj, Rysuj, Reset, Stop i STOP awaryjny
-</span><span class="l" data-n="3">odczytaj z dwóch czujników, czy flamaster jest w górze, czy w dole
-</span><span class="l" data-n="4"><i class=k>FOR</i> oś X i oś Y <i class=k>DO</i>
-</span><span class="l" data-n="5">    przekaż silnikowi polecenie obliczone w poprzednim cyklu
-</span><span class="l" data-n="6">    odczytaj, gdzie jest oś i czy silnik działa bez błędu
-</span><span class="l" data-n="7">    odczytaj, czy oś naciska krańcówkę na którymś końcu
-</span><span class="l" data-n="8"><i class=k>END_FOR</i></span></pre>
+</span><span class="l" data-n="3">odczytaj, czy drzwiczki obudowy są zamknięte
+</span><span class="l" data-n="4">odczytaj z dwóch czujników, czy flamaster jest w górze, czy w dole
+</span><span class="l" data-n="5"><i class=k>FOR</i> oś X i oś Y <i class=k>DO</i>
+</span><span class="l" data-n="6">    przekaż silnikowi polecenie obliczone w poprzednim cyklu
+</span><span class="l" data-n="7">    odczytaj, gdzie jest oś i czy silnik działa bez błędu
+</span><span class="l" data-n="8">    odczytaj, czy oś naciska krańcówkę na którymś końcu
+</span><span class="l" data-n="9"><i class=k>END_FOR</i></span></pre>
 <details class="prawdziwy"><summary>Pokaż prawdziwy kod</summary><div class="kod"><div class="nazwa">OdczytajPrzyciskiCzujnikiIPolozenieObuOsi.st</div><pre tabindex="0" data-file="connection/OdczytajPrzyciskiCzujnikiIPolozenieObuOsi.st"><span class="kom" style="--w:0"><span class="l" data-n="1"><i class=c>(* Początek cyklu: przepisuje sygnały z szafy, obu napędom daje polecenia z poprzedniego cyklu i</i>
 </span><span class="l" data-n="2"><i class=c>   czyta, gdzie są osie. *)</i>
 </span></span><span class="l" data-n="3"><i class=k>FUNCTION_BLOCK</i> OdczytajPrzyciskiCzujnikiIPolozenieObuOsi
@@ -2801,39 +2816,43 @@
 </span><span class="l" data-n="24"><i class=c>	   żeby wszyscy widzieli to samo. *)</i>
 </span></span><span class="l" data-n="25">	SygnalyZSzafy.SygnalyAktualne := Szafa.SygnalyAktualne;
 </span><span class="l" data-n="26">
-</span><span class="kom" style="--w:4"><span class="l" data-n="27">	<i class=c>(* Kroki „odczytaj przyciski” i „odczytaj z dwóch czujników, czy flamaster jest w górze, czy w</i>
-</span><span class="l" data-n="28"><i class=c>	   dole”. *)</i>
-</span></span><span class="l" data-n="29">	SygnalyZSzafy.PrzyciskBazuj := Szafa.PrzyciskBazuj;
-</span><span class="l" data-n="30">	SygnalyZSzafy.PrzyciskRysuj := Szafa.PrzyciskRysuj;
-</span><span class="l" data-n="31">	SygnalyZSzafy.PrzyciskReset := Szafa.PrzyciskReset;
-</span><span class="l" data-n="32">	SygnalyZSzafy.StopZwolniony := Szafa.StopZwolniony;
-</span><span class="l" data-n="33">	SygnalyZSzafy.StopAwaryjnyZwolniony := Szafa.StopAwaryjnyZwolniony;
-</span><span class="l" data-n="34">	SygnalyZSzafy.CzujnikGornyWolny := Szafa.CzujnikGornyWolny;
-</span><span class="l" data-n="35">	SygnalyZSzafy.CzujnikDolnyWolny := Szafa.CzujnikDolnyWolny;
+</span><span class="kom" style="--w:4"><span class="l" data-n="27">	<i class=c>(* Krok „odczytaj przyciski”. *)</i>
+</span></span><span class="l" data-n="28">	SygnalyZSzafy.PrzyciskBazuj := Szafa.PrzyciskBazuj;
+</span><span class="l" data-n="29">	SygnalyZSzafy.PrzyciskRysuj := Szafa.PrzyciskRysuj;
+</span><span class="l" data-n="30">	SygnalyZSzafy.PrzyciskReset := Szafa.PrzyciskReset;
+</span><span class="l" data-n="31">	SygnalyZSzafy.StopZwolniony := Szafa.StopZwolniony;
+</span><span class="l" data-n="32">	SygnalyZSzafy.StopAwaryjnyZwolniony := Szafa.StopAwaryjnyZwolniony;
+</span><span class="l" data-n="33">
+</span><span class="kom" style="--w:4"><span class="l" data-n="34">	<i class=c>(* Krok „odczytaj, czy drzwiczki obudowy są zamknięte”. *)</i>
+</span></span><span class="l" data-n="35">	SygnalyZSzafy.DrzwiczkiZamkniete := Szafa.DrzwiczkiZamkniete;
 </span><span class="l" data-n="36">
-</span><span class="kom" style="--w:4"><span class="l" data-n="37">	<i class=c>(* Krok „dla osi X i osi Y”: przekaż silnikowi polecenie z poprzedniego cyklu i odczytaj oś oraz</i>
-</span><span class="l" data-n="38"><i class=c>	   jej krańcówki. Najpierw oś X. *)</i>
-</span></span><span class="l" data-n="39">	PrzekazIOdczytajOsX(
-</span><span class="l" data-n="40">		NapedOsi := OsX,
-</span><span class="l" data-n="41">		PolecenieDlaNapedu := PolecenieDlaNapeduX,
-</span><span class="l" data-n="42">		KrancowkaPrzyZerzeWolna := Szafa.KrancowkaXPrzyZerzeWolna,
-</span><span class="l" data-n="43">		KrancowkaNaKoncuWolna := Szafa.KrancowkaXNaKoncuWolna,
-</span><span class="l" data-n="44">		CzasCyklu := Szafa.CzasCyklu
-</span><span class="l" data-n="45">	);
-</span><span class="l" data-n="46">
-</span><span class="kom" style="--w:4"><span class="l" data-n="47">	<i class=c>(* To samo dla osi Y. *)</i>
-</span></span><span class="l" data-n="48">	PrzekazIOdczytajOsY(
-</span><span class="l" data-n="49">		NapedOsi := OsY,
-</span><span class="l" data-n="50">		PolecenieDlaNapedu := PolecenieDlaNapeduY,
-</span><span class="l" data-n="51">		KrancowkaPrzyZerzeWolna := Szafa.KrancowkaYPrzyZerzeWolna,
-</span><span class="l" data-n="52">		KrancowkaNaKoncuWolna := Szafa.KrancowkaYNaKoncuWolna,
-</span><span class="l" data-n="53">		CzasCyklu := Szafa.CzasCyklu
-</span><span class="l" data-n="54">	);
-</span><span class="l" data-n="55">
-</span><span class="kom" style="--w:4"><span class="l" data-n="56">	<i class=c>(* Odczyt obu osi idzie dalej do reszty programu. *)</i>
-</span></span><span class="l" data-n="57">	OdczytOsiX := PrzekazIOdczytajOsX.OdczytOsi;
-</span><span class="l" data-n="58">	OdczytOsiY := PrzekazIOdczytajOsY.OdczytOsi;
-</span><span class="l" data-n="59"><i class=k>END_FUNCTION_BLOCK</i>
+</span><span class="kom" style="--w:4"><span class="l" data-n="37">	<i class=c>(* Krok „odczytaj z dwóch czujników, czy flamaster jest w górze, czy w dole”. *)</i>
+</span></span><span class="l" data-n="38">	SygnalyZSzafy.CzujnikGornyWolny := Szafa.CzujnikGornyWolny;
+</span><span class="l" data-n="39">	SygnalyZSzafy.CzujnikDolnyWolny := Szafa.CzujnikDolnyWolny;
+</span><span class="l" data-n="40">
+</span><span class="kom" style="--w:4"><span class="l" data-n="41">	<i class=c>(* Krok „dla osi X i osi Y”: przekaż silnikowi polecenie z poprzedniego cyklu i odczytaj oś oraz</i>
+</span><span class="l" data-n="42"><i class=c>	   jej krańcówki. Najpierw oś X. *)</i>
+</span></span><span class="l" data-n="43">	PrzekazIOdczytajOsX(
+</span><span class="l" data-n="44">		NapedOsi := OsX,
+</span><span class="l" data-n="45">		PolecenieDlaNapedu := PolecenieDlaNapeduX,
+</span><span class="l" data-n="46">		KrancowkaPrzyZerzeWolna := Szafa.KrancowkaXPrzyZerzeWolna,
+</span><span class="l" data-n="47">		KrancowkaNaKoncuWolna := Szafa.KrancowkaXNaKoncuWolna,
+</span><span class="l" data-n="48">		CzasCyklu := Szafa.CzasCyklu
+</span><span class="l" data-n="49">	);
+</span><span class="l" data-n="50">
+</span><span class="kom" style="--w:4"><span class="l" data-n="51">	<i class=c>(* To samo dla osi Y. *)</i>
+</span></span><span class="l" data-n="52">	PrzekazIOdczytajOsY(
+</span><span class="l" data-n="53">		NapedOsi := OsY,
+</span><span class="l" data-n="54">		PolecenieDlaNapedu := PolecenieDlaNapeduY,
+</span><span class="l" data-n="55">		KrancowkaPrzyZerzeWolna := Szafa.KrancowkaYPrzyZerzeWolna,
+</span><span class="l" data-n="56">		KrancowkaNaKoncuWolna := Szafa.KrancowkaYNaKoncuWolna,
+</span><span class="l" data-n="57">		CzasCyklu := Szafa.CzasCyklu
+</span><span class="l" data-n="58">	);
+</span><span class="l" data-n="59">
+</span><span class="kom" style="--w:4"><span class="l" data-n="60">	<i class=c>(* Odczyt obu osi idzie dalej do reszty programu. *)</i>
+</span></span><span class="l" data-n="61">	OdczytOsiX := PrzekazIOdczytajOsX.OdczytOsi;
+</span><span class="l" data-n="62">	OdczytOsiY := PrzekazIOdczytajOsY.OdczytOsi;
+</span><span class="l" data-n="63"><i class=k>END_FUNCTION_BLOCK</i>
 </span></pre></div><div class="pomocne"><h4>Czynności pomocnicze</h4><div class="pom"><p><b>Przekaż napędowi położenie i odczytaj, gdzie jest oś.</b> Rozmawia z napędem blokami ruchu Lenze: włącza go, podaje położenie i zbiera stan osi.</p><details><summary>Pokaż kod tej czynności pomocniczej</summary><div class="kod"><div class="nazwa">PrzekazNapedowiPolozenieIOdczytajGdzieJestOs.st</div><pre tabindex="0" data-file="connection/PrzekazNapedowiPolozenieIOdczytajGdzieJestOs.st"><span class="kom" style="--w:0"><span class="l" data-n="1"><i class=c>(* Rozmawia z napędem jednej osi blokami ruchu Lenze: włącza go, co cykl podaje położenie, sprawdza</i>
 </span><span class="l" data-n="2"><i class=c>   ustawienia i zbiera stan osi. Po powrocie łączności oś jest uruchamiana od nowa i jej błąd</i>
 </span><span class="l" data-n="3"><i class=c>   kasowany, dopóki program jej nie włącza; dopiero potem napęd uznaje się za odpowiadający. *)</i>
@@ -3189,7 +3208,7 @@
 <h3 class="grupa">Dane i liczby</h3>
 <details class="czynnosc"><summary><b>Dane i liczby</b><span>Jakie dane krążą między częściami programu i jakie są liczby maszyny.</span></summary>
 <p><code>BOOL</code> to „tak albo nie” (<code>TRUE</code> / <code>FALSE</code>), a <code>LREAL</code> to liczba z ułamkiem.</p>
-<div class="pom"><h4>hardware-types.st</h4><p>Paczki danych między sprzętem a resztą programu: wejścia, wyjścia, stan i polecenie osi, prośba o plik i wczytane znaki.</p><details><summary>Pokaż plik (wierszy: 58)</summary><div class="kod"><div class="nazwa">hardware-types.st</div><pre tabindex="0" data-file="model/hardware-types.st"><span class="kom" style="--w:0"><span class="l" data-n="1"><i class=c>(* Paczki danych między sprzętem a resztą programu: wejścia, wyjścia, stan i polecenie jednej osi,</i>
+<div class="pom"><h4>hardware-types.st</h4><p>Paczki danych między sprzętem a resztą programu: wejścia, wyjścia, stan i polecenie osi, prośba o plik i wczytane znaki.</p><details><summary>Pokaż plik (wierszy: 59)</summary><div class="kod"><div class="nazwa">hardware-types.st</div><pre tabindex="0" data-file="model/hardware-types.st"><span class="kom" style="--w:0"><span class="l" data-n="1"><i class=c>(* Paczki danych między sprzętem a resztą programu: wejścia, wyjścia, stan i polecenie jednej osi,</i>
 </span><span class="l" data-n="2"><i class=c>   prośba o plik i wczytane znaki. *)</i>
 </span></span><span class="l" data-n="3"><i class=k>TYPE</i>
 </span><span class="kom" style="--w:4"><span class="l" data-n="4">	<i class=c>(* Sygnały z szafy i czujników. To stany prawdziwych styków: TRUE = płynie prąd. *)</i>
@@ -3199,56 +3218,57 @@
 </span><span class="l" data-n="8">		PrzyciskRysuj : <i class=k>BOOL</i>;
 </span><span class="l" data-n="9">		PrzyciskReset : <i class=k>BOOL</i>;
 </span><span class="l" data-n="10">		StopZwolniony : <i class=k>BOOL</i>;              <i class=c>(* styk rozwierny: FALSE = wciśnięty albo przerwany przewód *)</i>
-</span><span class="l" data-n="11">		StopAwaryjnyZwolniony : <i class=k>BOOL</i>;      <i class=c>(* przekaźnik bezpieczeństwa: FALSE = STOP awaryjny *)</i>
-</span><span class="l" data-n="12">		CzujnikGornyWolny : <i class=k>BOOL</i>;          <i class=c>(* styk rozwierny: FALSE = widzi flamaster *)</i>
-</span><span class="l" data-n="13">		CzujnikDolnyWolny : <i class=k>BOOL</i>;
-</span><span class="l" data-n="14">	<i class=k>END_STRUCT</i>;
-</span><span class="l" data-n="15">
-</span><span class="kom" style="--w:4"><span class="l" data-n="16">	<i class=c>(* Co program włącza: lampki i flamaster. *)</i>
-</span></span><span class="l" data-n="17">	SygnalyWyjsciowe : <i class=k>STRUCT</i>
-</span><span class="l" data-n="18">		LampkaPraca : <i class=k>BOOL</i>;
-</span><span class="l" data-n="19">		LampkaAwaria : <i class=k>BOOL</i>;
-</span><span class="l" data-n="20">		FlamasterMaBycWDole : <i class=k>BOOL</i>;        <i class=c>(* elektromagnes; FALSE = sprężyna podnosi *)</i>
-</span><span class="l" data-n="21">	<i class=k>END_STRUCT</i>;
-</span><span class="l" data-n="22">
-</span><span class="kom" style="--w:4"><span class="l" data-n="23">	<i class=c>(* Co łącznik (część programu rozmawiająca ze sprzętem) wie o jednej osi. *)</i>
-</span></span><span class="l" data-n="24">	StanOsi : <i class=k>STRUCT</i>
-</span><span class="l" data-n="25">		NapedOdpowiada : <i class=k>BOOL</i>;
-</span><span class="l" data-n="26">		UstawieniaZgodne : <i class=k>BOOL</i>;           <i class=c>(* ustawienia napędu odczytane i zgodne *)</i>
-</span><span class="l" data-n="27">		UstawieniaNiezgodne : <i class=k>BOOL</i>;        <i class=c>(* ustawienia napędu odczytane i niezgodne *)</i>
-</span><span class="l" data-n="28">		NapedWlaczony : <i class=k>BOOL</i>;              <i class=c>(* napęd trzyma oś i słucha pozycji zadanej *)</i>
-</span><span class="l" data-n="29">		Polozenie : <i class=k>LREAL</i>;                 <i class=c>(* w mm, w układzie napędu; układ stały, dopóki NapedOdpowiada *)</i>
-</span><span class="l" data-n="30">		Predkosc : <i class=k>LREAL</i>;                  <i class=c>(* prędkość w mm/s *)</i>
-</span><span class="l" data-n="31">		OsOpozniona : <i class=k>BOOL</i>;                <i class=c>(* napęd zgłasza za duże opóźnienie *)</i>
-</span><span class="l" data-n="32">		BladNapedu : <i class=k>BOOL</i>;
-</span><span class="l" data-n="33">		KrancowkaPrzyZerzeWolna : <i class=k>BOOL</i>;    <i class=c>(* styk rozwierny: FALSE = najechany albo przerwany przewód *)</i>
-</span><span class="l" data-n="34">		KrancowkaNaKoncuWolna : <i class=k>BOOL</i>;
-</span><span class="l" data-n="35">	<i class=k>END_STRUCT</i>;
-</span><span class="l" data-n="36">
-</span><span class="kom" style="--w:4"><span class="l" data-n="37">	<i class=c>(* Czego program chce od jednej osi. *)</i>
-</span></span><span class="l" data-n="38">	PolecenieDlaOsi : <i class=k>STRUCT</i>
-</span><span class="l" data-n="39">		NapedMaBycWlaczony : <i class=k>BOOL</i>;
-</span><span class="l" data-n="40">		BladMaBycSkasowany : <i class=k>BOOL</i>;         <i class=c>(* skasuj błąd i odczytaj ustawienia od nowa *)</i>
-</span><span class="l" data-n="41">		Polozenie : <i class=k>LREAL</i>;  <i class=c>(* w mm, ten sam układ co StanOsi.Polozenie; nowa wartość co cykl *)</i>
-</span><span class="l" data-n="42">	<i class=k>END_STRUCT</i>;
-</span><span class="l" data-n="43">
-</span><span class="kom" style="--w:4"><span class="l" data-n="44">	<i class=c>(* Prośba o następną porcję pliku. Nowy NumerProsby = nowa prośba. *)</i>
-</span></span><span class="l" data-n="45">	ProsbaODalszyCiag : <i class=k>STRUCT</i>
-</span><span class="l" data-n="46">		NumerProsby : <i class=k>UDINT</i>;
-</span><span class="l" data-n="47">		PlikOdPoczatku : <i class=k>BOOL</i>;             <i class=c>(* TRUE = otwórz plik od początku *)</i>
-</span><span class="l" data-n="48">	<i class=k>END_STRUCT</i>;
-</span><span class="l" data-n="49">
-</span><span class="kom" style="--w:4"><span class="l" data-n="50">	<i class=c>(* Porcja pliku przyniesiona z karty. *)</i>
-</span></span><span class="l" data-n="51">	WczytaneZnakiGcode : <i class=k>STRUCT</i>
-</span><span class="l" data-n="52">		NumerProsby : <i class=k>UDINT</i>;               <i class=c>(* na którą prośbę odpowiada *)</i>
-</span><span class="l" data-n="53">		BrakPliku : <i class=k>BOOL</i>;
-</span><span class="l" data-n="54">		KoniecPliku : <i class=k>BOOL</i>;                <i class=c>(* to ostatnia porcja *)</i>
-</span><span class="l" data-n="55">		LiczbaZnakow : <i class=k>INT</i>;                <i class=c>(* 0..1000 *)</i>
-</span><span class="l" data-n="56">		Znaki : <i class=k>ARRAY</i>[0..999] <i class=k>OF</i> <i class=k>BYTE</i>;
-</span><span class="l" data-n="57">	<i class=k>END_STRUCT</i>;
-</span><span class="l" data-n="58"><i class=k>END_TYPE</i>
+</span><span class="l" data-n="11">		StopAwaryjnyZwolniony : <i class=k>BOOL</i>;      <i class=c>(* przekaźnik bezpieczeństwa: FALSE = STOP albo otwarte drzwiczki *)</i>
+</span><span class="l" data-n="12">		DrzwiczkiZamkniete : <i class=k>BOOL</i>;         <i class=c>(* drzwiczki obudowy: FALSE = otwarte albo przerwany przewód *)</i>
+</span><span class="l" data-n="13">		CzujnikGornyWolny : <i class=k>BOOL</i>;          <i class=c>(* styk rozwierny: FALSE = widzi flamaster *)</i>
+</span><span class="l" data-n="14">		CzujnikDolnyWolny : <i class=k>BOOL</i>;
+</span><span class="l" data-n="15">	<i class=k>END_STRUCT</i>;
+</span><span class="l" data-n="16">
+</span><span class="kom" style="--w:4"><span class="l" data-n="17">	<i class=c>(* Co program włącza: lampki i flamaster. *)</i>
+</span></span><span class="l" data-n="18">	SygnalyWyjsciowe : <i class=k>STRUCT</i>
+</span><span class="l" data-n="19">		LampkaPraca : <i class=k>BOOL</i>;
+</span><span class="l" data-n="20">		LampkaAwaria : <i class=k>BOOL</i>;
+</span><span class="l" data-n="21">		FlamasterMaBycWDole : <i class=k>BOOL</i>;        <i class=c>(* elektromagnes; FALSE = sprężyna podnosi *)</i>
+</span><span class="l" data-n="22">	<i class=k>END_STRUCT</i>;
+</span><span class="l" data-n="23">
+</span><span class="kom" style="--w:4"><span class="l" data-n="24">	<i class=c>(* Co łącznik (część programu rozmawiająca ze sprzętem) wie o jednej osi. *)</i>
+</span></span><span class="l" data-n="25">	StanOsi : <i class=k>STRUCT</i>
+</span><span class="l" data-n="26">		NapedOdpowiada : <i class=k>BOOL</i>;
+</span><span class="l" data-n="27">		UstawieniaZgodne : <i class=k>BOOL</i>;           <i class=c>(* ustawienia napędu odczytane i zgodne *)</i>
+</span><span class="l" data-n="28">		UstawieniaNiezgodne : <i class=k>BOOL</i>;        <i class=c>(* ustawienia napędu odczytane i niezgodne *)</i>
+</span><span class="l" data-n="29">		NapedWlaczony : <i class=k>BOOL</i>;              <i class=c>(* napęd trzyma oś i słucha pozycji zadanej *)</i>
+</span><span class="l" data-n="30">		Polozenie : <i class=k>LREAL</i>;                 <i class=c>(* w mm, w układzie napędu; układ stały, dopóki NapedOdpowiada *)</i>
+</span><span class="l" data-n="31">		Predkosc : <i class=k>LREAL</i>;                  <i class=c>(* prędkość w mm/s *)</i>
+</span><span class="l" data-n="32">		OsOpozniona : <i class=k>BOOL</i>;                <i class=c>(* napęd zgłasza za duże opóźnienie *)</i>
+</span><span class="l" data-n="33">		BladNapedu : <i class=k>BOOL</i>;
+</span><span class="l" data-n="34">		KrancowkaPrzyZerzeWolna : <i class=k>BOOL</i>;    <i class=c>(* styk rozwierny: FALSE = najechany albo przerwany przewód *)</i>
+</span><span class="l" data-n="35">		KrancowkaNaKoncuWolna : <i class=k>BOOL</i>;
+</span><span class="l" data-n="36">	<i class=k>END_STRUCT</i>;
+</span><span class="l" data-n="37">
+</span><span class="kom" style="--w:4"><span class="l" data-n="38">	<i class=c>(* Czego program chce od jednej osi. *)</i>
+</span></span><span class="l" data-n="39">	PolecenieDlaOsi : <i class=k>STRUCT</i>
+</span><span class="l" data-n="40">		NapedMaBycWlaczony : <i class=k>BOOL</i>;
+</span><span class="l" data-n="41">		BladMaBycSkasowany : <i class=k>BOOL</i>;         <i class=c>(* skasuj błąd i odczytaj ustawienia od nowa *)</i>
+</span><span class="l" data-n="42">		Polozenie : <i class=k>LREAL</i>;  <i class=c>(* w mm, ten sam układ co StanOsi.Polozenie; nowa wartość co cykl *)</i>
+</span><span class="l" data-n="43">	<i class=k>END_STRUCT</i>;
+</span><span class="l" data-n="44">
+</span><span class="kom" style="--w:4"><span class="l" data-n="45">	<i class=c>(* Prośba o następną porcję pliku. Nowy NumerProsby = nowa prośba. *)</i>
+</span></span><span class="l" data-n="46">	ProsbaODalszyCiag : <i class=k>STRUCT</i>
+</span><span class="l" data-n="47">		NumerProsby : <i class=k>UDINT</i>;
+</span><span class="l" data-n="48">		PlikOdPoczatku : <i class=k>BOOL</i>;             <i class=c>(* TRUE = otwórz plik od początku *)</i>
+</span><span class="l" data-n="49">	<i class=k>END_STRUCT</i>;
+</span><span class="l" data-n="50">
+</span><span class="kom" style="--w:4"><span class="l" data-n="51">	<i class=c>(* Porcja pliku przyniesiona z karty. *)</i>
+</span></span><span class="l" data-n="52">	WczytaneZnakiGcode : <i class=k>STRUCT</i>
+</span><span class="l" data-n="53">		NumerProsby : <i class=k>UDINT</i>;               <i class=c>(* na którą prośbę odpowiada *)</i>
+</span><span class="l" data-n="54">		BrakPliku : <i class=k>BOOL</i>;
+</span><span class="l" data-n="55">		KoniecPliku : <i class=k>BOOL</i>;                <i class=c>(* to ostatnia porcja *)</i>
+</span><span class="l" data-n="56">		LiczbaZnakow : <i class=k>INT</i>;                <i class=c>(* 0..1000 *)</i>
+</span><span class="l" data-n="57">		Znaki : <i class=k>ARRAY</i>[0..999] <i class=k>OF</i> <i class=k>BYTE</i>;
+</span><span class="l" data-n="58">	<i class=k>END_STRUCT</i>;
+</span><span class="l" data-n="59"><i class=k>END_TYPE</i>
 </span></pre></div></details></div>
-<div class="pom"><h4>plotter-types.st</h4><p>Słownik programu: siedem etapów, rodzaje awarii i błędów pliku, miejsce do narysowania i to, co ploter pamięta.</p><details><summary>Pokaż plik (wierszy: 178)</summary><div class="kod"><div class="nazwa">plotter-types.st</div><pre tabindex="0" data-file="model/plotter-types.st"><span class="kom" style="--w:0"><span class="l" data-n="1"><i class=c>(* Słownik programu: siedem etapów pracy plotera, rodzaje awarii i błędów pliku,</i>
+<div class="pom"><h4>plotter-types.st</h4><p>Słownik programu: siedem etapów, rodzaje awarii i błędów pliku, miejsce do narysowania i to, co ploter pamięta.</p><details><summary>Pokaż plik (wierszy: 179)</summary><div class="kod"><div class="nazwa">plotter-types.st</div><pre tabindex="0" data-file="model/plotter-types.st"><span class="kom" style="--w:0"><span class="l" data-n="1"><i class=c>(* Słownik programu: siedem etapów pracy plotera, rodzaje awarii i błędów pliku,</i>
 </span><span class="l" data-n="2"><i class=c>   miejsce do narysowania i to, co ploter pamięta. *)</i>
 </span></span><span class="l" data-n="3"><i class=k>TYPE</i>
 </span><span class="kom" style="--w:4"><span class="l" data-n="4">	<i class=c>(* Co ploter teraz robi. Zmienia to tylko</i>
@@ -3275,157 +3295,158 @@
 </span><span class="l" data-n="25">		PrzekroczonyCzasSzukaniaZera := 7,
 </span><span class="l" data-n="26">		FlamasterZaciety := 8,
 </span><span class="l" data-n="27">		ZleUstawieniaNapedu := 9,
-</span><span class="l" data-n="28">		BrakSygnalowZSzafy := 10
-</span><span class="l" data-n="29">	);
-</span><span class="l" data-n="30">
-</span><span class="kom" style="--w:4"><span class="l" data-n="31">	<i class=c>(* Powód odrzucenia pliku. BrakBledu = plik dobry albo jeszcze niesprawdzony. *)</i>
-</span></span><span class="l" data-n="32">	RodzajBleduPliku : (
-</span><span class="l" data-n="33">		BrakBledu := 0,
-</span><span class="l" data-n="34">		BrakPliku := 1,
-</span><span class="l" data-n="35">		NieznanePolecenie := 2,
-</span><span class="l" data-n="36">		PozaPolemRysowania := 3,
-</span><span class="l" data-n="37">		ZlyLuk := 4,
-</span><span class="l" data-n="38">		ZlyZapis := 5,
-</span><span class="l" data-n="39">		BrakKoncaRysunku := 6,
-</span><span class="l" data-n="40">		BrakPrzejazduNaStart := 7,
-</span><span class="l" data-n="41">		BrakPredkosci := 8,
-</span><span class="l" data-n="42">		NieudanyOdczyt := 9
-</span><span class="l" data-n="43">	);
-</span><span class="l" data-n="44">
-</span><span class="kom" style="--w:4"><span class="l" data-n="45">	<i class=c>(* Co jest złe w pliku i w którym wierszu. *)</i>
-</span></span><span class="l" data-n="46">	BladPliku : <i class=k>STRUCT</i>
-</span><span class="l" data-n="47">		Rodzaj : RodzajBleduPliku;
-</span><span class="l" data-n="48">		Wiersz : <i class=k>DINT</i>;         <i class=c>(* numer wiersza od 1; 0 = brak błędu *)</i>
-</span><span class="l" data-n="49">	<i class=k>END_STRUCT</i>;
-</span><span class="l" data-n="50">
-</span><span class="kom" style="--w:4"><span class="l" data-n="51">	<i class=c>(* Dokąd ma dojechać flamaster. *)</i>
-</span></span><span class="l" data-n="52">	MiejsceFlamastra : <i class=k>STRUCT</i>
-</span><span class="l" data-n="53">		X : <i class=k>LREAL</i>;             <i class=c>(* w mm, od 0 do 600 *)</i>
-</span><span class="l" data-n="54">		Y : <i class=k>LREAL</i>;             <i class=c>(* w mm, od 0 do 600 *)</i>
-</span><span class="l" data-n="55">		FlamasterWDole : <i class=k>BOOL</i>;
-</span><span class="l" data-n="56">		Predkosc : <i class=k>LREAL</i>;      <i class=c>(* prędkość w mm/s; 0 znaczy przejazd *)</i>
-</span><span class="l" data-n="57">	<i class=k>END_STRUCT</i>;
-</span><span class="l" data-n="58">
-</span><span class="kom" style="--w:4"><span class="l" data-n="59">	<i class=c>(* Co widzi podgląd. W Lenze na razie tylko lampki. *)</i>
-</span></span><span class="l" data-n="60">	StanDoPodgladu : <i class=k>STRUCT</i>
-</span><span class="l" data-n="61">		Stan : StanPlotera;
-</span><span class="l" data-n="62">		ObecnaAwaria : RodzajAwarii;
-</span><span class="l" data-n="63">		OdrzuconyPlik : BladPliku;
-</span><span class="l" data-n="64">		StartZablokowany : <i class=k>BOOL</i>;   <i class=c>(* Bazuj i Rysuj teraz nie zadziałają: Stop, łączność albo ustawienia *)</i>
-</span><span class="l" data-n="65">	<i class=k>END_STRUCT</i>;
-</span><span class="l" data-n="66">
-</span><span class="kom" style="--w:4"><span class="l" data-n="67">	<i class=c>(* Dalej są dane wspólne dla kilku czynności. Osie, kolejkę miejsc i postęp jazdy pamięta</i>
-</span><span class="l" data-n="68"><i class=c>	   ObliczCoSilnikiIFlamasterMajaTerazZrobic, a dane o czytaniu pliku</i>
-</span><span class="l" data-n="69"><i class=c>	   czynności, które go czytają. *)</i>
-</span></span><span class="l" data-n="70">
-</span><span class="kom" style="--w:4"><span class="l" data-n="71">	<i class=c>(* Na jakim etapie jest szukanie zera jednej osi. *)</i>
-</span></span><span class="l" data-n="72">	EtapSzukaniaZera : (
-</span><span class="l" data-n="73">		BezSzukaniaZera := 0,
-</span><span class="l" data-n="74">		WlaczanieNapedu := 1,
-</span><span class="l" data-n="75">		DojazdDoKrancowki := 2,
-</span><span class="l" data-n="76">		PostojNaKrancowce := 3,
-</span><span class="l" data-n="77">		ZjazdZKrancowki := 4,
-</span><span class="l" data-n="78">		PostojPoZjezdzie := 5,
-</span><span class="l" data-n="79">		DojazdDoZera := 6
-</span><span class="l" data-n="80">	);
-</span><span class="l" data-n="81">
-</span><span class="kom" style="--w:4"><span class="l" data-n="82">	<i class=c>(* Wszystko, co ploter pamięta o jednej osi. *)</i>
-</span></span><span class="l" data-n="83">	ProwadzenieOsi : <i class=k>STRUCT</i>
-</span><span class="l" data-n="84">		PolecenieDlaNapedu : PolecenieDlaOsi;
-</span><span class="l" data-n="85">		PredkoscZadana : <i class=k>LREAL</i>;              <i class=c>(* prędkość w mm/s *)</i>
-</span><span class="l" data-n="86">		EtapSzukania : EtapSzukaniaZera;
-</span><span class="l" data-n="87">		ZeroZnane : <i class=k>BOOL</i>;
-</span><span class="l" data-n="88">		OsStoi : <i class=k>BOOL</i>;                       <i class=c>(* stoi w położeniu zadanym *)</i>
-</span><span class="l" data-n="89">		PolozenieNaKartce : <i class=k>LREAL</i>;           <i class=c>(* w mm od zera *)</i>
-</span><span class="l" data-n="90">		PolozenieZera : <i class=k>LREAL</i>;               <i class=c>(* położenie napędu w zerze kartki *)</i>
-</span><span class="l" data-n="91">		MiejsceZwolnieniaKrancowki : <i class=k>LREAL</i>;
-</span><span class="l" data-n="92">		PoczatekZjazdu : <i class=k>LREAL</i>;
-</span><span class="l" data-n="93">		CzasSzukaniaZeraOdPoczatku : <i class=k>LREAL</i>;
-</span><span class="l" data-n="94">		CzasCzekaniaNaWlaczenie : <i class=k>LREAL</i>;
-</span><span class="l" data-n="95">		NapedBylWlaczony : <i class=k>BOOL</i>;
-</span><span class="l" data-n="96">		NapedSlucha : <i class=k>BOOL</i>;                  <i class=c>(* odpowiada, jest włączony i nie ma błędu *)</i>
-</span><span class="l" data-n="97">		LiczbaCykliPostoju : <i class=k>INT</i>;
-</span><span class="l" data-n="98">		KrancowkaNadalZajeta : <i class=k>BOOL</i>;         <i class=c>(* krańcówka przy zerze nie puściła po zjeździe *)</i>
-</span><span class="l" data-n="99">		SzukanieZeraTrwaZaDlugo : <i class=k>BOOL</i>;
-</span><span class="l" data-n="100">		NapedNiespodziewanieWylaczony : <i class=k>BOOL</i>;  <i class=c>(* nie włączył się w limicie albo sam się wyłączył *)</i>
-</span><span class="l" data-n="101">	<i class=k>END_STRUCT</i>;
-</span><span class="l" data-n="102">
-</span><span class="kom" style="--w:4"><span class="l" data-n="103">	<i class=c>(* Miejsca, do których flamaster ma dopiero dojechać. *)</i>
-</span></span><span class="l" data-n="104">	KolejkaMiejscFlamastra : <i class=k>STRUCT</i>
-</span><span class="l" data-n="105">		Miejsca : <i class=k>ARRAY</i>[0..499] <i class=k>OF</i> MiejsceFlamastra;
-</span><span class="l" data-n="106">		LiczbaMiejscZapisanych : <i class=k>DINT</i>;
-</span><span class="l" data-n="107">		LiczbaMiejscPrzejechanych : <i class=k>DINT</i>;    <i class=c>(* numer miejsca, do którego idzie bieżący odcinek *)</i>
-</span><span class="l" data-n="108">		WszystkieMiejscaPodane : <i class=k>BOOL</i>;
-</span><span class="l" data-n="109">		CzytajPlikOdPoczatku : <i class=k>BOOL</i>;         <i class=c>(* rysunek się zaczyna: otwórz plik od nowa *)</i>
-</span><span class="l" data-n="110">	<i class=k>END_STRUCT</i>;
-</span><span class="l" data-n="111">
-</span><span class="kom" style="--w:4"><span class="l" data-n="112">	<i class=c>(* Na jakim etapie jest jazda po linii. *)</i>
-</span></span><span class="l" data-n="113">	EtapJazdy : (BrakJazdy := 0, PrzedRuszeniem := 1, Jazda := 2, KoniecRysunku := 3);
-</span><span class="l" data-n="114">
-</span><span class="kom" style="--w:4"><span class="l" data-n="115">	<i class=c>(* Gdzie jest flamaster na linii i jak szybko jedzie. *)</i>
-</span></span><span class="l" data-n="116">	PostepJazdyPoLinii : <i class=k>STRUCT</i>
-</span><span class="l" data-n="117">		Etap : EtapJazdy;
-</span><span class="l" data-n="118">		OsieProwadzonePoLinii : <i class=k>BOOL</i>;
-</span><span class="l" data-n="119">		JazdaPoLiniiSkonczona : <i class=k>BOOL</i>;             <i class=c>(* TRUE po całym rysunku albo po wyhamowaniu *)</i>
-</span><span class="l" data-n="120">		X : <i class=k>LREAL</i>;                           <i class=c>(* położenie zadane na kartce, mm *)</i>
-</span><span class="l" data-n="121">		Y : <i class=k>LREAL</i>;
-</span><span class="l" data-n="122">		FlamasterMaBycWDole : <i class=k>BOOL</i>;
-</span><span class="l" data-n="123">		NumerMiejscaPostoju : <i class=k>DINT</i>;          <i class=c>(* ostatnie miejsce jazdy bez zatrzymania *)</i>
-</span><span class="l" data-n="124">		PoczatekOdcinkaX : <i class=k>LREAL</i>;
-</span><span class="l" data-n="125">		PoczatekOdcinkaY : <i class=k>LREAL</i>;
-</span><span class="l" data-n="126">		DlugoscOdcinka : <i class=k>LREAL</i>;
-</span><span class="l" data-n="127">		DrogaNaOdcinku : <i class=k>LREAL</i>;
-</span><span class="l" data-n="128">		DrogaDoMiejscaPostoju : <i class=k>LREAL</i>;
-</span><span class="l" data-n="129">		Predkosc : <i class=k>LREAL</i>;
-</span><span class="l" data-n="130">		KierunekX : <i class=k>LREAL</i>;
-</span><span class="l" data-n="131">		KierunekY : <i class=k>LREAL</i>;
-</span><span class="l" data-n="132">	<i class=k>END_STRUCT</i>;
-</span><span class="l" data-n="133">
-</span><span class="kom" style="--w:4"><span class="l" data-n="134">	<i class=c>(* Porcja pliku, która właśnie jest czytana, i czekanie na następną. *)</i>
-</span></span><span class="l" data-n="135">	CzytanaPorcjaPliku : <i class=k>STRUCT</i>
-</span><span class="l" data-n="136">		Porcja : WczytaneZnakiGcode;
-</span><span class="l" data-n="137">		NumerNastepnegoZnaku : <i class=k>INT</i>;
-</span><span class="l" data-n="138">		CzekaNaKarte : <i class=k>BOOL</i>;
-</span><span class="l" data-n="139">		CzasCzekaniaNaKarte : <i class=k>LREAL</i>;
-</span><span class="l" data-n="140">		NumerWiersza : <i class=k>DINT</i>;
-</span><span class="l" data-n="141">		CzytajOdPoczatku : <i class=k>BOOL</i>;             <i class=c>(* czytanie zaczyna plik: zapomnij poprzedni *)</i>
-</span><span class="l" data-n="142">		CzytanieTrwa : <i class=k>BOOL</i>;                 <i class=c>(* plik nie jest jeszcze przeczytany i nie ma w nim błędu *)</i>
-</span><span class="l" data-n="143">		BladWPliku : BladPliku;
-</span><span class="l" data-n="144">	<i class=k>END_STRUCT</i>;
-</span><span class="l" data-n="145">
-</span><span class="kom" style="--w:4"><span class="l" data-n="146">	<i class=c>(* Jaki komentarz trwa w wierszu pliku. *)</i>
-</span></span><span class="l" data-n="147">	RodzajKomentarza : (BezKomentarza := 0, DoKoncaWiersza := 1, WNawiasie := 2);
-</span><span class="l" data-n="148">
-</span><span class="kom" style="--w:4"><span class="l" data-n="149">	<i class=c>(* Jak ma się poruszać flamaster: ostatnie G0, G1, G2 albo G3. *)</i>
-</span></span><span class="l" data-n="150">	RodzajRuchuFlamastra : (BrakRuchu := 0, Przejazd := 1, LiniaProsta := 2, LukWPrawo := 3, LukWLewo := 4);
-</span><span class="l" data-n="151">
-</span><span class="kom" style="--w:4"><span class="l" data-n="152">	<i class=c>(* Litera i liczba, które właśnie się składają, np. X280. *)</i>
-</span></span><span class="l" data-n="153">	SkladaneSlowo : <i class=k>STRUCT</i>
-</span><span class="l" data-n="154">		Litera : <i class=k>INT</i>;                        <i class=c>(* kod litery, 0 = brak słowa *)</i>
-</span><span class="l" data-n="155">		Liczba : <i class=k>LREAL</i>;
-</span><span class="l" data-n="156">		WartoscNastepnegoUlamka : <i class=k>LREAL</i>;
-</span><span class="l" data-n="157">		Ujemna : <i class=k>BOOL</i>;
-</span><span class="l" data-n="158">		ZnakLiczbyPodany : <i class=k>BOOL</i>;
-</span><span class="l" data-n="159">		CyfraPodana : <i class=k>BOOL</i>;
-</span><span class="l" data-n="160">		KropkaPodana : <i class=k>BOOL</i>;
-</span><span class="l" data-n="161">		UlamekNiezerowy : <i class=k>BOOL</i>;              <i class=c>(* po kropce jest cyfra inna niż 0 *)</i>
-</span><span class="l" data-n="162">	<i class=k>END_STRUCT</i>;
-</span><span class="l" data-n="163">
-</span><span class="kom" style="--w:4"><span class="l" data-n="164">	<i class=c>(* To, co plik mówi w słowach jednego wiersza, i co obowiązuje dalej. *)</i>
-</span></span><span class="l" data-n="165">	SlowaZWiersza : <i class=k>STRUCT</i>
-</span><span class="l" data-n="166">		RodzajRuchu : RodzajRuchuFlamastra;
-</span><span class="l" data-n="167">		FlamasterWDoleWedlugPliku : <i class=k>BOOL</i>;
-</span><span class="l" data-n="168">		PredkoscWedlugPlikuNaMinute : <i class=k>LREAL</i>;         <i class=c>(* prędkość w mm na minutę *)</i>
-</span><span class="l" data-n="169">		KoniecRysunkuWedlugPliku : <i class=k>BOOL</i>;     <i class=c>(* było M2 albo M30 *)</i>
-</span><span class="l" data-n="170">		JestX : <i class=k>BOOL</i>;
-</span><span class="l" data-n="171">		JestY : <i class=k>BOOL</i>;
-</span><span class="l" data-n="172">		JestSrodek : <i class=k>BOOL</i>;
-</span><span class="l" data-n="173">		LiczbaX : <i class=k>LREAL</i>;
-</span><span class="l" data-n="174">		LiczbaY : <i class=k>LREAL</i>;
-</span><span class="l" data-n="175">		SrodekLukuOdPoczatkuX : <i class=k>LREAL</i>;
-</span><span class="l" data-n="176">		SrodekLukuOdPoczatkuY : <i class=k>LREAL</i>;
-</span><span class="l" data-n="177">	<i class=k>END_STRUCT</i>;
-</span><span class="l" data-n="178"><i class=k>END_TYPE</i>
+</span><span class="l" data-n="28">		BrakSygnalowZSzafy := 10,
+</span><span class="l" data-n="29">		DrzwiczkiOtwarte := 11
+</span><span class="l" data-n="30">	);
+</span><span class="l" data-n="31">
+</span><span class="kom" style="--w:4"><span class="l" data-n="32">	<i class=c>(* Powód odrzucenia pliku. BrakBledu = plik dobry albo jeszcze niesprawdzony. *)</i>
+</span></span><span class="l" data-n="33">	RodzajBleduPliku : (
+</span><span class="l" data-n="34">		BrakBledu := 0,
+</span><span class="l" data-n="35">		BrakPliku := 1,
+</span><span class="l" data-n="36">		NieznanePolecenie := 2,
+</span><span class="l" data-n="37">		PozaPolemRysowania := 3,
+</span><span class="l" data-n="38">		ZlyLuk := 4,
+</span><span class="l" data-n="39">		ZlyZapis := 5,
+</span><span class="l" data-n="40">		BrakKoncaRysunku := 6,
+</span><span class="l" data-n="41">		BrakPrzejazduNaStart := 7,
+</span><span class="l" data-n="42">		BrakPredkosci := 8,
+</span><span class="l" data-n="43">		NieudanyOdczyt := 9
+</span><span class="l" data-n="44">	);
+</span><span class="l" data-n="45">
+</span><span class="kom" style="--w:4"><span class="l" data-n="46">	<i class=c>(* Co jest złe w pliku i w którym wierszu. *)</i>
+</span></span><span class="l" data-n="47">	BladPliku : <i class=k>STRUCT</i>
+</span><span class="l" data-n="48">		Rodzaj : RodzajBleduPliku;
+</span><span class="l" data-n="49">		Wiersz : <i class=k>DINT</i>;         <i class=c>(* numer wiersza od 1; 0 = brak błędu *)</i>
+</span><span class="l" data-n="50">	<i class=k>END_STRUCT</i>;
+</span><span class="l" data-n="51">
+</span><span class="kom" style="--w:4"><span class="l" data-n="52">	<i class=c>(* Dokąd ma dojechać flamaster. *)</i>
+</span></span><span class="l" data-n="53">	MiejsceFlamastra : <i class=k>STRUCT</i>
+</span><span class="l" data-n="54">		X : <i class=k>LREAL</i>;             <i class=c>(* w mm, od 0 do 600 *)</i>
+</span><span class="l" data-n="55">		Y : <i class=k>LREAL</i>;             <i class=c>(* w mm, od 0 do 600 *)</i>
+</span><span class="l" data-n="56">		FlamasterWDole : <i class=k>BOOL</i>;
+</span><span class="l" data-n="57">		Predkosc : <i class=k>LREAL</i>;      <i class=c>(* prędkość w mm/s; 0 znaczy przejazd *)</i>
+</span><span class="l" data-n="58">	<i class=k>END_STRUCT</i>;
+</span><span class="l" data-n="59">
+</span><span class="kom" style="--w:4"><span class="l" data-n="60">	<i class=c>(* Co widzi podgląd. W Lenze na razie tylko lampki. *)</i>
+</span></span><span class="l" data-n="61">	StanDoPodgladu : <i class=k>STRUCT</i>
+</span><span class="l" data-n="62">		Stan : StanPlotera;
+</span><span class="l" data-n="63">		ObecnaAwaria : RodzajAwarii;
+</span><span class="l" data-n="64">		OdrzuconyPlik : BladPliku;
+</span><span class="l" data-n="65">		StartZablokowany : <i class=k>BOOL</i>;   <i class=c>(* Bazuj i Rysuj teraz nie zadziałają: Stop, łączność albo ustawienia *)</i>
+</span><span class="l" data-n="66">	<i class=k>END_STRUCT</i>;
+</span><span class="l" data-n="67">
+</span><span class="kom" style="--w:4"><span class="l" data-n="68">	<i class=c>(* Dalej są dane wspólne dla kilku czynności. Osie, kolejkę miejsc i postęp jazdy pamięta</i>
+</span><span class="l" data-n="69"><i class=c>	   ObliczCoSilnikiIFlamasterMajaTerazZrobic, a dane o czytaniu pliku</i>
+</span><span class="l" data-n="70"><i class=c>	   czynności, które go czytają. *)</i>
+</span></span><span class="l" data-n="71">
+</span><span class="kom" style="--w:4"><span class="l" data-n="72">	<i class=c>(* Na jakim etapie jest szukanie zera jednej osi. *)</i>
+</span></span><span class="l" data-n="73">	EtapSzukaniaZera : (
+</span><span class="l" data-n="74">		BezSzukaniaZera := 0,
+</span><span class="l" data-n="75">		WlaczanieNapedu := 1,
+</span><span class="l" data-n="76">		DojazdDoKrancowki := 2,
+</span><span class="l" data-n="77">		PostojNaKrancowce := 3,
+</span><span class="l" data-n="78">		ZjazdZKrancowki := 4,
+</span><span class="l" data-n="79">		PostojPoZjezdzie := 5,
+</span><span class="l" data-n="80">		DojazdDoZera := 6
+</span><span class="l" data-n="81">	);
+</span><span class="l" data-n="82">
+</span><span class="kom" style="--w:4"><span class="l" data-n="83">	<i class=c>(* Wszystko, co ploter pamięta o jednej osi. *)</i>
+</span></span><span class="l" data-n="84">	ProwadzenieOsi : <i class=k>STRUCT</i>
+</span><span class="l" data-n="85">		PolecenieDlaNapedu : PolecenieDlaOsi;
+</span><span class="l" data-n="86">		PredkoscZadana : <i class=k>LREAL</i>;              <i class=c>(* prędkość w mm/s *)</i>
+</span><span class="l" data-n="87">		EtapSzukania : EtapSzukaniaZera;
+</span><span class="l" data-n="88">		ZeroZnane : <i class=k>BOOL</i>;
+</span><span class="l" data-n="89">		OsStoi : <i class=k>BOOL</i>;                       <i class=c>(* stoi w położeniu zadanym *)</i>
+</span><span class="l" data-n="90">		PolozenieNaKartce : <i class=k>LREAL</i>;           <i class=c>(* w mm od zera *)</i>
+</span><span class="l" data-n="91">		PolozenieZera : <i class=k>LREAL</i>;               <i class=c>(* położenie napędu w zerze kartki *)</i>
+</span><span class="l" data-n="92">		MiejsceZwolnieniaKrancowki : <i class=k>LREAL</i>;
+</span><span class="l" data-n="93">		PoczatekZjazdu : <i class=k>LREAL</i>;
+</span><span class="l" data-n="94">		CzasSzukaniaZeraOdPoczatku : <i class=k>LREAL</i>;
+</span><span class="l" data-n="95">		CzasCzekaniaNaWlaczenie : <i class=k>LREAL</i>;
+</span><span class="l" data-n="96">		NapedBylWlaczony : <i class=k>BOOL</i>;
+</span><span class="l" data-n="97">		NapedSlucha : <i class=k>BOOL</i>;                  <i class=c>(* odpowiada, jest włączony i nie ma błędu *)</i>
+</span><span class="l" data-n="98">		LiczbaCykliPostoju : <i class=k>INT</i>;
+</span><span class="l" data-n="99">		KrancowkaNadalZajeta : <i class=k>BOOL</i>;         <i class=c>(* krańcówka przy zerze nie puściła po zjeździe *)</i>
+</span><span class="l" data-n="100">		SzukanieZeraTrwaZaDlugo : <i class=k>BOOL</i>;
+</span><span class="l" data-n="101">		NapedNiespodziewanieWylaczony : <i class=k>BOOL</i>;  <i class=c>(* nie włączył się w limicie albo sam się wyłączył *)</i>
+</span><span class="l" data-n="102">	<i class=k>END_STRUCT</i>;
+</span><span class="l" data-n="103">
+</span><span class="kom" style="--w:4"><span class="l" data-n="104">	<i class=c>(* Miejsca, do których flamaster ma dopiero dojechać. *)</i>
+</span></span><span class="l" data-n="105">	KolejkaMiejscFlamastra : <i class=k>STRUCT</i>
+</span><span class="l" data-n="106">		Miejsca : <i class=k>ARRAY</i>[0..499] <i class=k>OF</i> MiejsceFlamastra;
+</span><span class="l" data-n="107">		LiczbaMiejscZapisanych : <i class=k>DINT</i>;
+</span><span class="l" data-n="108">		LiczbaMiejscPrzejechanych : <i class=k>DINT</i>;    <i class=c>(* numer miejsca, do którego idzie bieżący odcinek *)</i>
+</span><span class="l" data-n="109">		WszystkieMiejscaPodane : <i class=k>BOOL</i>;
+</span><span class="l" data-n="110">		CzytajPlikOdPoczatku : <i class=k>BOOL</i>;         <i class=c>(* rysunek się zaczyna: otwórz plik od nowa *)</i>
+</span><span class="l" data-n="111">	<i class=k>END_STRUCT</i>;
+</span><span class="l" data-n="112">
+</span><span class="kom" style="--w:4"><span class="l" data-n="113">	<i class=c>(* Na jakim etapie jest jazda po linii. *)</i>
+</span></span><span class="l" data-n="114">	EtapJazdy : (BrakJazdy := 0, PrzedRuszeniem := 1, Jazda := 2, KoniecRysunku := 3);
+</span><span class="l" data-n="115">
+</span><span class="kom" style="--w:4"><span class="l" data-n="116">	<i class=c>(* Gdzie jest flamaster na linii i jak szybko jedzie. *)</i>
+</span></span><span class="l" data-n="117">	PostepJazdyPoLinii : <i class=k>STRUCT</i>
+</span><span class="l" data-n="118">		Etap : EtapJazdy;
+</span><span class="l" data-n="119">		OsieProwadzonePoLinii : <i class=k>BOOL</i>;
+</span><span class="l" data-n="120">		JazdaPoLiniiSkonczona : <i class=k>BOOL</i>;             <i class=c>(* TRUE po całym rysunku albo po wyhamowaniu *)</i>
+</span><span class="l" data-n="121">		X : <i class=k>LREAL</i>;                           <i class=c>(* położenie zadane na kartce, mm *)</i>
+</span><span class="l" data-n="122">		Y : <i class=k>LREAL</i>;
+</span><span class="l" data-n="123">		FlamasterMaBycWDole : <i class=k>BOOL</i>;
+</span><span class="l" data-n="124">		NumerMiejscaPostoju : <i class=k>DINT</i>;          <i class=c>(* ostatnie miejsce jazdy bez zatrzymania *)</i>
+</span><span class="l" data-n="125">		PoczatekOdcinkaX : <i class=k>LREAL</i>;
+</span><span class="l" data-n="126">		PoczatekOdcinkaY : <i class=k>LREAL</i>;
+</span><span class="l" data-n="127">		DlugoscOdcinka : <i class=k>LREAL</i>;
+</span><span class="l" data-n="128">		DrogaNaOdcinku : <i class=k>LREAL</i>;
+</span><span class="l" data-n="129">		DrogaDoMiejscaPostoju : <i class=k>LREAL</i>;
+</span><span class="l" data-n="130">		Predkosc : <i class=k>LREAL</i>;
+</span><span class="l" data-n="131">		KierunekX : <i class=k>LREAL</i>;
+</span><span class="l" data-n="132">		KierunekY : <i class=k>LREAL</i>;
+</span><span class="l" data-n="133">	<i class=k>END_STRUCT</i>;
+</span><span class="l" data-n="134">
+</span><span class="kom" style="--w:4"><span class="l" data-n="135">	<i class=c>(* Porcja pliku, która właśnie jest czytana, i czekanie na następną. *)</i>
+</span></span><span class="l" data-n="136">	CzytanaPorcjaPliku : <i class=k>STRUCT</i>
+</span><span class="l" data-n="137">		Porcja : WczytaneZnakiGcode;
+</span><span class="l" data-n="138">		NumerNastepnegoZnaku : <i class=k>INT</i>;
+</span><span class="l" data-n="139">		CzekaNaKarte : <i class=k>BOOL</i>;
+</span><span class="l" data-n="140">		CzasCzekaniaNaKarte : <i class=k>LREAL</i>;
+</span><span class="l" data-n="141">		NumerWiersza : <i class=k>DINT</i>;
+</span><span class="l" data-n="142">		CzytajOdPoczatku : <i class=k>BOOL</i>;             <i class=c>(* czytanie zaczyna plik: zapomnij poprzedni *)</i>
+</span><span class="l" data-n="143">		CzytanieTrwa : <i class=k>BOOL</i>;                 <i class=c>(* plik nie jest jeszcze przeczytany i nie ma w nim błędu *)</i>
+</span><span class="l" data-n="144">		BladWPliku : BladPliku;
+</span><span class="l" data-n="145">	<i class=k>END_STRUCT</i>;
+</span><span class="l" data-n="146">
+</span><span class="kom" style="--w:4"><span class="l" data-n="147">	<i class=c>(* Jaki komentarz trwa w wierszu pliku. *)</i>
+</span></span><span class="l" data-n="148">	RodzajKomentarza : (BezKomentarza := 0, DoKoncaWiersza := 1, WNawiasie := 2);
+</span><span class="l" data-n="149">
+</span><span class="kom" style="--w:4"><span class="l" data-n="150">	<i class=c>(* Jak ma się poruszać flamaster: ostatnie G0, G1, G2 albo G3. *)</i>
+</span></span><span class="l" data-n="151">	RodzajRuchuFlamastra : (BrakRuchu := 0, Przejazd := 1, LiniaProsta := 2, LukWPrawo := 3, LukWLewo := 4);
+</span><span class="l" data-n="152">
+</span><span class="kom" style="--w:4"><span class="l" data-n="153">	<i class=c>(* Litera i liczba, które właśnie się składają, np. X280. *)</i>
+</span></span><span class="l" data-n="154">	SkladaneSlowo : <i class=k>STRUCT</i>
+</span><span class="l" data-n="155">		Litera : <i class=k>INT</i>;                        <i class=c>(* kod litery, 0 = brak słowa *)</i>
+</span><span class="l" data-n="156">		Liczba : <i class=k>LREAL</i>;
+</span><span class="l" data-n="157">		WartoscNastepnegoUlamka : <i class=k>LREAL</i>;
+</span><span class="l" data-n="158">		Ujemna : <i class=k>BOOL</i>;
+</span><span class="l" data-n="159">		ZnakLiczbyPodany : <i class=k>BOOL</i>;
+</span><span class="l" data-n="160">		CyfraPodana : <i class=k>BOOL</i>;
+</span><span class="l" data-n="161">		KropkaPodana : <i class=k>BOOL</i>;
+</span><span class="l" data-n="162">		UlamekNiezerowy : <i class=k>BOOL</i>;              <i class=c>(* po kropce jest cyfra inna niż 0 *)</i>
+</span><span class="l" data-n="163">	<i class=k>END_STRUCT</i>;
+</span><span class="l" data-n="164">
+</span><span class="kom" style="--w:4"><span class="l" data-n="165">	<i class=c>(* To, co plik mówi w słowach jednego wiersza, i co obowiązuje dalej. *)</i>
+</span></span><span class="l" data-n="166">	SlowaZWiersza : <i class=k>STRUCT</i>
+</span><span class="l" data-n="167">		RodzajRuchu : RodzajRuchuFlamastra;
+</span><span class="l" data-n="168">		FlamasterWDoleWedlugPliku : <i class=k>BOOL</i>;
+</span><span class="l" data-n="169">		PredkoscWedlugPlikuNaMinute : <i class=k>LREAL</i>;         <i class=c>(* prędkość w mm na minutę *)</i>
+</span><span class="l" data-n="170">		KoniecRysunkuWedlugPliku : <i class=k>BOOL</i>;     <i class=c>(* było M2 albo M30 *)</i>
+</span><span class="l" data-n="171">		JestX : <i class=k>BOOL</i>;
+</span><span class="l" data-n="172">		JestY : <i class=k>BOOL</i>;
+</span><span class="l" data-n="173">		JestSrodek : <i class=k>BOOL</i>;
+</span><span class="l" data-n="174">		LiczbaX : <i class=k>LREAL</i>;
+</span><span class="l" data-n="175">		LiczbaY : <i class=k>LREAL</i>;
+</span><span class="l" data-n="176">		SrodekLukuOdPoczatkuX : <i class=k>LREAL</i>;
+</span><span class="l" data-n="177">		SrodekLukuOdPoczatkuY : <i class=k>LREAL</i>;
+</span><span class="l" data-n="178">	<i class=k>END_STRUCT</i>;
+</span><span class="l" data-n="179"><i class=k>END_TYPE</i>
 </span></pre></div></details></div>
 <div class="pom"><h4>LiczbyMaszyny.st</h4><p>Wszystkie liczby maszyny w jednym miejscu: wymiary, prędkości, limity czasu. Przy każdej jest źródło albo słowo „założenie”, czyli do potwierdzenia na prawdziwej maszynie.</p><details><summary>Pokaż plik (wierszy: 146)</summary><div class="kod"><div class="nazwa">LiczbyMaszyny.st</div><pre tabindex="0" data-file="LiczbyMaszyny.st"><span class="kom" style="--w:0"><span class="l" data-n="1"><i class=c>(* Wszystkie liczby maszyny w jednym miejscu: wymiary, prędkości, limity czasu. Przy każdej</i>
 </span><span class="l" data-n="2"><i class=c>   jest źródło albo słowo „założenie”, czyli do potwierdzenia na prawdziwej maszynie. Granice tablic</i>
@@ -3574,7 +3595,7 @@
 </span></span><span class="l" data-n="145">	MIEJSCA_POTRZEBNE_DO_RUSZENIA : <i class=k>DINT</i> := 120;
 </span><span class="l" data-n="146"><i class=k>END_VAR</i>
 </span></pre></div></details></div>
-<div class="pom"><h4>SygnalySzafy.st</h4><p>Lista wejść i wyjść szafy, które w PLC Designer trzeba połączyć z zaciskami modułów.</p><details><summary>Pokaż plik (wierszy: 29)</summary><div class="kod"><div class="nazwa">SygnalySzafy.st</div><pre tabindex="0" data-file="connection/SygnalySzafy.st"><span class="kom" style="--w:0"><span class="l" data-n="1"><i class=c>(* Lista wejść i wyjść szafy plotera. W PLC Designer łączy się je z zaciskami modułów (I/O Mapping),</i>
+<div class="pom"><h4>SygnalySzafy.st</h4><p>Lista wejść i wyjść szafy, które w PLC Designer trzeba połączyć z zaciskami modułów.</p><details><summary>Pokaż plik (wierszy: 30)</summary><div class="kod"><div class="nazwa">SygnalySzafy.st</div><pre tabindex="0" data-file="connection/SygnalySzafy.st"><span class="kom" style="--w:0"><span class="l" data-n="1"><i class=c>(* Lista wejść i wyjść szafy plotera. W PLC Designer łączy się je z zaciskami modułów (I/O Mapping),</i>
 </span><span class="l" data-n="2"><i class=c>   na Macu wypełnia je zastępstwo Lenze. Styki rozwierne: FALSE = zadziałał albo przewód jest</i>
 </span><span class="l" data-n="3"><i class=c>   przerwany. *)</i>
 </span></span><span class="l" data-n="4"><i class=k>TYPE</i>
@@ -3585,24 +3606,25 @@
 </span><span class="l" data-n="9">		PrzyciskReset : <i class=k>BOOL</i>;
 </span><span class="l" data-n="10">		StopZwolniony : <i class=k>BOOL</i>;
 </span><span class="l" data-n="11">		StopAwaryjnyZwolniony : <i class=k>BOOL</i>;
-</span><span class="l" data-n="12">		CzujnikGornyWolny : <i class=k>BOOL</i>;
-</span><span class="l" data-n="13">		CzujnikDolnyWolny : <i class=k>BOOL</i>;
-</span><span class="l" data-n="14">		KrancowkaXPrzyZerzeWolna : <i class=k>BOOL</i>;
-</span><span class="l" data-n="15">		KrancowkaXNaKoncuWolna : <i class=k>BOOL</i>;
-</span><span class="l" data-n="16">		KrancowkaYPrzyZerzeWolna : <i class=k>BOOL</i>;
-</span><span class="l" data-n="17">		KrancowkaYNaKoncuWolna : <i class=k>BOOL</i>;
-</span><span class="l" data-n="18">		SygnalyAktualne : <i class=k>BOOL</i>;      <i class=c>(* moduły wejść odpowiadają *)</i>
-</span><span class="l" data-n="19">
-</span><span class="kom" style="--w:8"><span class="l" data-n="20">		<i class=c>(* Wyjścia: lampki i elektromagnes flamastra. *)</i>
-</span></span><span class="l" data-n="21">		LampkaPraca : <i class=k>BOOL</i>;
-</span><span class="l" data-n="22">		LampkaAwaria : <i class=k>BOOL</i>;
-</span><span class="l" data-n="23">		FlamasterMaBycWDole : <i class=k>BOOL</i>;
-</span><span class="l" data-n="24">
-</span><span class="kom" style="--w:8"><span class="l" data-n="25">		<i class=c>(* Nie zaciski: czas cyklu i dane dla podglądu. *)</i>
-</span></span><span class="l" data-n="26">		CzasCyklu : <i class=k>LREAL</i> := 0.01;   <i class=c>(* czas cyklu; w Lenze zawsze 0,01 *)</i>
-</span><span class="l" data-n="27">		PodgladPlotera : StanDoPodgladu;
-</span><span class="l" data-n="28">	<i class=k>END_STRUCT</i>;
-</span><span class="l" data-n="29"><i class=k>END_TYPE</i>
+</span><span class="l" data-n="12">		DrzwiczkiZamkniete : <i class=k>BOOL</i>;
+</span><span class="l" data-n="13">		CzujnikGornyWolny : <i class=k>BOOL</i>;
+</span><span class="l" data-n="14">		CzujnikDolnyWolny : <i class=k>BOOL</i>;
+</span><span class="l" data-n="15">		KrancowkaXPrzyZerzeWolna : <i class=k>BOOL</i>;
+</span><span class="l" data-n="16">		KrancowkaXNaKoncuWolna : <i class=k>BOOL</i>;
+</span><span class="l" data-n="17">		KrancowkaYPrzyZerzeWolna : <i class=k>BOOL</i>;
+</span><span class="l" data-n="18">		KrancowkaYNaKoncuWolna : <i class=k>BOOL</i>;
+</span><span class="l" data-n="19">		SygnalyAktualne : <i class=k>BOOL</i>;      <i class=c>(* moduły wejść odpowiadają *)</i>
+</span><span class="l" data-n="20">
+</span><span class="kom" style="--w:8"><span class="l" data-n="21">		<i class=c>(* Wyjścia: lampki i elektromagnes flamastra. *)</i>
+</span></span><span class="l" data-n="22">		LampkaPraca : <i class=k>BOOL</i>;
+</span><span class="l" data-n="23">		LampkaAwaria : <i class=k>BOOL</i>;
+</span><span class="l" data-n="24">		FlamasterMaBycWDole : <i class=k>BOOL</i>;
+</span><span class="l" data-n="25">
+</span><span class="kom" style="--w:8"><span class="l" data-n="26">		<i class=c>(* Nie zaciski: czas cyklu i dane dla podglądu. *)</i>
+</span></span><span class="l" data-n="27">		CzasCyklu : <i class=k>LREAL</i> := 0.01;   <i class=c>(* czas cyklu; w Lenze zawsze 0,01 *)</i>
+</span><span class="l" data-n="28">		PodgladPlotera : StanDoPodgladu;
+</span><span class="l" data-n="29">	<i class=k>END_STRUCT</i>;
+</span><span class="l" data-n="30"><i class=k>END_TYPE</i>
 </span></pre></div></details></div>
 <div class="pom"><h4>ZmienneSzafy.st</h4><p>Udostępnia tę listę programowi pod nazwą <code>Szafa</code>.</p><details><summary>Pokaż plik (wierszy: 6)</summary><div class="kod"><div class="nazwa">ZmienneSzafy.st</div><pre tabindex="0" data-file="connection/ZmienneSzafy.st"><span class="kom" style="--w:0"><span class="l" data-n="1"><i class=c>(* Udostępnia programowi listę wejść i wyjść pod nazwą Szafa; to jedyna zmienna globalna łącznika.</i>
 </span><span class="l" data-n="2"><i class=c>   Osie OsX i OsY tworzy w Lenze drzewo urządzeń PLC Designer pod tymi nazwami, więc łącznik ich</i>
@@ -3625,15 +3647,40 @@
 </details>
 </div></section>
 
-<section class="band" id="dodatek"><div class="w"><details class="dodatek"><summary><h2>Dodatek: części i koszty</h2><span>Same części: 25–43 tys. zł netto</span></summary>
-<p class="lead">Przy każdej części jest model i link. Gdzie nie mamy sprawdzonego sklepu albo część trzeba dopiero zaprojektować, jest napis <span class="szuk">wymaga wyszukania</span>. Numery 1–14 są takie same jak na rysunkach.</p>
+<section class="band" id="ce"><div class="w"><h2>Deklaracja CE</h2>
+<p class="lead">Ploter jest na własny użytek, a i tak przed pierwszym użyciem wymaga oceny CE, czyli sprawdzenia, czy spełnia unijne wymagania. Maszyny jeszcze nie zbudowano ani nie zbadano, więc poniżej jest wzór do uzupełnienia, a nie ważna deklaracja.</p>
+<div class="dwa"><div><h4>Co już jest w projekcie</h4><ul><li>STOP awaryjny i drzwiczki obudowy odcinają prąd bez udziału programu.</li><li>Przezroczysta obudowa zakrywa wszystko, co się rusza.</li><li>Po awarii albo zaniku prądu ploter sam nie rusza.</li><li>Jest wstępna ocena ryzyka.</li></ul></div>
+<div><h4>Co trzeba zrobić przed podpisem</h4><ul><li>Zlecić elektrykowi z uprawnieniami schemat szafy.</li><li>Dobrać wyłącznik drzwiczek i policzyć niezawodność obwodu STOP.</li><li>Zbudować maszynę i sprawdzić program w PLC Designer.</li><li>Zmierzyć drogę zatrzymania, siłę zgniatania, temperaturę, hałas, uziemienie i zakłócenia.</li><li>Dokończyć ocenę ryzyka.</li><li>Napisać instrukcję, zrobić tabliczkę i zebrać dokumentację.</li></ul></div></div>
+<article class="ramka kartka">
+<p class="stempel gora">Projekt, nieważny, nie podpisywać</p>
+<h3>Deklaracja zgodności UE dla maszyn i produktów powiązanych nr <span class="pole">NUMER</span></h3>
+<p><b>1. Maszyna</b><br>Produkt: ploter X/Y z flamastrem, sterowany numerycznie<br>Rodzaj: maszyna stacjonarna do rysowania na papierze, pole rysowania 600 × 600 mm<br>Model: <span class="pole">MODEL</span><br>Numer seryjny: <span class="pole">NUMER SERYJNY</span><br>Rok budowy: <span class="pole">ROK</span></p>
+<p><b>2. Producent</b><br><span class="pole">IMIĘ I NAZWISKO ALBO NAZWA FIRMY</span><br><span class="pole">ADRES POCZTOWY</span><br>Upoważniony przedstawiciel: <span class="pole">DANE ALBO „nie dotyczy”</span></p>
+<p><b>3. Miejsce stałego montażu</b><br>Nie dotyczy: ploter nie jest maszyną podnoszącą.</p>
+<p><b>4.</b> Niniejsza deklaracja zgodności zostaje wydana na wyłączną odpowiedzialność producenta.</p>
+<p><b>5. Przedmiot deklaracji</b><br>Ploter o dwóch osiach z napędem elektrycznym i paskami, z flamastrem opuszczanym elektromagnesem, sterownikiem Lenze c520 i dwoma napędami Nanotec C5-E-1-21, w przezroczystej obudowie z drzwiczkami, których otwarcie zatrzymuje osie. Maszyna wykonana na własny użytek producenta. Wersja programu: <span class="pole">WERSJA</span>. Zdjęcie: <span class="pole">ZDJĘCIE GOTOWEJ MASZYNY</span></p>
+<p class="stempel">Projekt, nieważny, nie podpisywać</p><p><b>6.</b> Opisany wyżej przedmiot deklaracji jest zgodny z następującym unijnym prawodawstwem harmonizacyjnym:</p>
+<ul><li>rozporządzenie Parlamentu Europejskiego i Rady (UE) 2023/1230 w sprawie maszyn,</li><li>dyrektywa 2014/30/UE w sprawie kompatybilności elektromagnetycznej.</li></ul>
+<p><b>7. Zastosowane normy zharmonizowane i inne specyfikacje</b></p>
+<table class="zab"><thead><tr><th>Norma i wydanie</th><th>Data publikacji w Dzienniku Urzędowym</th><th>Zastosowana w całości czy w części</th></tr></thead><tbody><tr><td data-l="Norma i wydanie"><span class="pole">NORMA</span></td><td data-l="Data publikacji w Dzienniku Urzędowym"><span class="pole">DATA</span></td><td data-l="Zastosowana w całości czy w części"><span class="pole">CAŁOŚĆ ALBO WSKAZANE CZĘŚCI</span></td></tr></tbody></table>
+<p><b>8. Jednostka notyfikowana</b><br>Nie dotyczy.</p>
+<p><b>9.</b> Maszyna podlega procedurze oceny zgodności opartej na wewnętrznej kontroli produkcji (moduł A).</p>
+<p><b>10. Informacje dodatkowe</b><br>Dokumentację techniczną przechowuje: <span class="pole">KTO I GDZIE</span></p>
+<p class="stempel">Projekt, nieważny, nie podpisywać</p><p>Podpisano w imieniu: <span class="pole">PRODUCENT</span><br>(miejsce i data wydania): <span class="pole">MIEJSCE, DATA</span><br>(imię i nazwisko, stanowisko) (podpis): <span class="pole">PODPIS</span></p>
+<h3>Warunki przed podpisem (usunąć z gotowej deklaracji)</h3>
+<ul class=warunki><li>Ocena ryzyka jest skończona, a środki ochronne wykonane i sprawdzone.</li><li>Schemat elektryczny jest gotowy, a pomiary elektryczne i EMC mają wynik pozytywny.</li><li>Niezawodność obwodu STOP jest policzona, a droga zatrzymania zmierzona.</li><li>Program sprawdzono w PLC Designer i na maszynie.</li><li>Punkt 7 wymienia tylko normy naprawdę zastosowane, w wydaniach sprawdzonych w Dzienniku Urzędowym.</li><li>Instrukcja po polsku, tabliczka i ostrzeżenia są gotowe.</li><li>Dokumentacja techniczna jest kompletna, z deklaracjami użytych części.</li><li>Aktualną treść załącznika V rozporządzenia porównano z tym wzorem.</li></ul>
+</article>
+</div></section>
+
+<section class="band" id="dodatek"><div class="w"><details class="dodatek"><summary><h2>Dodatek: części i koszty</h2><span>Same części: 26–46 tys. zł netto</span></summary>
+<p class="lead">Przy każdej części jest model i link. Gdzie nie mamy sprawdzonego sklepu albo część trzeba dopiero zaprojektować, jest napis <span class="szuk">wymaga wyszukania</span>. Numery 1–15 są takie same jak na rysunkach.</p>
 <div id="lista">
 <h3 style="margin-top:52px">Sterowanie</h3><table class="mech" style="margin-top:14px"><thead>
 <tr><th>Nr</th><th>Część</th><th>Model i link</th><th>Sztuk</th><th>Uwagi</th></tr></thead><tbody>
 <tr><td>9</td><td><b>Sterownik Lenze c520</b></td><td><a href="https://vb-steuerungstechnik.de/Lenze-C52AE10R00A11000ZS-/-ID-16455602-/-C520-Controller_1">C52AE10R00A11000ZS</a></td><td data-l="Sztuk">1</td><td>Ta wersja ma kartę SD bez licencji na ruch. Najpierw trzeba dobrać licencję z Lenze.</td></tr>
 <tr><td>9a</td><td><b>Licencja na ruch (Application Credit)</b></td><td><span class="szuk">wymaga wyszukania</span>, wycena w Lenze</td><td data-l="Sztuk">1</td><td>Bez niej sterownik nie poprowadzi osi.</td></tr>
 <tr><td>10</td><td><b>Moduł zasilający Lenze</b></td><td><a href="https://automationdistribution.com/i-o-system-1000/">EPM-S701</a></td><td data-l="Sztuk">1</td><td>Musi być pierwszym modułem przy sterowniku.</td></tr>
-<tr><td>10</td><td><b>Moduł 8 wejść</b></td><td><a href="https://automationdistribution.com/lenze-epm-s202-i-o-system-1000-digital-input-8-dc-24-v/">EPM-S202</a></td><td data-l="Sztuk">2</td><td>Potrzeba 11 wejść: przyciski, czujniki i sygnał bezpieczeństwa.</td></tr>
+<tr><td>10</td><td><b>Moduł 8 wejść</b></td><td><a href="https://automationdistribution.com/lenze-epm-s202-i-o-system-1000-digital-input-8-dc-24-v/">EPM-S202</a></td><td data-l="Sztuk">2</td><td>Potrzeba 12 wejść: przyciski, czujniki, sygnał bezpieczeństwa i drzwiczki.</td></tr>
 <tr><td>10</td><td><b>Moduł 8 wyjść</b></td><td><a href="https://www.all4sps.com/LENZE-I-O-SYSTEM-1000-DO8-DC-24V-05A-EPM-S3022B_1">EPM-S302.2B</a></td><td data-l="Sztuk">1</td><td>Włącza elektromagnes i dwie lampki.</td></tr></tbody></table>
 <h3 style="margin-top:52px">Napędy i silniki</h3><table class="mech" style="margin-top:14px"><thead>
 <tr><th>Nr</th><th>Część</th><th>Model i link</th><th>Sztuk</th><th>Uwagi</th></tr></thead><tbody>
@@ -3652,13 +3699,15 @@
 <h3 style="margin-top:52px">Zasilanie, bezpieczeństwo i szafa</h3><table class="mech" style="margin-top:14px"><thead>
 <tr><th>Nr</th><th>Część</th><th>Model i link</th><th>Sztuk</th><th>Uwagi</th></tr></thead><tbody>
 <tr><td>12</td><td><b>Zasilacz 24 V, 10 A</b></td><td><a href="https://kamami.pl/en/din-rail-power-supplies/1193648-zasilacz-na-szyne-din-240w-24v-10a-mean-well-ndr-240-24-5902186327795.html">Mean Well NDR-240-24</a></td><td data-l="Sztuk">2</td><td>Jeden dla sterowania, drugi dla napędów.</td></tr>
-<tr><td>13</td><td><b>Przekaźnik bezpieczeństwa</b></td><td><a href="https://euroimpex.krakow.pl/product/details/pnoz-s3-24vdc-2-n-o">Pilz PNOZ s3, 24 V DC, 2 n/o</a></td><td data-l="Sztuk">1</td><td>Pilnuje STOP awaryjnego.</td></tr>
+<tr><td>13</td><td><b>Przekaźnik bezpieczeństwa</b></td><td><a href="https://euroimpex.krakow.pl/product/details/pnoz-s3-24vdc-2-n-o">Pilz PNOZ s3, 24 V DC, 2 n/o</a></td><td data-l="Sztuk">1</td><td>Pilnuje STOP awaryjnego i drzwiczek. Czy wystarczy jeden, rozstrzyga projektant obwodu.</td></tr>
 <tr><td>13a</td><td><b>Styczniki odcinające napędy</b></td><td><span class="szuk">wymaga wyszukania</span>, dobiera elektryk</td><td data-l="Sztuk">2</td><td>Kondensatory przy włączaniu mogłyby skleić styki samego przekaźnika.</td></tr>
 <tr><td>14</td><td><b>STOP awaryjny w żółtej kasecie</b></td><td><a href="https://www.tim.pl/kaseta-zolta-z-czerwonym-przyciskiem-grzybkowym-2nc-harmony-xalk178fh29/p/0001-00014-01082">Schneider XALK178FH29</a></td><td data-l="Sztuk">1</td><td>Ma dwa styki, więc pasuje do dwóch obwodów przekaźnika.</td></tr>
 <tr><td>14</td><td><b>Przyciski Bazuj, Rysuj, Stop, Reset</b></td><td><a href="https://www.elektrykasklep.pl/towar/xb5aa11-schneider-przycisk-sterowniczy-harmony/">XB5AA11</a> biały, <a href="https://www.elektrykasklep.pl/towar/xb5aa31-schneider-przycisk-sterowniczy-harmony/">XB5AA31</a> zielony, <a href="https://www.elektrykasklep.pl/towar/xb5aa42-schneider-przycisk-sterowniczy-harmony/">XB5AA42</a> czerwony, <a href="https://www.elektrykasklep.pl/towar/xb5aa61-schneider-przycisk-sterowniczy-harmony/">XB5AA61</a> niebieski</td><td data-l="Sztuk">po 1</td><td>Schneider, otwór 22 mm.</td></tr>
 <tr><td>14</td><td><b>Lampki PRACA i AWARIA</b></td><td><a href="https://www.elektrykasklep.pl/towar/xb5avb3-schneider-lampka-sygnalizacyjna-harmony/">XB5AVB3</a> zielona, <a href="https://www.elektrykasklep.pl/towar/xb5avb4-schneider-lampka-sygnalizacyjna-harmony/">XB5AVB4</a> czerwona</td><td data-l="Sztuk">po 1</td><td>24 V, otwór 22 mm.</td></tr>
 <tr><td>14a</td><td><b>Szafa z płytą montażową</b></td><td><a href="https://e-jan.pl/obudowa-szafa-rozdzielnica-metalowa-600x400x200-ip-p-885.html">600 × 400 × 200 mm</a></td><td data-l="Sztuk">1</td><td>Sprawdź, czy wszystko się zmieści, zanim zamówisz.</td></tr>
-<tr><td>14b</td><td><b>Wyłącznik główny, bezpieczniki, złączki, przewody</b></td><td><span class="szuk">wymaga wyszukania</span>, dobiera elektryk</td><td data-l="Sztuk">1 komplet</td><td>Zależą od schematu elektrycznego.</td></tr></tbody></table>
+<tr><td>14b</td><td><b>Wyłącznik główny, bezpieczniki, złączki, przewody</b></td><td><span class="szuk">wymaga wyszukania</span>, dobiera elektryk</td><td data-l="Sztuk">1 komplet</td><td>Zależą od schematu elektrycznego.</td></tr>
+<tr><td>15</td><td><b>Obudowa z drzwiczkami</b></td><td><span class="szuk">wymaga wyszukania</span>, wykonanie na wymiar</td><td data-l="Sztuk">1</td><td>Przezroczysta, zakrywa most, wózek, paski i silniki.</td></tr>
+<tr><td>15a</td><td><b>Wyłącznik drzwiczek</b></td><td><span class="szuk">wymaga wyszukania</span>, dobiera projektant obwodu bezpieczeństwa</td><td data-l="Sztuk">1</td><td>Dwa styki bezpieczeństwa i styk informacyjny do sterownika.</td></tr></tbody></table>
 <h3 style="margin-top:52px">Mechanika: osie X i Y</h3><table class="mech" style="margin-top:14px"><thead>
 <tr><th>Nr</th><th>Część</th><th>Model i link</th><th>Sztuk</th><th>Uwagi</th></tr></thead><tbody>
 <tr><td>2, 4</td><td><b>Prowadnica z paskiem</b></td><td><a href="https://www.igus.com/product/20934">igus ZLW-0630-B</a>, skok 650 mm</td><td data-l="Sztuk">2</td><td>W konfiguratorze wybierz skok i mocowanie silnika 42 mm z wałem 5 mm.</td></tr>
@@ -3688,10 +3737,10 @@
 <tr><td>Skok obu osi</td><td><b>650 mm</b></td><td>600 mm rysowania i zapas na krańcówki po obu stronach. igus robi tę prowadnicę do 1000 mm skoku.</td></tr>
 <tr><td>Ruch flamastra w pionie</td><td><b>5–6 mm</b></td><td>Elektromagnes sięga 10 mm, ale na końcu jest za słaby. Przy 5–6 mm ma około 2,8 N.</td></tr>
 <tr><td>Blat</td><td><b>ok. 80 × 80 cm</b></td><td>Propozycja: kartka i miejsce na prowadnice po bokach.</td></tr>
-<tr><td>Cała maszyna z silnikami</td><td><b>ok. 90 × 90 cm</b></td><td>Szacunek. Dokładny wymiar da rysunek prowadnic od igus.</td></tr></tbody></table>
+<tr><td>Cała maszyna z silnikami</td><td><b>ok. 90 × 90 cm bez obudowy</b></td><td>Szacunek. Dokładny wymiar da rysunek prowadnic od igus. Wymiar z obudową poda projekt obudowy.</td></tr></tbody></table>
 <h3 style="margin-top:64px">Koszty</h3>
-<p class="lead">Części do jednej sztuki to około 5600–9700 €, z VAT 30–53 tys. zł. Do tego dojdzie licencja Lenze na ruch, której ceny nie znamy.</p>
-<table class="zab"><thead><tr><th>Część</th><th>Koszt netto</th><th>Skąd cena</th></tr></thead><tbody><tr><td>Sterownik Lenze c520</td><td data-l="Koszt"><b style="white-space:nowrap">1900–3600 €</b></td><td><a href="https://vb-steuerungstechnik.de/Lenze-C52AE10R00A11000ZS-/-ID-16455602-/-C520-Controller_1">sklep w Niemczech</a>, <a href="https://shop.adegis.com/product/c52ae10r00a01000zs-lenze-eng">Adegis</a></td></tr><tr><td>Moduły Lenze, 4 sztuki</td><td data-l="Koszt"><b style="white-space:nowrap">500–700 €</b></td><td><a href="https://www.all4sps.com/LENZE-I-O-SYSTEM-1000-DO8-DC-24V-05A-EPM-S3022B_1">ALL4SPS</a>, reszta z cen w USA</td></tr><tr><td>2 napędy, 2 silniki, kondensatory</td><td data-l="Koszt"><b style="white-space:nowrap">ok. 780 €</b></td><td>Nanotec</td></tr><tr><td>Kable silników i enkoderów</td><td data-l="Koszt"><b style="white-space:nowrap">100–200 €</b></td><td>szacunek</td></tr><tr><td>2 prowadnice igus z paskiem</td><td data-l="Koszt"><b style="white-space:nowrap">700–1100 €</b></td><td>szacunek, dokładną cenę da konfigurator igus</td></tr><tr><td>6 czujników z kablami</td><td data-l="Koszt"><b style="white-space:nowrap">245–345 €</b></td><td>DigiKey, RS, Indual</td></tr><tr><td>Elektromagnes</td><td data-l="Koszt"><b style="white-space:nowrap">ok. 50 €</b></td><td>Bürklin</td></tr><tr><td>Przekaźnik bezpieczeństwa i styczniki</td><td data-l="Koszt"><b style="white-space:nowrap">250–360 €</b></td><td>przekaźnik ze sklepu, styczniki szacunek</td></tr><tr><td>2 zasilacze 24 V</td><td data-l="Koszt"><b style="white-space:nowrap">65–500 €</b></td><td>od Mean Well do PULS</td></tr><tr><td>Szafa, kable, bezpieczniki, przyciski</td><td data-l="Koszt"><b style="white-space:nowrap">330–700 €</b></td><td>częściowo sklepy, reszta szacunek</td></tr><tr><td>Rama, blat, prowadnica pomocnicza, uchwyty, osłony</td><td data-l="Koszt"><b style="white-space:nowrap">630–1400 €</b></td><td>szacunek bez ofert</td></tr></tbody></table>
+<p class="lead">Części do jednej sztuki to około 5900–10 400 €, z VAT 32–57 tys. zł. Do tego dojdzie licencja Lenze na ruch, której ceny nie znamy.</p>
+<table class="zab"><thead><tr><th>Część</th><th>Koszt netto</th><th>Skąd cena</th></tr></thead><tbody><tr><td>Sterownik Lenze c520</td><td data-l="Koszt"><b style="white-space:nowrap">1900–3600 €</b></td><td><a href="https://vb-steuerungstechnik.de/Lenze-C52AE10R00A11000ZS-/-ID-16455602-/-C520-Controller_1">sklep w Niemczech</a>, <a href="https://shop.adegis.com/product/c52ae10r00a01000zs-lenze-eng">Adegis</a></td></tr><tr><td>Moduły Lenze, 4 sztuki</td><td data-l="Koszt"><b style="white-space:nowrap">500–700 €</b></td><td><a href="https://www.all4sps.com/LENZE-I-O-SYSTEM-1000-DO8-DC-24V-05A-EPM-S3022B_1">ALL4SPS</a>, reszta z cen w USA</td></tr><tr><td>2 napędy, 2 silniki, kondensatory</td><td data-l="Koszt"><b style="white-space:nowrap">ok. 780 €</b></td><td>Nanotec</td></tr><tr><td>Kable silników i enkoderów</td><td data-l="Koszt"><b style="white-space:nowrap">100–200 €</b></td><td>szacunek</td></tr><tr><td>2 prowadnice igus z paskiem</td><td data-l="Koszt"><b style="white-space:nowrap">700–1100 €</b></td><td>szacunek, dokładną cenę da konfigurator igus</td></tr><tr><td>6 czujników z kablami</td><td data-l="Koszt"><b style="white-space:nowrap">245–345 €</b></td><td>DigiKey, RS, Indual</td></tr><tr><td>Elektromagnes</td><td data-l="Koszt"><b style="white-space:nowrap">ok. 50 €</b></td><td>Bürklin</td></tr><tr><td>Przekaźnik bezpieczeństwa i styczniki</td><td data-l="Koszt"><b style="white-space:nowrap">250–360 €</b></td><td>przekaźnik ze sklepu, styczniki szacunek</td></tr><tr><td>2 zasilacze 24 V</td><td data-l="Koszt"><b style="white-space:nowrap">65–500 €</b></td><td>od Mean Well do PULS</td></tr><tr><td>Szafa, kable, bezpieczniki, przyciski</td><td data-l="Koszt"><b style="white-space:nowrap">330–700 €</b></td><td>częściowo sklepy, reszta szacunek</td></tr><tr><td>Rama, blat, prowadnica pomocnicza, uchwyty, osłony</td><td data-l="Koszt"><b style="white-space:nowrap">630–1400 €</b></td><td>szacunek bez ofert</td></tr><tr><td>Obudowa z drzwiczkami i wyłącznik</td><td data-l="Koszt"><b style="white-space:nowrap">300–700 €</b></td><td>szacunek bez ofert</td></tr></tbody></table>
 <p style="margin-top:22px"><b>Czego tu nie ma:</b> montażu, pracy elektryka, dostawy, licencji Lenze i komputera z Windows do programowania.</p>
 <p class="male" style="margin-top:10px">Szacunek z grudnia 2026, kurs 4,43 zł za euro. Przed zakupem trzeba poprosić sprzedawców o oferty.</p>
 <h3 style="margin-top:64px">Do potwierdzenia przed zakupem</h3><ul class="pyt"><li>Czy Lenze c520 obsłuży napędy Nanotec C5-E i wspólny ruch obu osi oraz jakiej licencji to wymaga.</li><li>Czy silnik Nanotec da się przykręcić do prowadnicy igus i ile dokładnie ma długości przy skoku 650 mm.</li><li>Czy program działa w PLC Designer na Windowsie. Dotąd sprawdzał go tylko OpenPLC.</li></ul>
@@ -3710,22 +3759,22 @@ document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>pioro(+b.dataset.
 {/* karta urządzenia: rysunek, nazwa (| łamie wiersz) i dopisek */
 const lin=(x,y,t,cl,rozmiar)=>`<text x="${x}" y="${y}" text-anchor="middle" class="${cl}" style="font-size:${rozmiar}px">${t.split('|').map((l,i)=>`<tspan x="${x}" dy="${i?rozmiar*1.25:0}">${l}</tspan>`).join(' ')}</text>`;
 const karta=(x,y,w,h,rys,skala,tytul,dopisek,g)=>{const n=tytul.split('|').length,r=w<130?13.5:16,dol=y+h-14-(dopisek?r+2:0)-(n-1)*r*1.25;return `<g data-g="${g}"><rect class="kr" x="${x}" y="${y}" width="${w}" height="${h}" rx="14"/>${U.w(x+w/2,y+(dol-y-r)/2+2,skala,rys)}${lin(x+w/2,dol,tytul,'kt',r)}${dopisek?lin(x+w/2,y+h-12,dopisek,'nm',r-1.5):''}</g>`};
-const rys={komputer:U.komputer,sterownik:U.sterownik,moduly:U.moduly,x:U.naped('X'),y:U.naped('Y'),silnik:U.silnik,stop:U.grzybek,przekaznik:U.przekaznik,przyciski:U.panel,krancowki:U.krancowka,czujniki:U.czujnik,elektro:U.w(-32,0,.9,U.magnes)+U.w(38,6,.8,U.lampki)};
-const wezly=[['komputer','Komputer','plik z rysunkiem','plik'],['sterownik','Sterownik c520','wykonuje program','plik ruch czuj stop'],['moduly','Wejścia i wyjścia','moduły Lenze','ruch czuj stop'],['x','Napęd X','Nanotec C5-E','ruch stop'],['y','Napęd Y','Nanotec C5-E','ruch stop'],['silnik','Silnik X','z enkoderem','ruch'],['silnik','Silnik Y','z enkoderem','ruch'],['przyciski','4 przyciski','','czuj'],['krancowki','4 krańcówki','','czuj'],['czujniki','2 czujniki flamastra','','czuj'],['elektro','Elektromagnes','i 2 lampki','czuj ruch stop'],['stop','STOP awaryjny','grzybek','stop'],['przekaznik','Przekaźnik','bezpieczeństwa','stop']];
+const rys={komputer:U.komputer,sterownik:U.sterownik,moduly:U.moduly,x:U.naped('X'),y:U.naped('Y'),silnik:U.silnik,stop:U.grzybek,drzwiczki:U.drzwiczki,przekaznik:U.przekaznik,przyciski:U.panel,krancowki:U.krancowka,czujniki:U.czujnik,elektro:U.w(-32,0,.9,U.magnes)+U.w(38,6,.8,U.lampki)};
+const wezly=[['komputer','Komputer','plik z rysunkiem','plik'],['sterownik','Sterownik c520','wykonuje program','plik ruch czuj stop'],['moduly','Wejścia i wyjścia','moduły Lenze','ruch czuj stop'],['x','Napęd X','Nanotec C5-E','ruch stop'],['y','Napęd Y','Nanotec C5-E','ruch stop'],['silnik','Silnik X','z enkoderem','ruch'],['silnik','Silnik Y','z enkoderem','ruch'],['przyciski','4 przyciski','','czuj'],['krancowki','4 krańcówki','','czuj'],['czujniki','2 czujniki flamastra','','czuj'],['elektro','Elektromagnes','i 2 lampki','czuj ruch stop'],['stop','STOP awaryjny','grzybek','stop'],['przekaznik','Przekaźnik','bezpieczeństwa','stop'],['drzwiczki','Drzwiczki','obudowy','stop']];
 const rysuj=(id,miejsca,linie)=>{const gr='gr-'+id,D=([d,g,x,y,t,o,a])=>`<g data-g="${g}"><path d="${d}" fill="none" stroke="${I}" stroke-width="2" marker-end="url(#${gr})" ${o?`marker-start="url(#${gr})"`:''}/><text x="${x}" y="${y}" class="nm" text-anchor="${a||'middle'}" style="font-size:13.5px;stroke:#fff;stroke-width:5;paint-order:stroke">${t}</text></g>`;
 $(id).innerHTML=`<defs><marker id="${gr}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${I}"/></marker></defs>`+linie.map(D).join('')+
  wezly.map(([r,t,s,g],i)=>{const [x,y,w,h,k,n]=miejsca[i];return karta(x,y,w,h,rys[r],k,n||t,s,g)}).join('')};
-rysuj('siec',[[16,250,160,170,.75],[270,250,160,170,.85],[530,250,160,170,.85],[790,250,150,170,.8],[1030,250,150,170,.8],[800,514,140,170,.75],[1040,514,140,170,.75],[140,514,140,170,.65],[290,514,140,170,.75],[440,514,160,170,.85,'2 czujniki|flamastra'],[620,514,160,170,.7],[270,14,160,160,.8],[530,14,160,160,.75]],
- [['M178 334H266','plik',222,324,'kabel sieciowy'],['M434 334H526','ruch czuj stop',480,324,'wpięte obok',1],['M350 246V228H865V246','ruch',470,220,'EtherCAT',1],['M944 334H1026','ruch',985,324,'EtherCAT',1],
+rysuj('siec',[[16,250,160,170,.75],[270,250,160,170,.85],[530,250,160,170,.85],[790,250,150,170,.8],[1030,250,150,170,.8],[800,514,140,170,.75],[1040,514,140,170,.75],[140,514,140,170,.65],[290,514,140,170,.75],[440,514,160,170,.85,'2 czujniki|flamastra'],[620,514,160,170,.7],[270,14,160,160,.8],[530,14,160,160,.75],[40,14,160,160,.75]],
+ [['M120 176V204H560V176','stop',340,198,'2 obwody'],['M178 334H266','plik',222,324,'kabel sieciowy'],['M434 334H526','ruch czuj stop',480,324,'wpięte obok',1],['M350 246V228H865V246','ruch',470,220,'EtherCAT',1],['M944 334H1026','ruch',985,324,'EtherCAT',1],
  ...[[835,905],[1075,1145]].flatMap(([a,b])=>[[`M${a} 424V510`,'ruch',a-8,472,'prąd','','end'],[`M${b} 512V426`,'ruch',b+8,472,'położenie','','start']]),
  ['M210 512V464H560V424','czuj',385,455,'sygnały 24 V: tak / nie'],['M360 512V464','czuj',0,0,''],['M520 512V464','czuj',0,0,''],['M655 424V510','czuj ruch stop',690,476,'włącz'],
  ['M432 94H526','stop',479,82,'2 obwody'],['M610 176V246','stop',620,203,'„wszystko OK”','','start'],['M694 70H1105V246','stop',900,60,'odcina 24 V'],['M865 70V246','stop',0,0,''],['M694 116H770V464H740V510','stop',0,0,'']]);
-rysuj('siec-w',[[260,630,120,150,.55],[260,420,120,150,.7,'Sterownik|c520'],[260,210,120,150,.6,'Wejścia|i wyjścia'],[10,850,120,150,.65],[260,850,120,150,.65],[10,1065,120,160,.65],[260,1065,120,160,.65],[10,10,120,140,.55],[135,10,120,140,.65],[260,10,120,140,.7,'2 czujniki|flamastra'],[10,210,120,150,.6],[10,630,120,150,.6,'STOP|awaryjny'],[10,420,120,150,.6]],
- [['M320 628V572','plik',314,620,'kabel sieciowy','','end'],['M320 418V362','ruch czuj stop',320,395,'wpięte obok',1],['M275 572V592H195V825H90V848','ruch',195,742,'EtherCAT',1],['M132 920H258','ruch',195,912,'EtherCAT',1],
- ...[[45,95],[295,345]].flatMap(([a,b])=>[[`M${a} 1002V1063`,'ruch',a+6,1028,'prąd','','start'],[`M${b} 1063V1004`,'ruch',b+6,1048,'położenie','','middle']]),
+rysuj('siec-w',[[260,630,120,150,.55],[260,420,120,150,.7,'Sterownik|c520'],[260,210,120,150,.6,'Wejścia|i wyjścia'],[10,1020,120,150,.65],[260,1020,120,150,.65],[10,1235,120,160,.65],[260,1235,120,160,.65],[10,10,120,140,.55],[135,10,120,140,.65],[260,10,120,140,.7,'2 czujniki|flamastra'],[10,210,120,150,.6],[10,630,120,150,.6,'STOP|awaryjny'],[10,420,120,150,.6],[10,820,120,150,.55]],
+ [['M320 628V572','plik',314,620,'kabel sieciowy','','end'],['M320 418V362','ruch czuj stop',320,395,'wpięte obok',1],['M275 572V592H195V995H90V1018','ruch',195,742,'EtherCAT',1],['M132 1090H258','ruch',195,1082,'EtherCAT',1],['M132 895H155V530H132','stop',150,806,'2 obwody','','end'],
+ ...[[45,95],[295,345]].flatMap(([a,b])=>[[`M${a} 1172V1233`,'ruch',a+6,1198,'prąd','','start'],[`M${b} 1233V1174`,'ruch',b+6,1218,'położenie','','middle']]),
  ['M70 152V180H320V208','czuj',186,173,'sygnały 24 V: tak / nie','','end'],['M195 152V180','czuj',0,0,''],['M320 152V180','czuj',0,0,''],['M258 285H132','czuj ruch stop',195,275,'włącz'],
- ['M70 628V572','stop',76,605,'2 obwody','','start'],['M132 470H195V330H258','stop',195,362,'„wszystko OK”'],['M70 418V362','stop',76,395,'odcina 24 V','','start'],['M10 495H4V920H8','stop',0,0,''],['M4 836H386V920H382','stop',0,0,'']]);
-const F={wszystko:['Całość','Sterownik jest w środku. Moduły wejść i wyjść są wpięte bezpośrednio obok niego. Napędy łączy kabel sieciowy EtherCAT, prowadzony od jednego do drugiego. Czujniki i przyciski mają zwykłe przewody 24 V.'],plik:['Plik z rysunkiem','Operator wysyła plik z komputera do pamięci sterownika. Podczas rysowania komputer nie jest potrzebny. To sposób planowany dla prawdziwej maszyny.'],ruch:['Ruch','Co 0,01 s sterownik wysyła obu napędom nową pozycję. Napęd podaje prąd silnikowi, a enkoder odsyła informację, gdzie silnik naprawdę jest.'],czuj:['Czujniki i przyciski','Każdy czujnik daje tylko „tak” albo „nie”. Krańcówka daje sygnał, dopóki jest wolna, dlatego przerwany kabel od razu wygląda jak awaria.'],stop:['STOP awaryjny','Grzybek działa bez programu: przekaźnik odcina prąd napędom i elektromagnesowi, a sprężyna podnosi flamaster. Sterownik działa dalej i wie, że to STOP.']};
+ ['M70 628V572','stop',76,605,'2 obwody','','start'],['M132 470H195V330H258','stop',195,362,'„wszystko OK”'],['M70 418V362','stop',76,395,'odcina 24 V','','start'],['M10 495H4V1090H8','stop',0,0,''],['M4 1006H386V1090H382','stop',0,0,'']]);
+const F={wszystko:['Całość','Sterownik jest w środku. Moduły wejść i wyjść są wpięte bezpośrednio obok niego. Napędy łączy kabel sieciowy EtherCAT, prowadzony od jednego do drugiego. Czujniki i przyciski mają zwykłe przewody 24 V.'],plik:['Plik z rysunkiem','Operator wysyła plik z komputera do pamięci sterownika. Podczas rysowania komputer nie jest potrzebny. To sposób planowany dla prawdziwej maszyny.'],ruch:['Ruch','Co 0,01 s sterownik wysyła obu napędom nową pozycję. Napęd podaje prąd silnikowi, a enkoder odsyła informację, gdzie silnik naprawdę jest.'],czuj:['Czujniki i przyciski','Każdy czujnik daje tylko „tak” albo „nie”. Krańcówka daje sygnał, dopóki jest wolna, dlatego przerwany kabel od razu wygląda jak awaria.'],stop:['STOP awaryjny','Grzybek i drzwiczki obudowy odcinają prąd bez programu: przekaźnik wyłącza napędy i elektromagnes, a sprężyna podnosi flamaster. Sterownik działa dalej, a osobny styk drzwiczek mówi mu, że to one.']};
 $('wyb').innerHTML=Object.keys(F).map(k=>`<button data-k="${k}">${F[k][0]}</button>`).join('');
 const pokaz=k=>{$('kop').textContent=F[k][1];$('wyb').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==k));document.querySelectorAll('#siec [data-g],#siec-w [data-g]').forEach(g=>g.setAttribute('opacity',k=='wszystko'||g.dataset.g.split(' ').includes(k)?1:.13))};
 $('wyb').onclick=e=>e.target.dataset.k&&pokaz(e.target.dataset.k);pokaz('wszystko')}

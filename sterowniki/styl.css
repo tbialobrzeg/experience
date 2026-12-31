@@ -132,3 +132,11 @@ details.czynnosc>summary span{flex:1 1 320px;font:400 15px/1.45 var(--txt);color
 details.czynnosc[open]{padding-bottom:28px}
 .czynnosc .pseudo{margin-top:0}.czynnosc .pseudo .t,.czynnosc .pseudo .o{display:none}
 details.dodatek>summary h2{font-size:clamp(28px,3vw,42px)}details.dodatek>summary>span{font:500 18px/1.4 var(--txt)}
+
+/* wzór deklaracji jako kartka; napis o nieważności zostaje na widoku przy przewijaniu */
+.kartka{max-width:860px;margin:40px auto 0;padding:0 clamp(18px,5vw,64px) clamp(24px,4vw,48px);box-shadow:0 10px 30px rgba(26,32,48,.07)}
+.kartka h3{margin-top:30px}.kartka p{margin-top:18px}.kartka table{margin-top:18px}
+.kartka .stempel{width:fit-content;max-width:100%;border:2px solid #c9230c;border-radius:6px;padding:6px 14px;color:#c9230c;font-weight:600;text-transform:uppercase;font-size:14px;line-height:1.4;text-align:center}
+.kartka .stempel.gora{position:sticky;top:0;z-index:1;width:auto;max-width:none;margin:0 calc(-1 * clamp(18px,5vw,64px));border-width:0 0 2px;border-radius:var(--r) var(--r) 0 0;padding:12px 14px;background:#fff}
+.pole{display:inline-block;border:1px dashed #8a909a;border-radius:4px;background:var(--code);padding:0 8px;color:var(--mut);font-size:.86em;line-height:1.7}
+.kartka .warunki{list-style:none;padding:0}.warunki li{padding-left:28px;text-indent:-28px}.warunki li::before{content:"☐";display:inline-block;width:28px;text-indent:0}
